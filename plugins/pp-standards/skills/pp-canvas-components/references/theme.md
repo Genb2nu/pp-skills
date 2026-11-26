@@ -113,27 +113,27 @@ Typography: {
 
 ## Border radius
 
-| Token | Value | Use |
+| Token | Value (× `fxDesignScale`) | Use |
 |---|---|---|
-| `S` | 4 | inputs, small chips |
-| `M` | 8 | buttons, cards |
-| `L` | 16 | modals, alerts, large panels |
-| `XL` | 24 | pills, avatars |
+| `S` | 2 | inputs, small chips |
+| `M` | 4 | buttons, cards |
+| `L` | 8 | modals, alerts, large panels |
+| `XL` | 12 | pills, avatars |
 
 ---
 
 ## Spacing
 
-| Token | Value | Use |
+| Token | Value (× `fxDesignScale`) | Use |
 |---|---|---|
-| `'2XS'` | 2 | hairline offsets |
-| `XS` | 4 | icon to text |
-| `S` | 8 | related items; default gap |
-| `M` | 12 | inside a card |
-| `L` | 16 | between fields |
-| `XL` | 20 | between groups; button padding |
-| `'2XL'` | 24 | section and modal padding |
-| `'3XL'` | 32 | page padding |
+| `'2XS'` | 1 | hairline offsets |
+| `XS` | 2 | icon to text |
+| `S` | 4 | related items; default gap |
+| `M` | 6 | inside a card |
+| `L` | 8 | between fields |
+| `XL` | 10 | between groups; button padding |
+| `'2XL'` | 12 | section and modal padding |
+| `'3XL'` | 16 | page padding; the standard icon size (`pp-canvas-visuals`) |
 
 Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2XL'`.
 
@@ -143,7 +143,7 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 
 `Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
 
-The theme has no border-width or control-size tokens: write `BorderThickness` and fixed control sizes (an icon's width, a button's width) as literals. Spacing tokens are for padding, gap and offsets only.
+The theme has no border-width or control-size tokens. `BorderThickness` is a literal. Inside a component, a fixed size (an icon's width, a button's width) is a literal default in `ComponentStyle`, because a sealed component cannot read `fxDesignScale`. At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the standard icon size, `fxTheme.Spacing.'3XL'` (`pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
 
 ---
 
@@ -263,7 +263,7 @@ Color: =Switch(ThisItem.Status,
 When more than one control shows a status (a badge in every gallery row, a detail header), map status to colours once in `App.Formulas` and read the map everywhere (`pp-canvas` standing rule "one home per fact"). A new status is then one row, not an edit on every screen.
 
 ```powerfx
-// App.Formulas
+// App.Formulas: the project's own map, one row per status
 fxStatusStyles = Table(
     {Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200},
     {Status: 'Status (Requests)'.Rejected, Fill: fxTheme.Colors.Error10,   Border: fxTheme.Colors.Error50,   Text: fxTheme.Colors.Error200}

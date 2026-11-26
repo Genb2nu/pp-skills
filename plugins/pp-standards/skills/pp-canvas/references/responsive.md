@@ -82,7 +82,7 @@ One `LayoutDirection` on a container beats twenty branched children.
 | Tighter gutters on phone | `LayoutGap: If(fxIsMobileLayout, fxTheme.Spacing.S, fxTheme.Spacing.L)` |
 | Full-width stacked buttons on phone | `LayoutAlignItems: If(fxIsMobileLayout, LayoutAlignItems.Stretch, LayoutAlignItems.Center)` |
 | Taller gallery rows when content wraps | `TemplateSize: If(fxIsMobileLayout, fxAppDefaults.Layout.RowHeightStacked, fxAppDefaults.Layout.RowHeight)`, both added to `Layout` |
-| Shorter text on phone | `Text: If(fxIsMobileLayout, fxAppDefaults.Strings.StatusShort, fxAppDefaults.Strings.StatusLong)` |
+| Shorter text on phone | `Text: If(fxIsMobileLayout, fxAppDefaults.Strings.StatusShort, fxAppDefaults.Strings.StatusLong)`, both added to `Strings` |
 
 Both branches use theme tokens and `fxAppDefaults` values. Responsive is not a licence to hard-code.
 

@@ -23,7 +23,8 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 | any visible button (outside a gallery row) | `cmp_Button` |
 | a button or select target inside a gallery row | a native button styled with `fxTheme` tokens — components can't go in a gallery |
 | a page-level message that stays until dismissed | `cmp_Alert` (transient feedback: `Notify`) |
-| a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Build a pill container and label as `pp-canvas-visuals` describes, coloured from the status ramps (step `10` fill, `200` text) through the status-to-colour map (theme reference, "Use status ramps only for status"); not `ModernBadge` with `ThemeColor` |
+| a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Build a pill container and label as `pp-canvas-visuals` describes, coloured from the status ramps (step `10` fill, `200` text) through the status-to-colour map (theme reference, "Use status ramps only for status"); not `ModernBadge` with `ThemeColor`. Outside galleries, a badge used on two or more screens becomes the app component `cmp_StatusBadge` (`pp-canvas-visuals`) |
+| a chart (pie, donut, grouped or stacked bar) | no library component — `cmp_PieChart`, `cmp_GroupedBarChart` and `cmp_StackedBarChart` are app components, built in each app that needs them from `pp-canvas-visuals` (charts reference) |
 | a confirmation or dialog | `cmp_Modal` |
 | a blocking "working…" overlay | `cmp_LoadingSpinner` |
 | single-line, multi-line or password text entry | `cmp_TextInput` |

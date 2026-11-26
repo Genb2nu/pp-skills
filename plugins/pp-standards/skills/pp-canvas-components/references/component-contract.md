@@ -196,6 +196,8 @@ AppTheme:
   Default: ={}        # renders blank in the library editor
 ```
 
+A component cannot read `fxDesignScale`, so the numbers in its default `AppTheme` are literals: Phone-layout values (Tablet-layout base × 2), the scale our libraries are built at. They only make the component render in the library editor; apps always pass `fxTheme`, which applies `fxDesignScale`.
+
 This default is the one place the theme is legitimately duplicated. When a token is added to the standard theme, add it to the library components' defaults too; a project-only token goes only into the defaults of the project's own components.
 
 ### **MUST** Every component has a `ComponentStyle` input (Record) whose defaults derive from `Self.AppTheme`

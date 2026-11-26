@@ -229,10 +229,10 @@ A fixed pixel number per screen drifts; a square box stops the image distorting.
 
 Good:
 ```powerfx
-// on a screen: the standard icon size, as in the component template
+// on a screen: the standard icon size (scales with fxDesignScale)
 RD_img_HeaderIcon.Width: =fxTheme.Spacing.'3XL'
 // inside a component
-img_Icon.Width:  =cmp_DataTile.ComponentStyle.IconSize
+img_Icon.Width:  =Coalesce(cmp_DataTile.ComponentStyle.Icon.Size, 32)   // literal default, as in the component template
 img_Icon.Height: =Self.Width
 // icon inside a tile, as a share of the tile
 img_Icon.Width:  =Parent.Width * cmp_DataTile.IconSizePercentage%
@@ -249,9 +249,9 @@ Microsoft's canvas layout policy asks for 44px in each interactive dimension for
 
 Good:
 ```powerfx
-// RD_img_Home: icon drawn at '3XL', tap area 44px
+// RD_img_Home: icon drawn at '3XL', tap area 44px (x fxDesignScale)
 Image:          =fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200)
-Width:          =Max(fxTheme.Spacing.'3XL', 44 * fxDesignScale)
+Width:          =44 * fxDesignScale
 Height:         =Self.Width
 PaddingTop:     =(Self.Width - fxTheme.Spacing.'3XL') / 2     // same for all four sides
 AccessibleLabel: =fxAppDefaults.Strings.AccessibleLabels.Home  // the project's own string
@@ -261,7 +261,7 @@ OnSelect:       =Navigate(scr_Home)
 
 Bad:
 ```powerfx
-// RD_img_Home: 32px hit area, no label
+// RD_img_Home: hit area only as big as the drawing, no label
 Width:    =fxTheme.Spacing.'3XL'
 OnSelect: =Navigate(scr_Home)
 ```

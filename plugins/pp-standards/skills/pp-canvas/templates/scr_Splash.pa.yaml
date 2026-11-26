@@ -94,21 +94,11 @@ Screens:
                   Font: =fxTheme.Typography.FontFamily
                   FontWeight: =FontWeight.Semibold
                   Size: =fxTheme.Typography.Size.HeadingXL
-            # Themed SVG spinner (pp-canvas-visuals, generated-graphics.md): arc in Primary100, faint ring in Neutral200.
+            # Themed SVG spinner: fxSpinnerImage in App.Formulas (pp-canvas-visuals, generated-graphics.md). No overlay on the splash, so it is shown directly.
             - SS_img_Spinner:
                 Control: Image
                 Properties:
-                  Image: |-
-                    ="data:image/svg+xml;utf8," & EncodeUrl(
-                        "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
-                           <g fill='none' stroke-linecap='round' stroke-width='2'>
-                             <path stroke='" & fnColorToHex(fxTheme.Colors.Primary100) & "' stroke-dasharray='18' d='M12 3c4.97 0 9 4.03 9 9'>
-                               <animateTransform attributeName='transform' type='rotate' values='0 12 12;360 12 12' dur='1.5s' repeatCount='indefinite'/>
-                             </path>
-                             <path stroke='" & fnColorToHex(fxTheme.Colors.Neutral200) & "' opacity='0.2' d='M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z'/>
-                           </g>
-                         </svg>"
-                    )
+                  Image: =fxSpinnerImage
                   AccessibleLabel: =fxAppDefaults.Strings.Loading
                   Visible: =!ctxRolesLoadFailed
                   FillPortions: =0

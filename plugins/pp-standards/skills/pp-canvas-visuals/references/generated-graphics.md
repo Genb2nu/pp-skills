@@ -207,7 +207,7 @@ Set all four paddings of these controls to 0 so the `<div>` fills the control ex
 ## Loading spinner
 
 ### The spinner is one animated SVG named formula, coloured from the theme, shown by the overlay component
-An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input. Every screen has an overlay, so the SVG lives once in `App.Formulas` and screens only reference it.
+An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input. Every screen has an overlay, so the SVG lives once in `App.Formulas` (the `pp-canvas` starter template already has it) and screens only reference it.
 
 Good:
 ```powerfx

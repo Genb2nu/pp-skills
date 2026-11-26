@@ -37,7 +37,7 @@ Keep `App.Formulas` in banner sections, in this order. The banners are the only 
 //-----ENUM-----//                 fxEnum
 //-----Navigation-----//           fxMenuItems, fxCurrentUserMenuItems
 //-----Themes-----//               fxTheme
-//-----SVG-----//                  fxSVG
+//-----SVG-----//                  fxSVG, fxSpinnerImage
 //-----Regex-----//                fxRegex
 //-----Screen Abbreviations-----//  comment listing every screen and its abbreviation
 //-----User Defined Types-----//   type*
@@ -56,7 +56,7 @@ fxAppDefaults = {
     App: { Name: "{{APP}}", Logo: 'main_icon', Owner: "{{PUBLISHER}}", OwnerPreText: "Product of" },
     DateFormat: { ShortDate: "d mmm yyyy", LongDate: "dd mmmm, yyyy", FlowFormat: "yyyy-mm-dd" },
     EnvironmentVariables: { ConfigKey: "Config" },
-    Layout: { BadgeHeight: 20 * fxDesignScale, MaxContainerWidth: 720 * fxDesignScale, ModalMaxWidth: 320 * fxDesignScale, … },
+    Layout: { BadgeHeight: 20 * fxDesignScale, MaxContainerWidth: 720 * fxDesignScale, ModalMaxWidth: 320 * fxDesignScale, SubPageHeaderHeight: 48 * fxDesignScale, … },
     NotificationTimeOut: 5000,
     Roles: { Admin: "{{ORG}}_{{APP}} Admin", Approver: "{{ORG}}_{{APP}} Approver" },
     Placeholders: { WordCount: "{WordCount}" },
@@ -71,6 +71,8 @@ fxAppDefaults = {
 - `DateFormat.FlowFormat` is always `yyyy-mm-dd`. Dates sent to a flow use it; a locale-formatted date breaks the flow.
 - `Roles` holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
 - `Placeholders` holds tokens substituted into configurable text, e.g. `Substitute(fxConfig.'Word Limit Message', fxAppDefaults.Placeholders.WordCount, Text(tmpCount))`.
+- `Layout` holds every fixed pixel value a screen needs, each a Tablet-layout base value times `fxDesignScale`. `SubPageHeaderHeight` (48) is the height of `cmp_SubPageHeader` on every sub-page; add the app's own values (row heights, widths) here, never as literals in a screen.
+- The themed loading spinner is the named formula `fxSpinnerImage`, after `fxSVG` in the SVG section: screens pass it to `cmp_LoadingSpinner` (`SpinnerImage: =fxSpinnerImage`) and the splash shows it in an Image control. Its SVG and colours are in `pp-canvas-visuals` → `references/generated-graphics.md`; never paste the SVG into a screen.
 
 Bad:
 ```powerfx
@@ -140,6 +142,7 @@ fxEnum = {
 
 ### The menu is a table in `fxMenuItems`; visibility is an expression
 ```powerfx
+// MenuNames.Dashboard, fxSVG.DataPie and scr_Dashboard are the project's own additions
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home,      MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200),    IsVisible: true,
       TargetScreen: scr_Home,      TargetLink: "" },

@@ -339,6 +339,7 @@ Screens:
           ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
           Properties:
             BackgroundColor: =fxTheme.Colors.SpinnerBG
+            SpinnerImage: =fxSpinnerImage
             Visible: =ctxShowLoading
             X: =0
             Y: =0

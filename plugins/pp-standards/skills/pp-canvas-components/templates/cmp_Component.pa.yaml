@@ -6,7 +6,8 @@
 #   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
 #   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
-#   - Fixed sizes (icon size, button width) are literals; Spacing tokens are for padding, gap and offsets.
+#   - Fixed sizes (icon size, button width) are literal ComponentStyle defaults (components cannot read fxDesignScale); Spacing tokens are for padding, gap and offsets.
+#   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 ComponentDefinitions:
   cmp_Component:
     DefinitionType: CanvasComponent
