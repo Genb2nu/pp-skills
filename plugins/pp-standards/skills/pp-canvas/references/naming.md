@@ -101,12 +101,12 @@ Use it when two screens hold a similar value: `colADRequestsByStatus`, `ctxADTot
 ## App-level definitions
 
 ### Named formulas `fx`, functions `fn`, parameters `scp`, types `type`
-Functions always declare their return type; behaviour functions return `Void`.
+Functions always declare their return type. Behaviour functions return `Void`, except saves (`fnSave<Thing>`) and logging (`fnPatchError`), which return `Boolean`: `true` when the write worked.
 
 Good:
 ```powerfx
 fxIsUserAdmin = fxAppDefaults.Roles.Admin in colUserRoles.Name;
-fnSaveApproval(scpRequestId: GUID, scpDecision: Text): Void = { … };
+fnSaveApproval(scpRequestId: GUID, scpDecision: Text): Boolean = { … };
 typeValidationError := Type([{Key: Text, ErrorMessage: Text, IsError: Boolean}]);
 ```
 Bad: `IsAdmin = …`, `SaveApproval(id, decision) = …`, `fnPatchError(ErrorMessage: Text)` (unprefixed parameter)

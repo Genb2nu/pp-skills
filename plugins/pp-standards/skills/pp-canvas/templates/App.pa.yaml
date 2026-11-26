@@ -19,9 +19,10 @@ App:
       =// TODO: paste App.Formulas.fx here
     # Every unhandled error goes to the error log; a failed log is still shown to the user.
     OnError: |-
-      =IfError(
-          ForAll(AllErrors As tmpError,
-              Patch('{{APP}}_Errors', Defaults('{{APP}}_Errors'), {
+      =// One Collect writes every error in one call (a Patch inside ForAll is flagged by the app checker).
+      IfError(
+          Collect('{{APP}}_Errors',
+              ForAll(AllErrors As tmpError, {
                   'Error Message': tmpError.Message,
                   'Source Type': 'Source Type ({{APP}}_Errors)'.'Power Apps',
                   Location: App.ActiveScreen.Name,

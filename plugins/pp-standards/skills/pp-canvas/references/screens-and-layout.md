@@ -22,10 +22,12 @@
 | `scr_Home` | landing screen after the splash |
 | `scr_NonAuthorized` | the user has no role for this app |
 | `scr_Maintenance` | the app is switched off by a config flag |
-| `scr_FAQ` | usual; questions and answers from configuration |
+| `scr_FAQ` | optional; questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
 | `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | feature screens |
 
 Why: every app needs somewhere to send users who have no access or who arrive during maintenance; without these screens they land on a half-working home screen.
+
+`scr_NonAuthorized` and `scr_Maintenance` show a title and a message from `fxAppDefaults.Strings` (`ScreenTitles.NonAuthorized` / `NonAuthorizedMessage`, `ScreenTitles.Maintenance` / `MaintenanceMessage`). They have no menu header and load no data: the menu leads to screens the user cannot use.
 
 ---
 
@@ -69,11 +71,13 @@ IfError(
             ClearCollect(colUserRoles,
                 ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
                     {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
-            fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+            If(!fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank()),
+                Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
             UpdateContext({ctxRolesLoadFailed: true})
         )
     ),
-    fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind));
+    If(!fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind)),
+        Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
     UpdateContext({ctxRolesLoadFailed: true})
 );
 If(
@@ -85,6 +89,14 @@ If(
     )
 )
 ```
+
+The roles flow is the project's own utility flow (flow standards: `pp-flows`, planned). The splash relies on this contract:
+
+| | Name | Type | Holds |
+|---|---|---|---|
+| Input | (first argument) | GUID | the user's `systemuserid` (`fxUser.User`) |
+| Output | `error_message` | text | blank on success; the failure message otherwise |
+| Output | `user_roles` | text | JSON array of `{ "name": <role name>, "roleid": <GUID> }`, one per security role the user has |
 
 Why the hidden button:
 - Per Microsoft's canvas-apps skill (`references/PowerFxGuide.md`), never `Navigate` from the start screen's `OnVisible`. `OnVisible` calls `Select`; the `Navigate` lives in the button's `OnSelect`.
@@ -117,7 +129,9 @@ Bad: the same load formula pasted into `OnVisible`, a refresh icon and a save bu
 
 ## Containers, not coordinates
 
-### Lay screens out with auto-layout containers; no `X`/`Y` outside a manual container
+### Lay screens out with auto-layout containers; `X`/`Y` only on full-screen overlays
+`X`/`Y` are allowed only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last children of the screen.
+
 Containers: `conv` vertical, `conh` horizontal, `con` manual (overlays only).
 
 The standard nest:
@@ -160,13 +174,13 @@ The button rows use the library modal's shape (`Label`, `EventParameter`, `Style
 
 ```powerfx
 Switch(ButtonParam,
-    fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing),
+    fxEnum.ModalActions.Confirm, If(fnSaveThing(ctxSelectedThing), UpdateContext({ctxIsDirty: false})),
     fxEnum.ModalActions.Cancel,  false);
 Self.Close()
 ```
 
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
-- The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false})`), so a modal left open does not reappear when the user comes back to the screen.
+- The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.
 - The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
 
 ---

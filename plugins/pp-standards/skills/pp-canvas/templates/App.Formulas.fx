@@ -40,7 +40,9 @@ fxAppDefaults = {
     Strings: {
         ConfirmExitMessage: "You may have unsaved changes. Are you sure you want to leave?",
         ErrorLogFailed: "Failed to report the error.",
+        MaintenanceMessage: "The app is down for maintenance. Please try again later.",
         NoItemsMessage: "No items to display.",
+        NonAuthorizedMessage: "You don't have access to this app. Contact an administrator to request access.",
         RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",
         Notifications: {
             ErrorOccurred: "An error has occurred. Please try again or contact an administrator.",
@@ -66,6 +68,8 @@ fxAppDefaults = {
         ScreenTitles: {
             Home: "Home",
             FAQ: "Frequently asked questions",
+            Maintenance: "Under maintenance",
+            NonAuthorized: "No access",
             Thing: "Thing details"
         },
         SectionTitles: {
@@ -89,6 +93,11 @@ fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
 fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
 
 //-----Layout-----//
+// TODO: 1 = app created with the Tablet layout, 2 = Phone layout.
+// Phone-layout apps use coordinates double those of Tablet-layout apps; breakpoints and fxTheme sizes are multiplied by this.
+// Its own named formula: inside fxAppDefaults it would be circular (fxAppDefaults.Layout reads fxAppScreenSize).
+fxDesignScale = 1;
+
 // Min() catches a phone held sideways: wide but short.
 fxAppScreenSize = If(
     Min(App.Width, App.Height) <= fxEnum.ScreenBreakPoints.SM, fxEnum.ScreenSizes.Mobile,
@@ -101,7 +110,7 @@ fxIsMobileLayout = (fxAppScreenSize = fxEnum.ScreenSizes.Mobile);
 fxEnum = {
     MenuNames: { Home: "Home", FAQ: "FAQ" },
     ModalActions: { Cancel: "Cancel", Confirm: "Confirm" },
-    ScreenBreakPoints: { SM: 1080, MD: 2248 },
+    ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },
     ScreenSizes: { Mobile: 1, Tablet: 2, Desktop: 3 }
 };
 
@@ -110,6 +119,7 @@ fxEnum = {
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home, MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_Home, TargetLink: "" },
+    // Optional: delete this row if the app has no scr_FAQ.
     { MenuName: fxEnum.MenuNames.FAQ,  MenuIcon: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_FAQ,  TargetLink: "" }
 );
@@ -118,6 +128,7 @@ fxCurrentUserMenuItems = Filter(fxMenuItems, IsVisible);
 //-----Themes-----//
 // Sample palette. Swap the values for the brand; keep every group and token name.
 // When a token is added or changed, update the library components' default AppTheme too.
+// Sizes, radius and spacing are Tablet-layout values times fxDesignScale.
 fxTheme = {
     Colors: {
         Primary10: ColorValue("#DFECF6"), Primary20: ColorValue("#C9DEF0"), Primary30: ColorValue("#B3D1EA"), Primary40: ColorValue("#9DC3E4"), Primary50: ColorValue("#87B6DE"),
@@ -160,13 +171,16 @@ fxTheme = {
     Typography: {
         FontFamily: Font.'Segoe UI',
         Size: {
-            BodyXS: 20, BodySM: 24, BodyMD: 28, BodyLG: 32, BodyXL: 36,
-            HeadingXS: 20, HeadingSM: 24, HeadingMD: 28, HeadingLG: 32, HeadingXL: 36,
-            Button: 28, Caption: 24, Link: 28, Email: 28
+            BodyXS: 10 * fxDesignScale, BodySM: 12 * fxDesignScale, BodyMD: 14 * fxDesignScale, BodyLG: 16 * fxDesignScale, BodyXL: 18 * fxDesignScale,
+            HeadingXS: 10 * fxDesignScale, HeadingSM: 12 * fxDesignScale, HeadingMD: 14 * fxDesignScale, HeadingLG: 16 * fxDesignScale, HeadingXL: 18 * fxDesignScale,
+            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale, Email: 14 * fxDesignScale
         }
     },
-    BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
-    Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
+    BorderRadius: { S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale },
+    Spacing: {
+        '2XS': 1 * fxDesignScale, XS: 2 * fxDesignScale, S: 4 * fxDesignScale, M: 6 * fxDesignScale,
+        L: 8 * fxDesignScale, XL: 10 * fxDesignScale, '2XL': 12 * fxDesignScale, '3XL': 16 * fxDesignScale
+    },
     Other: { PxToPtConversionFactor: 0.75 }
 };
 
@@ -278,5 +292,5 @@ fnPatchErrorFromErrorsObject(scpErrorsJSON: Text): Void = {
 
 // TODO: add the app's own functions here:
 //   fnCollect<Thing>(…): Void                       data loaders
-//   fnSave<Thing>(…): Void                          saves, with the Errors() check from error-handling
+//   fnSave<Thing>(…): Boolean                       saves, with the IfError save idiom from error-handling; true on success
 //   fnValidate<Thing>(scp<Thing>: type<Thing>): typeValidationError

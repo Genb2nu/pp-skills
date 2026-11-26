@@ -20,6 +20,9 @@ Screens:
     Properties:
       Fill: =fxTheme.Colors.ScreenBG
       OnVisible: =Select(XX_btn_Initialize)
+      # Resets every modal flag so a modal left open does not reappear on the next visit.
+      OnHidden: |-
+        =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
     Children:
       - XX_conv_HiddenControls:
           Control: GroupContainer
@@ -242,9 +245,13 @@ Screens:
                         ButtonParam,
                         fxEnum.ModalActions.Confirm,
                             UpdateContext({ctxShowLoading: true});
-                            fnSaveThing(ctxSelectedThing);
-                            UpdateContext({ctxShowLoading: false});
-                            Select(XX_btn_RefreshData),
+                            // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
+                            If(
+                                fnSaveThing(ctxSelectedThing),
+                                UpdateContext({ctxIsDirty: false});
+                                Select(XX_btn_RefreshData)
+                            );
+                            UpdateContext({ctxShowLoading: false}),
                         fxEnum.ModalActions.Cancel,
                             false
                     );

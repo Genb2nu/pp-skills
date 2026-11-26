@@ -3,6 +3,7 @@
 # screen's OnVisible; OnVisible selects the hidden SS_btn_Initialize instead.
 # Retry from anywhere with Select(SS_btn_Initialize).
 # Control: values are unversioned; Studio adds the version when it saves.
+# Studio drops these # comments; notes that must stay with the app are // comments inside the formulas.
 Screens:
   scr_Splash:
     Properties:
@@ -21,11 +22,12 @@ Screens:
             - SS_btn_Initialize:
                 Control: ModernButton
                 Properties:
-                  # Roles load first. If the roles call fails or times out, log it, stay on the
-                  # splash and show the error with Retry; never route to scr_NonAuthorized
-                  # without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
                   OnSelect: |-
-                    =UpdateContext({ctxRolesLoadFailed: false});
+                    =// Roles load first. If the roles call fails or times out, log it, stay on the
+                    // splash and show the error with Retry; never route to scr_NonAuthorized
+                    // without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
+                    // OnVisible only selects this button: never Navigate from the start screen's OnVisible.
+                    UpdateContext({ctxRolesLoadFailed: false});
                     IfError(
                         With(
                             {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
@@ -34,11 +36,13 @@ Screens:
                                 ClearCollect(colUserRoles,
                                     ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
                                         {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
-                                fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+                                If(!fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank()),
+                                    Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
                                 UpdateContext({ctxRolesLoadFailed: true})
                             )
                         ),
-                        fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind));
+                        If(!fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind)),
+                            Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
                         UpdateContext({ctxRolesLoadFailed: true})
                     );
                     If(

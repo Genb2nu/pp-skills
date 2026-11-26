@@ -16,4 +16,5 @@
 - Screens reset their modal flags in `OnHidden`.
 - Templates follow Microsoft's container rules: `DropShadow: =DropShadow.None` on layout containers, explicit `FillPortions` on splash children.
 - CONTRIBUTING: the order for checking a rule before it goes in, removing rules, hook and review rules.
+- `pp-canvas` fixes from the 2026-11-27 test: `fxDesignScale` (1 Tablet layout, 2 Phone layout) scales breakpoints (540 / 1124) and `fxTheme` sizes, spacing and radius; project `AGENTS.md` records the layout. Saves wrap `Patch` in `IfError` and return `Boolean`; `App.OnError` logs all errors in one `Collect`; `fnPatchError` callers notify a failed log. Skeleton gets `OnHidden`; `scr_FAQ` is optional; fallback-screen strings, config table columns and the roles-flow contract are defined; component-library check; "no rule → say so" line; three more "Where we differ" rows.
 - Decisions 0001–0006 (0004: skill size, granularity and rule format; 0005: generic theme token names; 0006: old material is a lead, not a source).

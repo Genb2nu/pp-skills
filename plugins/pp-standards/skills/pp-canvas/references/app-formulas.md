@@ -33,7 +33,7 @@ Keep `App.Formulas` in banner sections, in this order. The banners are the only 
 ```powerfx
 //-----Configs-----//              fxAppDefaults, fxConfig, derived config values
 //-----User Information-----//     fxUser, role flags
-//-----Layout-----//               fxAppScreenSize, fxIsMobileLayout
+//-----Layout-----//               fxDesignScale, fxAppScreenSize, fxIsMobileLayout
 //-----ENUM-----//                 fxEnum
 //-----Navigation-----//           fxMenuItems, fxCurrentUserMenuItems
 //-----Themes-----//               fxTheme
@@ -91,6 +91,14 @@ fxConfig = LookUp(
 );
 ```
 
+Every config table has at least these columns; add the app's own business settings beside them:
+
+| Column | Type | Holds |
+|---|---|---|
+| Key | text | identifies the row; matches `fxAppDefaults.EnvironmentVariables.ConfigKey` |
+| Maintenance Mode | yes/no | on: the splash sends everyone except admins to `scr_Maintenance` |
+| Environment is UAT | yes/no | on only in test environments; shows the persona switch |
+
 Read values as `fxConfig.'Column Display Name'`. If a value needs parsing (split a list, trim), derive it once as its own named formula next to `fxConfig`, not at every use.
 
 `fxAppDefaults` = what a developer changes. `fxConfig` = what the business changes. Never put a business setting in `fxAppDefaults`.
@@ -121,7 +129,7 @@ A typo in `fxEnum.MenuNames.Hme` is a build error; a typo in `"Hme"` is a bug fo
 fxEnum = {
     MenuNames:  { Home: "Home", Dashboard: "Dashboard", FAQ: "FAQ" },
     ModalActions: { Cancel: "Cancel", Confirm: "Confirm" },
-    ScreenBreakPoints: { SM: 1080, MD: 2248 },
+    ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },
     ScreenSizes: { Mobile: 1, Tablet: 2, Desktop: 3 }
 };
 ```
@@ -141,6 +149,7 @@ fxMenuItems = Table(
 fxCurrentUserMenuItems = Filter(fxMenuItems, IsVisible);
 ```
 - A row has a `TargetScreen` or a `TargetLink`, not both.
+- Every row's `TargetScreen` must exist: the template's `scr_FAQ` row is optional and is deleted when the app has no FAQ screen.
 - The menu component binds to `fxCurrentUserMenuItems` and never filters itself.
 - Icons are recoloured with a theme token when the row is built (`fnOverrideSVGColor`).
 - Its `OnChange` sets `gblSelectedMenu`, then navigates or opens the link: `Set(gblSelectedMenu, Self.SelectedMenu); If(IsBlank(gblSelectedMenu.TargetLink), Navigate(gblSelectedMenu.TargetScreen, ScreenTransition.None), Launch(gblSelectedMenu.TargetLink))`.
@@ -162,7 +171,7 @@ fxRegex = { Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*" };
 
 ### Repeated logic becomes an `fn` function with a declared type
 - Data loaders: `fnCollect<Thing>(…): Void`.
-- Saves: `fnSave<Thing>(…): Void` containing the save idiom from `error-handling.md`.
+- Saves: `fnSave<Thing>(…): Boolean` containing the save idiom from `error-handling.md`; returns `true` when the save worked.
 - Validation: `fnValidate<Thing>(scpRecord): typeValidationError` returning a table of problems.
 - Shared types are declared once: `typeValidationError`, `type<Thing>`.
 

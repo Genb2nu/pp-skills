@@ -23,11 +23,14 @@ Every colour, font, font size, corner radius and spacing value in a canvas app c
 fxTheme = {
     Colors:       { /* tonal ramps + semantic aliases */ },
     Typography:   { FontFamily: Font.'Segoe UI', Size: { /* named sizes */ } },
-    BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
-    Spacing:      { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
+    BorderRadius: { S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale },
+    Spacing:      { '2XS': 1 * fxDesignScale, XS: 2 * fxDesignScale, S: 4 * fxDesignScale, M: 6 * fxDesignScale,
+                    L: 8 * fxDesignScale, XL: 10 * fxDesignScale, '2XL': 12 * fxDesignScale, '3XL': 16 * fxDesignScale },
     Other:        { PxToPtConversionFactor: 0.75 }
 };
 ```
+
+Sizes, spacing and radius are Tablet-layout base values × `fxDesignScale` (1 Tablet layout, 2 Phone layout; `pp-canvas` → `references/responsive.md`).
 
 Five groups, always these names. Library components read these paths, so an app's `fxTheme` must keep them.
 
@@ -93,9 +96,9 @@ Aliases name a purpose and point at a ramp value. Prefer the alias where one exi
 Typography: {
     FontFamily: Font.'Segoe UI',
     Size: {
-        BodyXS: 20, BodySM: 24, BodyMD: 28, BodyLG: 32, BodyXL: 36,
-        HeadingXS: 20, HeadingSM: 24, HeadingMD: 28, HeadingLG: 32, HeadingXL: 36,
-        Button: 28, Caption: 24, Link: 28, Email: 28
+        BodyXS: 10 * fxDesignScale, BodySM: 12 * fxDesignScale, BodyMD: 14 * fxDesignScale, BodyLG: 16 * fxDesignScale, BodyXL: 18 * fxDesignScale,
+        HeadingXS: 10 * fxDesignScale, HeadingSM: 12 * fxDesignScale, HeadingMD: 14 * fxDesignScale, HeadingLG: 16 * fxDesignScale, HeadingXL: 18 * fxDesignScale,
+        Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale, Email: 14 * fxDesignScale
     }
 }
 ```
