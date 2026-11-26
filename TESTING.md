@@ -2,7 +2,9 @@
 
 How a **fresh session** tests one of our skills. Testing happens in a git worktree of this repo; nothing is installed and no plugin is loaded. The plugin is installed only from `main`.
 
-Start: make a worktree, open a fresh session in it, and say e.g. **"Test pp-canvas following TESTING.md."** One skill per session.
+Start: in the main session, say **"test pp-canvas"** (or several skills at once). The main session starts one fresh agent per skill, each in its own worktree, following `CLAUDE.md` → "When the user says test <skill>". Add the app's URL for a live test.
+
+By hand, if you prefer: make a worktree, open a fresh session in it, and say **"Test pp-canvas following TESTING.md."** One skill per session.
 
 ```bash
 git worktree add -b test-pp-canvas ../snpp-test-pp-canvas main
