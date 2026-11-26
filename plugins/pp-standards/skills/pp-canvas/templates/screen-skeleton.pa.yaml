@@ -1,9 +1,11 @@
 # Screen starter for a feature screen.
 #   - Rename scr_Thing, then replace XX with the screen's abbreviation (naming.md) and add it
 #     to the //-----Screen Abbreviations-----// block in App.Formulas.
-#   - Replace Thing / Things in ctxSelectedThing, fnValidateThing, fnSaveThing, fnCollectThings.
+#   - Replace Thing / Things in ctxSelectedThing, ctxThing, fnValidateThing, fnSaveThing, fnCollectThings.
 #   - ComponentLibraryUniqueName: TODO: the component library's unique name in Dataverse.
-#   - Control: values are unversioned; Studio adds the version when it saves.
+#   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
+#   - Any formula containing ": " (records, // comments) is a |- block, or the YAML does not parse.
+#   - Every GroupContainer sets LayoutMinWidth/LayoutMinHeight to 0 (the defaults push containers wider).
 #
 # Tree:
 #   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData
@@ -11,7 +13,8 @@
 #     XX_cmp_MenuHeader         fixed header
 #     XX_conv_Content           owns the page scroll; capped at fxAppDefaults.Layout.MaxContainerWidth
 #       XX_cmp_SubPageHeader
-#       XX_conv_Section
+#       XX_conv_Section         fields: one library input per field (cmp_TextInput, cmp_Dropdown,
+#                               cmp_Datepicker; pp-canvas-components library-catalog.md), ErrorMessage by Key
 #       XX_conh_Actions
 #   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal
 #   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last)
@@ -29,6 +32,8 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
             LayoutDirection: =LayoutDirection.Vertical
             Visible: =false
           Children:
@@ -40,7 +45,8 @@ Screens:
                     =UpdateContext({
                         ctxShowLoading: false,
                         ctxShowConfirmationModal: false,
-                        ctxIsDirty: false
+                        ctxIsDirty: false,
+                        ctxValidationErrors: Blank()
                     });
                     Select(XX_btn_RefreshData)
             # The screen's only load logic. Call it after a save, a filter change or a retry.
@@ -57,6 +63,8 @@ Screens:
           Variant: AutoLayout
           Properties:
             DropShadow: =DropShadow.None
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
             Width: =Parent.Width
             Height: =Parent.Height
             Fill: =fxTheme.Colors.ScreenBG
@@ -87,6 +95,8 @@ Screens:
                 Variant: AutoLayout
                 Properties:
                   DropShadow: =DropShadow.None
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
                   # Fills the space under the fixed header and scrolls its own content.
                   FillPortions: =1
@@ -118,6 +128,8 @@ Screens:
                       Variant: AutoLayout
                       Properties:
                         DropShadow: =DropShadow.None
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
                         Height: =fxTheme.Spacing.'2XL' * 2 + XX_lbl_SectionTitle.Height + fxTheme.Spacing.S + XX_lbl_SectionBody.Height
@@ -161,6 +173,8 @@ Screens:
                       Variant: AutoLayout
                       Properties:
                         DropShadow: =DropShadow.None
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
                         Height: |-
@@ -195,9 +209,15 @@ Screens:
                               ButtonType: =Self.ButtonTypes.PrimaryFilled
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
-                              # Validate, then confirm. The save runs from the modal's Confirm action.
+                              # Build the record from the inputs, validate it, then confirm. The modal's Confirm saves the same ctxThing.
                               OnSelect: |-
-                                =UpdateContext({ctxValidationErrors: fnValidateThing(ctxSelectedThing)});
+                                =// Build from the inputs; never validate or save the loaded ctxSelectedThing.
+                                UpdateContext({ctxThing: {
+                                    // TODO: one field per input, matching typeThing, e.g.
+                                    // Title: XX_cmp_Title.Text,
+                                    // DueDate: DateValue(XX_cmp_DueDate.SelectedDate)
+                                }});
+                                UpdateContext({ctxValidationErrors: fnValidateThing(ctxThing)});
                                 If(
                                     IsEmpty(Filter(ctxValidationErrors, IsError)),
                                     UpdateContext({
@@ -219,6 +239,8 @@ Screens:
           Variant: ManualLayout
           Properties:
             DropShadow: =DropShadow.None
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
             Visible: =ctxShowConfirmationModal
             X: =0
             Y: =0
@@ -247,7 +269,7 @@ Screens:
                             UpdateContext({ctxShowLoading: true});
                             // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
                             If(
-                                fnSaveThing(ctxSelectedThing),
+                                fnSaveThing(ctxThing),
                                 UpdateContext({ctxIsDirty: false});
                                 Select(XX_btn_RefreshData)
                             );

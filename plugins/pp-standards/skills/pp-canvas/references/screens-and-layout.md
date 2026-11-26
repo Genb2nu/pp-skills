@@ -146,6 +146,8 @@ scr_Thing
         └── <Abbr>_conh_Actions
 ```
 - The header stays fixed; the content container owns the page scroll. An inner region (a bounded gallery) may scroll on its own.
+- Overlays (modal `con_` containers, the loading spinner) are screen-level siblings after the root. This differs from Microsoft's single-root rule on purpose (see *Where we differ* in `SKILL.md`); say so in every brief to Microsoft's builders.
+- Every container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (`responsive.md`).
 - Starter file: [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
 - Content is capped at `fxAppDefaults.Layout.MaxContainerWidth` so it centres on wide monitors.
 - Padding, gap and radius come from `fxTheme.Spacing` / `fxTheme.BorderRadius`, never a literal.
@@ -173,11 +175,23 @@ UpdateContext({
 The button rows use the library modal's shape (`Label`, `EventParameter`, `Style`, `DisplayMode`); set `DisplayMode: DisplayMode.Edit` or the button is drawn as disabled. `Style` comes from the modal instance's `ButtonTypes` output, never a typed string. The modal instance takes `Buttons: =ctxConfirmationModalDetails.Buttons`. The library modal raises `Events` with the parameter `ButtonParam` (the selected row's `EventParameter`); the screen matches it against `fxEnum.ModalActions`:
 
 ```powerfx
-Switch(ButtonParam,
-    fxEnum.ModalActions.Confirm, If(fnSaveThing(ctxSelectedThing), UpdateContext({ctxIsDirty: false})),
-    fxEnum.ModalActions.Cancel,  false);
+Switch(
+    ButtonParam,
+    fxEnum.ModalActions.Confirm,
+        UpdateContext({ctxShowLoading: true});
+        // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
+        If(
+            fnSaveThing(ctxThing),
+            UpdateContext({ctxIsDirty: false});
+            Select(XX_btn_RefreshData)
+        );
+        UpdateContext({ctxShowLoading: false}),
+    fxEnum.ModalActions.Cancel,
+        false
+);
 Self.Close()
 ```
+`ctxThing` is the record Submit built from the inputs and validated (`error-handling.md`, Validation).
 
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
 - The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.

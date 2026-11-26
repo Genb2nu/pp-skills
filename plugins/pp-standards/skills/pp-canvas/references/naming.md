@@ -80,10 +80,10 @@ Good: `gblSelectedRequest`, `ctxShowConfirmationModal`, `ctxIsItemSelected`, `co
 Bad: `varRequest` on a screen, `locShowModal`, `SelectedRequest`, `showModal`, `collectionRoles`
 
 ### Inside a component, variables are `var` + PascalCase
-Inside a component, variables set with `Set` or `UpdateContext` are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; seeing one inside a component would suggest it reaches outside the instance.
+Inside a component, variables are created with `Set` (components don't support `UpdateContext`); they are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; seeing one inside a component would suggest it reaches outside the instance.
 
-Good: `UpdateContext({varIsDismissed: true})` in `cmp_Alert`
-Bad: `Set(gblIsDismissed, true)` or `UpdateContext({ctxIsDismissed: true})` inside a component
+Good: `Set(varIsDismissed, true)` in `cmp_Alert`
+Bad: `Set(gblIsDismissed, true)` inside a component
 
 ### `With()` names and `As` aliases start with `tmp`
 Good:

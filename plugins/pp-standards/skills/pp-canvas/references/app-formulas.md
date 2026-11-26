@@ -56,7 +56,7 @@ fxAppDefaults = {
     App: { Name: "{{APP}}", Logo: 'main_icon', Owner: "{{PUBLISHER}}", OwnerPreText: "Product of" },
     DateFormat: { ShortDate: "d mmm yyyy", LongDate: "dd mmmm, yyyy", FlowFormat: "yyyy-mm-dd" },
     EnvironmentVariables: { ConfigKey: "Config" },
-    Layout: { BadgeHeight: 40, MaxContainerWidth: 1440, ModalMaxWidth: 640, … },
+    Layout: { BadgeHeight: 20 * fxDesignScale, MaxContainerWidth: 720 * fxDesignScale, ModalMaxWidth: 320 * fxDesignScale, … },
     NotificationTimeOut: 5000,
     Roles: { Admin: "{{ORG}}_{{APP}} Admin", Approver: "{{ORG}}_{{APP}} Approver" },
     Placeholders: { WordCount: "{WordCount}" },

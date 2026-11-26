@@ -58,10 +58,10 @@ Bad: `ForAll(AllErrors As tmpError, Patch('{{APP}}_Errors', …))` — one netwo
 ## The logging functions
 
 ### Log handled errors through `fnPatchError` and `fnPatchErrorFromErrorsObject`
-`fnPatchError` returns `true` when the log was written; `fnPatchErrorFromErrorsObject` writes every row and notifies if any write failed.
+`fnPatchError` returns `true` when the log was written; `fnPatchErrorFromErrorsObject` writes every row in one `Collect` and notifies if the write failed.
 
 - `fnPatchError(scpErrorMessage, scpFunction, scpTrace, scpAdditionalDetails): Boolean` writes one row.
-- `fnPatchErrorFromErrorsObject(scpErrorsJSON): Void` writes one row per entry of an `Errors()` table by calling `fnPatchError`, and notifies if any write failed.
+- `fnPatchErrorFromErrorsObject(scpErrorsJSON): Void` writes one row per entry of an `Errors()` table in one `Collect` (the same reason as `App.OnError`), and notifies if the write failed. It never calls `fnPatchError` in a `ForAll`.
 
 Why `fnPatchError`'s return value matters: if success returns `false`, the caller reads every successful log as a failure and tells the user logging failed.
 
@@ -160,9 +160,17 @@ This includes the logging code itself.
 ## Validation
 
 ### Validate before saving with a typed `fnValidate<Thing>` function
+At Submit, build the record from the inputs once, then validate it, and save that same record from the confirmation modal's Confirm. Never validate or save the record the screen loaded: it does not hold what the user typed.
+
 ```powerfx
 fnValidateRequest(scpRequest: typeRequest): typeValidationError = …;
 
+// Submit: build from the inputs
+UpdateContext({ctxRequest: {
+    Title: RD_cmp_Title.Text,
+    DueDate: DateValue(RD_cmp_DueDate.SelectedDate),
+    Priority: RD_cmp_Priority.SelectedText
+}});
 UpdateContext({ctxValidationErrors: fnValidateRequest(ctxRequest)});
 If(
     IsEmpty(Filter(ctxValidationErrors, IsError)),
@@ -170,4 +178,9 @@ If(
     Notify(fxAppDefaults.Strings.Notifications.ValidationFailed, NotificationType.Warning, fxAppDefaults.NotificationTimeOut)
 )
 ```
-Save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`. Each field shows its own message from `ctxValidationErrors`, matched by `Key`. Input components display the message; the screen decides it.
+The modal's Confirm then runs `fnSaveRequest(ctxRequest)`.
+
+- Save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
+- Each field shows its own message from `ctxValidationErrors`, matched by `Key`. Input components display the message; the screen decides it.
+- Keys are `fxEnum.<Thing>Fields` members holding the Dataverse logical column names (`fxEnum.RequestFields.Title`), because the validation function and every field compare them: `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.RequestFields.Title && IsError).ErrorMessage`.
+- `<Abbr>_btn_Initialize` clears old messages with `UpdateContext({ctxValidationErrors: Blank()})`.

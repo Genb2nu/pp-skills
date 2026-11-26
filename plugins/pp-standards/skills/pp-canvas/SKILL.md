@@ -23,6 +23,10 @@ When editing an existing app, keep its existing names and patterns unless asked 
 
 ## Must-follow rules
 
+### YAML
+- In `.pa.yaml`, write any formula containing `: ` (records, `//` comments) as a `|-` block, or the file does not parse.
+- Studio drops YAML `#` comments; a note that must stay with the app goes in the formula as a `//` comment.
+
 ### Naming — [references/naming.md](references/naming.md)
 - Screens `scr_PascalCase`. Each screen has an abbreviation: one-word screens initial + `S` (`HS`), multi-word screens initials (`RD`); never equal to a type prefix.
 - Screen controls `<Abbr>_<type>_<PascalName>` (`RD_btn_Submit`); controls inside components `<type>_<PascalName>`.
@@ -47,9 +51,9 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - `App.OnError` writes all errors in one `Collect`, wrapped in `IfError` so a failed log notifies.
 - Wrap every `Patch`/`Remove` in `IfError`: the error branch logs the `Errors()` rows through `fnPatchErrorFromErrorsObject` and notifies; the success branch notifies success.
 - Saves are `fnSave<Thing>(…): Boolean`, `true` on success; the screen clears input and the dirty flag only on `true`.
-- Log through `fnPatchError` / `fnPatchErrorFromErrorsObject`: `fnPatchError` returns `true` when the log was written, and its caller notifies when it returns `false`; `fnPatchErrorFromErrorsObject` writes every row and notifies if any write failed.
+- Log through `fnPatchError` / `fnPatchErrorFromErrorsObject`: `fnPatchError` returns `true` when the log was written, and its caller notifies when it returns `false`; `fnPatchErrorFromErrorsObject` writes every row in one `Collect` and notifies if the write failed.
 - Flow calls: check the returned `error_message`; log on failure.
-- Validate with `fnValidate<Thing>` into `ctxValidationErrors`; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
+- Submit builds the record from the inputs once, validates it with `fnValidate<Thing>` into `ctxValidationErrors` (Keys are `fxEnum.<Thing>Fields` members), and the modal's Confirm saves that same record; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 
 ### Screens and layout — [references/screens-and-layout.md](references/screens-and-layout.md)
 - Every app has `scr_Splash`, `scr_Home`, `scr_NonAuthorized`, `scr_Maintenance`; `scr_FAQ` is optional.
@@ -63,9 +67,9 @@ When editing an existing app, keep its existing names and patterns unless asked 
 
 ### Responsive — [references/responsive.md](references/responsive.md)
 - Set `fxDesignScale` to the layout the app was created with: `1` Tablet, `2` Phone (from the project's `AGENTS.md`).
-- Breakpoints `fxEnum.ScreenBreakPoints` (SM `540 * fxDesignScale`, MD `1124 * fxDesignScale`); `fxTheme` sizes, spacing and radius are base values × `fxDesignScale`; `fxAppScreenSize` and `fxIsMobileLayout` are named formulas.
+- Breakpoints `fxEnum.ScreenBreakPoints` (SM `540 * fxDesignScale`, MD `1124 * fxDesignScale`); `fxTheme` sizes, spacing and radius and every pixel value in `fxAppDefaults.Layout` are Tablet-layout base values × `fxDesignScale`; `fxAppScreenSize` and `fxIsMobileLayout` are named formulas.
 - **MUST** One screen per purpose, never a separate mobile screen.
-- **MUST** Release every desktop `LayoutMinWidth` on phone.
+- **MUST** Release every desktop `LayoutMinWidth` on phone, including the default minimums of containers and modern controls.
 - Branch at the property that differs (`If(fxIsMobileLayout, …)`), as high in the tree as possible.
 
 ## When you are… read…
@@ -80,7 +84,7 @@ When editing an existing app, keep its existing names and patterns unless asked 
 
 ## Starter templates
 
-Copy these when creating something new, then fill the `// TODO:` lines and replace the placeholders. Control versions are left off; Studio adds them.
+Copy these when creating something new, then fill the `// TODO:` lines and replace the placeholders. `Control:` values here are placeholders; copy each from `describe_control` (Microsoft's `canvas-app` skill).
 
 | Creating… | Start from |
 |---|---|
@@ -92,11 +96,9 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 
 ## Working with Microsoft's canvas tooling
 
-Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, and the library components to use. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
+Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, and the library components to use. State the screen structure explicitly: the root does not scroll, `<Abbr>_conv_Content` under the fixed header owns the scroll, and the modal `con_` containers and the loading spinner are screen-level siblings after the root. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
 
-Before placing library components (`cmp_Button`, `cmp_Modal`, `cmp_MenuHeader` …), confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that they are in the app, and take the library's unique name from there. If they are missing, stop and ask the user to import the component library in Studio; never substitute other controls.
-
-In `.pa.yaml`, write any formula containing `: ` (records, comments) as a `|-` block. Studio drops YAML `#` comments; a note that must stay with the app goes in the formula as a `//` comment.
+Before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, stop and ask the user to import the component library in Studio; never substitute other controls.
 
 ## Where we differ from Microsoft's canvas-app skill
 
@@ -107,6 +109,8 @@ In `.pa.yaml`, write any formula containing `: ` (records, comments) as a `|-` b
 | Seed shared state and data in `App.OnStart` (`references/PlanIndexEdit.md`, `references/CreateMutations.md`) | No `App.OnStart`; named formulas, functions and the splash initialise button |
 | Never `Navigate` from the start screen's `OnVisible` (`references/PowerFxGuide.md`) | We comply: the splash `OnVisible` only calls `Select(SS_btn_Initialize)`, and the `Navigate` runs in that button |
 | Examples name variables `var…` / `loc…`, and named formulas, functions and parameters without a prefix (`MaxItems`, `GetStatusColor(status: Text)`) (`references/PowerFxGuide.md`) | `gbl…` / `ctx…` on screens and the app (`var…` only inside a component); named formulas `fx`, functions `fn`, parameters `scp`; rename what the tooling emits |
-| Grid layouts break at `App.Width < 640` / `< 1024` (`references/GridLayoutGuide.md`) | Breakpoints come from `fxEnum.ScreenBreakPoints` (540 / 1124 × `fxDesignScale`), never literal widths |
+| Breakpoints written in each layout property as literal widths (`Parent.Width < 640`, grid `App.Width < 640` / `< 1024`), and don't rely on `App.Width` alone to switch to a narrow layout (`references/GridLayoutGuide.md`, `references/LayoutGuide.md` "Keep responsive layout out of state", `references/LayoutPolicies.md` HorizontalReflow) | Scale to fit is always off (`app-formulas.md`), so `App.Width` follows the window; branch on `fxIsMobileLayout` / `fxEnum.ScreenBreakPoints` (540 / 1124 × `fxDesignScale`), never on literal widths |
 | Derive validation messages and submit availability declaratively from current inputs, with one submit-attempted flag and no stored validity state (`references/PowerFxGuide.md`) | A typed `fnValidate<Thing>` fills `ctxValidationErrors` on Submit; each field shows its message from it by `Key` |
 | Use `Notify` only as supplemental feedback; bind an in-screen receipt to the captured record (`references/PowerFxGuide.md`) | The success `Notify` from the save idiom is the save confirmation; no in-screen receipt |
+| One responsive root container is the sole top-level visible child, and the root scrolls unless a fixed-chrome shell is chosen; overlays go inside the root unless the brief requires screen-level ones (`references/LayoutPolicies.md` ResponsiveRoot, NestedVisibleChildren; `references/CreateBuilderCore.md`; `references/QAChecks.md` `QACHK-ROOT-CONTAINMENT`, `QACHK-ROOT-NOT-SCROLLABLE`) | Root `<Abbr>_conv_Screen` does not scroll; `<Abbr>_conv_Content` under the fixed header owns the scroll; the modal `con_` containers and the loading spinner are screen-level siblings after the root (with the hidden `<Abbr>_conv_HiddenControls` before it). State this in every brief to Microsoft's builders |
+| Commit to a palette with `Color.*` constants or `RGBA()` values; headers at 24–32 (`references/DesignGuide.md` Typography, Color & Visual Theme) | Colours and type sizes come only from `fxTheme` tokens; no colour literal or literal font size in a screen |
