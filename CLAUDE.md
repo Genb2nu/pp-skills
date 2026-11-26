@@ -1,0 +1,117 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+A Claude Code plugin marketplace that teaches AI agents how **our team** builds Power Platform solutions (naming, error handling, components, ALM). It is installed *next to* Microsoft's `power-platform-skills` marketplace, never forked from it:
+
+- **Microsoft = capability** (what is possible, real controls, MCP tools). Kept current by Microsoft.
+- **This repo = preference** (how our team does it). Never write what Power Platform can or can't do — link to Microsoft docs instead.
+
+Design brief and decisions: `decisions/`. Roadmap: `README.md`.
+
+## Layout
+
+- `.claude-plugin/marketplace.json` — the **only** place the brand name `snpp` appears. Plugin names, skill names and content stay generic ("our team", no company name or prefixes).
+- `plugins/pp-standards/` — always-on standards, one skill per product (`pp-canvas`, later `pp-flows`, `pp-dataverse`, `pp-alm`, `pp-review`). Every SDLC phase uses it.
+- `plugins/pp-plan|pp-design|pp-build|pp-test/` — phase procedures only, never product rules. Phases hand over **files** in the client project (requirements → HLD/control spec → solution → test results). Create a phase plugin only when it has real content.
+- `templates/project/` — copied into each client project (`AGENTS.md` with the bridge map, `CLAUDE.md` = `@AGENTS.md`, `.claude/settings.json`).
+- `templates/plugin/` — blank skeleton for a new plugin.
+- `decisions/` — why each rule exists. For people; not loaded by AI.
+- `evals/` — test prompts per skill.
+
+## Commands
+
+```bash
+claude plugin validate .                         # marketplace manifest
+claude plugin validate plugins/pp-standards      # plugin + skills
+claude plugin eval plugins/pp-standards          # run eval suite (see evals/)
+```
+
+Local install for testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@snpp`.
+
+## Writing skills (anti-bloat rules)
+
+| Layer | Limit | Contents |
+|---|---|---|
+| Project `AGENTS.md` | ~100 lines | Commands, bridge map, top non-obvious rules |
+| `SKILL.md` | ~100 lines | When it applies, rule IDs + one-liners, map "when you are X, read Y" |
+| `references/*.md` | One topic per file | Full rule records, good/bad examples |
+| Hooks | Few | Only rules with zero exceptions |
+
+- Frontmatter: only `name`, `description`, optionally `license`, `compatibility`, `metadata` (portable to claude.ai and Copilot). `name` must equal the folder name.
+- Descriptions must trigger alongside the matching Microsoft skill ("…alongside Microsoft's canvas-apps skills").
+- Link every reference file directly from `SKILL.md`; never chain reference → reference.
+- Rule record format and the improvement loop: `CONTRIBUTING.md`.
+- **Nothing unverified goes in.** A rule or lesson is added only after it is verified, together with an eval prompt.
+- No empty skills or placeholder content.
+- Do not copy structure or files from the old snpp repo (`snpp-legacy`); harvest only verified lessons, later.
+
+---
+
+## Behavioral Guidelines
+
+Behavioral guidelines to reduce common LLM coding mistakes (from [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), MIT). Merge with project-specific instructions as needed.
+
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+
+### 1. Think Before Coding
+
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
+
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
+
+### 2. Simplicity First
+
+**Minimum code that solves the problem. Nothing speculative.**
+
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
+
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+### 3. Surgical Changes
+
+**Touch only what you must. Clean up only your own mess.**
+
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
+
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
+
+The test: Every changed line should trace directly to the user's request.
+
+### 4. Goal-Driven Execution
+
+**Define success criteria. Loop until verified.**
+
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
+
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
+```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

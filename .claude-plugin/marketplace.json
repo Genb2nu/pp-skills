@@ -1,0 +1,18 @@
+{
+  "name": "snpp",
+  "owner": {
+    "name": "Our team"
+  },
+  "metadata": {
+    "description": "Our team's Power Platform standards and SDLC procedures for AI coding agents. Use alongside Microsoft's power-platform-skills.",
+    "version": "0.1.0",
+    "pluginRoot": "."
+  },
+  "plugins": [
+    {
+      "name": "pp-standards",
+      "source": "./plugins/pp-standards",
+      "description": "Our team's standards for Power Platform: naming, error handling and conventions per product. Always on."
+    }
+  ]
+}

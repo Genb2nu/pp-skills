@@ -1,0 +1,8 @@
+{
+  "name": "pp-standards",
+  "version": "0.1.0",
+  "description": "Our team's standards for building Power Platform solutions: naming, error handling and conventions for canvas apps, flows, Dataverse and ALM. Used by every SDLC phase, alongside Microsoft's power-platform-skills.",
+  "author": { "name": "Our team" },
+  "license": "UNLICENSED",
+  "keywords": ["power-platform", "standards", "canvas-apps", "conventions"]
+}

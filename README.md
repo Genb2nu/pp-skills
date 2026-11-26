@@ -1,0 +1,47 @@
+# snpp
+
+Our team's AI playbook for building Power Platform solutions with Claude Code and GitHub Copilot.
+
+It teaches AI coding agents **how our team builds** — naming, error handling, components, ALM — and runs **alongside** Microsoft's [power-platform-skills](https://github.com/microsoft/power-platform-skills), which teach **what the platform can do**.
+
+## Install
+
+```
+/plugin install pp-standards --marketplace <sn-org>/snpp
+```
+
+For local testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@snpp`.
+
+## Use it in a client project
+
+Copy `templates/project/` into the project root:
+
+- `AGENTS.md` — bridge map between Microsoft's plugins and ours. Fill in the project commands.
+- `CLAUDE.md` — contains only `@AGENTS.md`.
+- `.claude/settings.json` — registers both marketplaces and enables the plugins. Team members are prompted to install them when they trust the folder.
+
+## Plugins
+
+| Plugin | Status | Contents |
+|---|---|---|
+| `pp-standards` | 0.1.0 | Always on. `pp-canvas` (more products to follow) |
+| `pp-plan`, `pp-design`, `pp-build`, `pp-test` | planned | Phase procedures, created when they have real content |
+
+## Bridge to Microsoft's plugins
+
+| Microsoft plugin | Our skill |
+|---|---|
+| canvas-apps | pp-canvas |
+| power-automate | pp-flows (planned) |
+| dataverse | pp-dataverse (planned) |
+| (none) | pp-alm, pp-review (planned) |
+
+## Roadmap
+
+1. Phase 1: `pp-canvas` naming + error handling, project template, pilot, evals.
+2. `pp-flows`, `pp-dataverse`, `pp-alm`, then the first hook (canvas control prefix check on `.pa.yaml`).
+3. `pp-review` checklist; CI on the exported solution for rules file hooks can't see (flows, Dataverse).
+4. Phase plugins: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-build`, `pp-test`.
+5. Components standards, harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.
+
+Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Why things are the way they are: [decisions/](decisions/).
