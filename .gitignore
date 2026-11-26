@@ -7,3 +7,6 @@ Thumbs.db
 
 # Test scratch output (TESTING.md)
 testing/workspace/
+
+# Personal Claude Code settings (repo tools under .claude/skills/ are committed)
+.claude/settings.json

@@ -31,16 +31,7 @@ claude plugin eval plugins/pp-standards          # run eval suite (see evals/)
 
 Testing a skill: fresh session in a worktree, reading the skill directly — see `TESTING.md`. Never install to test; only `main` is installed.
 
-### When the user says "test <skill>" (or "test all canvas skills")
-
-Run the tests for them; do not hand them manual steps.
-
-1. For each skill, start one agent with `subagent_type: general-purpose` and `isolation: "worktree"` — a fresh context in its own worktree. Several skills → several agents in one message, in parallel.
-2. Give each agent only this, so it stays unbiased (no hints about known problems, no conclusions of ours):
-   > Test `<skill>` following `TESTING.md` in this repo. Branch name for your worktree's work: `test-<skill>-<yyyy-mm-dd>`. When the report is written, commit it on that branch. Reply with the verdict, the top findings and the report path.
-   Add, only if the user gave one: `Live test: the user has a blank canvas app open in Studio at <url>; connect with Microsoft's canvas-apps tools for Pass 4.` Live tests share one app, so run those one at a time; desk tests run in parallel. If an agent cannot reach the canvas tools, it says so and does the desk test only.
-3. When an agent finishes, relay its verdict and top findings to the user and give the report path. Do not fix anything yet.
-4. Fixes: when the user picks findings, apply them on that test branch, re-test with a new agent if the change is large, then review and merge to `main`.
+Run tests with the repo command **`/pp-test-skill <skill|all|canvas> [studio-url]`** (`.claude/skills/pp-test-skill/`, a tool for this repo, not part of the plugin). It starts one fresh agent per skill in its own worktree. If the user asks in words ("test pp-canvas"), tell them to use the command.
 
 ## Writing skills
 

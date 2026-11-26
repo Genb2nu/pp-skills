@@ -2,7 +2,7 @@
 
 How a **fresh session** tests one of our skills. Testing happens in a git worktree of this repo; nothing is installed and no plugin is loaded. The plugin is installed only from `main`.
 
-Start: in the main session, say **"test pp-canvas"** (or several skills at once). The main session starts one fresh agent per skill, each in its own worktree, following `CLAUDE.md` → "When the user says test <skill>". Add the app's URL for a live test.
+Start: in the main session, run **`/pp-test-skill pp-canvas`** (several skills, `canvas` or `all` also work). It starts one fresh agent per skill, each in its own worktree. Add a Studio URL for a live test: `/pp-test-skill pp-canvas https://make.powerapps.com/…`.
 
 By hand, if you prefer: make a worktree, open a fresh session in it, and say **"Test pp-canvas following TESTING.md."** One skill per session.
 
