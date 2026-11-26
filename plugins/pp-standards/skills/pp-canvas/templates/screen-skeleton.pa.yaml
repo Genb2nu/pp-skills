@@ -1,0 +1,276 @@
+# Screen starter for a feature screen.
+#   - Rename scr_Thing, then replace XX with the screen's abbreviation (naming.md) and add it
+#     to the //-----Screen Abbreviations-----// block in App.Formulas.
+#   - Replace Thing / Things in ctxSelectedThing, fnValidateThing, fnSaveThing, fnCollectThings.
+#   - ComponentLibraryUniqueName: TODO: the component library's unique name in Dataverse.
+#   - Control: values are unversioned; Studio adds the version when it saves.
+#
+# Tree:
+#   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData
+#   XX_conv_Screen              root: fills the screen, does not scroll
+#     XX_cmp_MenuHeader         fixed header
+#     XX_conv_Content           owns the page scroll; capped at fxAppDefaults.Layout.MaxContainerWidth
+#       XX_cmp_SubPageHeader
+#       XX_conv_Section
+#       XX_conh_Actions
+#   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal
+#   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last)
+Screens:
+  scr_Thing:
+    Properties:
+      Fill: =fxTheme.Colors.ScreenBG
+      OnVisible: =Select(XX_btn_Initialize)
+    Children:
+      - XX_conv_HiddenControls:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            Visible: =false
+          Children:
+            # Reset screen state, then load. Runs on every visit.
+            - XX_btn_Initialize:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =UpdateContext({
+                        ctxShowLoading: false,
+                        ctxShowConfirmationModal: false,
+                        ctxIsDirty: false
+                    });
+                    Select(XX_btn_RefreshData)
+            # The screen's only load logic. Call it after a save, a filter change or a retry.
+            - XX_btn_RefreshData:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =UpdateContext({ctxShowLoading: true});
+                    fnCollectThings();
+                    UpdateContext({ctxShowLoading: false})
+
+      - XX_conv_Screen:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            Fill: =fxTheme.Colors.ScreenBG
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Center
+          Children:
+            - XX_cmp_MenuHeader:
+                Control: CanvasComponent
+                ComponentName: cmp_MenuHeader
+                ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                Properties:
+                  AppTheme: =fxTheme
+                  MenuItems: =fxCurrentUserMenuItems
+                  DisplayedMenuItem: =gblSelectedMenu
+                  OnChange: |-
+                    =Set(gblSelectedMenu, Self.SelectedMenu);
+                    If(
+                        IsBlank(gblSelectedMenu.TargetLink),
+                        Navigate(gblSelectedMenu.TargetScreen, ScreenTransition.None),
+                        Launch(gblSelectedMenu.TargetLink)
+                    )
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =Self.ComponentHeight
+
+            - XX_conv_Content:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Center
+                  # Fills the space under the fixed header and scrolls its own content.
+                  FillPortions: =1
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  Width: =Min(Parent.Width, fxAppDefaults.Layout.MaxContainerWidth)
+                  LayoutMaxWidth: =fxAppDefaults.Layout.MaxContainerWidth
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
+                  PaddingTop: =fxTheme.Spacing.'2XL'
+                  PaddingBottom: =fxTheme.Spacing.'2XL'
+                  PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+                  PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+                Children:
+                  - XX_cmp_SubPageHeader:
+                      Control: CanvasComponent
+                      ComponentName: cmp_SubPageHeader
+                      ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                      Properties:
+                        AppTheme: =fxTheme
+                        Title: =fxAppDefaults.Strings.ScreenTitles.Thing
+                        LeftIcon: ="ArrowLeft"
+                        # Guard unsaved work: if ctxIsDirty, show a confirmation modal instead.
+                        LeftIconOnSelect: =Navigate(scr_Home, ScreenTransition.None)
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+
+                  - XX_conv_Section:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: =fxTheme.Spacing.'2XL' * 2 + XX_lbl_SectionTitle.Height + fxTheme.Spacing.S + XX_lbl_SectionBody.Height
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =fxTheme.Spacing.S
+                        Fill: =fxTheme.Colors.Neutral00
+                        BorderColor: =fxTheme.Colors.Neutral40
+                        BorderThickness: =1
+                        PaddingTop: =fxTheme.Spacing.'2XL'
+                        PaddingBottom: =fxTheme.Spacing.'2XL'
+                        PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
+                        PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
+                        RadiusTopLeft: =fxTheme.BorderRadius.M
+                        RadiusTopRight: =fxTheme.BorderRadius.M
+                        RadiusBottomLeft: =fxTheme.BorderRadius.M
+                        RadiusBottomRight: =fxTheme.BorderRadius.M
+                      Children:
+                        - XX_lbl_SectionTitle:
+                            Control: ModernText
+                            Properties:
+                              Text: =fxAppDefaults.Strings.SectionTitles.Details
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =fxTheme.Colors.Neutral200
+                              Font: =fxTheme.Typography.FontFamily
+                              FontWeight: =FontWeight.Semibold
+                              Size: =fxTheme.Typography.Size.HeadingMD
+                        - XX_lbl_SectionBody:
+                            Control: ModernText
+                            Properties:
+                              Text: =ctxSelectedThing.Description
+                              AlignInContainer: =AlignInContainer.Stretch
+                              AutoHeight: =true
+                              Color: =fxTheme.Colors.Neutral120
+                              Font: =fxTheme.Typography.FontFamily
+                              Size: =fxTheme.Typography.Size.BodyMD
+
+                  # Buttons sit right on desktop, stack full width on phone.
+                  - XX_conh_Actions:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Stretch
+                        FillPortions: =0
+                        Height: |-
+                          =If(
+                              fxIsMobileLayout,
+                              XX_cmp_CancelButton.Height + fxTheme.Spacing.S + XX_cmp_SubmitButton.Height,
+                              Max(XX_cmp_CancelButton.Height, XX_cmp_SubmitButton.Height)
+                          )
+                        LayoutDirection: =If(fxIsMobileLayout, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+                        LayoutAlignItems: =If(fxIsMobileLayout, LayoutAlignItems.Stretch, LayoutAlignItems.Center)
+                        LayoutJustifyContent: =LayoutJustifyContent.End
+                        LayoutGap: =fxTheme.Spacing.S
+                      Children:
+                        - XX_cmp_CancelButton:
+                            Control: CanvasComponent
+                            ComponentName: cmp_Button
+                            ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                            Properties:
+                              AppTheme: =fxTheme
+                              Text: =fxAppDefaults.Strings.Buttons.Cancel
+                              ButtonType: =Self.ButtonTypes.PrimaryOutline
+                              Width: =Self.CalculatedButtonWidth
+                              Height: =Self.CalculatedButtonHeight
+                              OnSelect: =Navigate(scr_Home, ScreenTransition.None)
+                        - XX_cmp_SubmitButton:
+                            Control: CanvasComponent
+                            ComponentName: cmp_Button
+                            ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                            Properties:
+                              AppTheme: =fxTheme
+                              Text: =fxAppDefaults.Strings.Buttons.Submit
+                              ButtonType: =Self.ButtonTypes.PrimaryFilled
+                              Width: =Self.CalculatedButtonWidth
+                              Height: =Self.CalculatedButtonHeight
+                              # Validate, then confirm. The save runs from the modal's Confirm action.
+                              OnSelect: |-
+                                =UpdateContext({ctxValidationErrors: fnValidateThing(ctxSelectedThing)});
+                                If(
+                                    IsEmpty(Filter(ctxValidationErrors, IsError)),
+                                    UpdateContext({
+                                        ctxShowConfirmationModal: true,
+                                        ctxConfirmationModalDetails: {
+                                            ModalTitle: fxAppDefaults.Strings.ConfirmationModalTitles.Submit,
+                                            ModalBody:  fxAppDefaults.Strings.ConfirmationModalBodies.Submit,
+                                            Buttons: Table(
+                                                {Label: fxAppDefaults.Strings.Buttons.Cancel,  EventParameter: fxEnum.ModalActions.Cancel,  Style: XX_cmp_ConfirmationModal.ButtonTypes.Outline, DisplayMode: DisplayMode.Edit},
+                                                {Label: fxAppDefaults.Strings.Buttons.Confirm, EventParameter: fxEnum.ModalActions.Confirm, Style: XX_cmp_ConfirmationModal.ButtonTypes.Filled, DisplayMode: DisplayMode.Edit})
+                                        }
+                                    }),
+                                    Notify(fxAppDefaults.Strings.Notifications.ValidationFailed, NotificationType.Warning, fxAppDefaults.NotificationTimeOut)
+                                )
+
+      # ---- Overlays: last children so they paint on top ----
+      - XX_con_ConfirmationModal:
+          Control: GroupContainer
+          Variant: ManualLayout
+          Properties:
+            Visible: =ctxShowConfirmationModal
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+          Children:
+            # The modal paints fxTheme.Colors.ModalBG behind itself (its ComponentStyle default).
+            - XX_cmp_ConfirmationModal:
+                Control: CanvasComponent
+                ComponentName: cmp_Modal
+                ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                Properties:
+                  AppTheme: =fxTheme
+                  Title: =ctxConfirmationModalDetails.ModalTitle
+                  Subtitle: =""
+                  Buttons: =ctxConfirmationModalDetails.Buttons
+                  EnableCloseIcon: =false
+                  EnableCloseFromSelectingOverlay: =false
+                  ModalWidth: =If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)
+                  BodyContentHeight: =XX_lbl_ConfirmationBody.Height
+                  # The library modal raises Events; ButtonParam is the selected row's EventParameter.
+                  Events: |-
+                    =Switch(
+                        ButtonParam,
+                        fxEnum.ModalActions.Confirm,
+                            UpdateContext({ctxShowLoading: true});
+                            fnSaveThing(ctxSelectedThing);
+                            UpdateContext({ctxShowLoading: false});
+                            Select(XX_btn_RefreshData),
+                        fxEnum.ModalActions.Cancel,
+                            false
+                    );
+                    Self.Close()
+                  OnClose: |-
+                    =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
+                  X: =0
+                  Y: =0
+                  Width: =Parent.Width
+                  Height: =Parent.Height
+            # Body text placed in the modal's body slot.
+            - XX_lbl_ConfirmationBody:
+                Control: ModernText
+                Properties:
+                  Text: =ctxConfirmationModalDetails.ModalBody
+                  AutoHeight: =true
+                  Color: =fxTheme.Colors.Neutral200
+                  Font: =fxTheme.Typography.FontFamily
+                  Size: =fxTheme.Typography.Size.BodyMD
+                  X: =XX_cmp_ConfirmationModal.BodyContentX
+                  Y: =XX_cmp_ConfirmationModal.BodyContentY
+                  Width: =XX_cmp_ConfirmationModal.BodyContentWidth
+
+      # Takes no AppTheme; the overlay colour comes from the theme.
+      - XX_cmp_LoadingSpinner:
+          Control: CanvasComponent
+          ComponentName: cmp_LoadingSpinner
+          ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+          Properties:
+            BackgroundColor: =fxTheme.Colors.SpinnerBG
+            Visible: =ctxShowLoading
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: =Parent.Height

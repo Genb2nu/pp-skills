@@ -1,0 +1,101 @@
+# Splash screen starter: the app's StartScreen. Replace {{ORG}}.
+# Per Microsoft's canvas-apps skill (references/PowerFxGuide.md), never Navigate from the start
+# screen's OnVisible; OnVisible selects the hidden SS_btn_Initialize instead.
+# Retry from anywhere with Select(SS_btn_Initialize).
+# Control: values are unversioned; Studio adds the version when it saves.
+Screens:
+  scr_Splash:
+    Properties:
+      Fill: =fxTheme.Colors.ScreenBG
+      LoadingSpinnerColor: =fxTheme.Colors.Primary100
+      OnVisible: =Select(SS_btn_Initialize)
+    Children:
+      - SS_conv_HiddenControls:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            LayoutDirection: =LayoutDirection.Vertical
+            Visible: =false
+          Children:
+            - SS_btn_Initialize:
+                Control: ModernButton
+                Properties:
+                  # Roles load first; then routing checks maintenance before roles:
+                  # maintenance -> home (has a role) -> non-authorized.
+                  # A failed roles call logs the flow's error_message and notifies.
+                  OnSelect: |-
+                    =With(
+                        {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+                        If(
+                            IsBlank(tmpRolesResponse.error_message),
+                            ClearCollect(colUserRoles,
+                                ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
+                                    {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
+                            fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+                            Notify(fxAppDefaults.Strings.Notifications.ErrorOccurred, NotificationType.Error, fxAppDefaults.NotificationTimeOut)
+                        )
+                    );
+                    If(
+                        fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
+                        fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
+                        Navigate(scr_NonAuthorized, ScreenTransition.None)
+                    )
+      - SS_conv_SplashContent:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            LayoutGap: =fxTheme.Spacing.'2XL'
+            PaddingTop: =fxTheme.Spacing.'3XL'
+            PaddingBottom: =fxTheme.Spacing.'3XL'
+            PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+            PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+          Children:
+            - SS_img_AppLogo:
+                Control: Image
+                Properties:
+                  Image: =fxAppDefaults.App.Logo
+                  Width: =fxAppDefaults.Layout.Splash.LogoSize
+                  Height: =Self.Width
+            - SS_lbl_AppName:
+                Control: ModernText
+                Properties:
+                  Text: =fxAppDefaults.App.Name
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  Color: =fxTheme.Colors.Neutral200
+                  Font: =fxTheme.Typography.FontFamily
+                  FontWeight: =FontWeight.Semibold
+                  Size: =fxTheme.Typography.Size.HeadingXL
+            # Themed SVG spinner (pp-canvas-visuals, generated-graphics.md): arc in Primary100, faint ring in Neutral200.
+            - SS_img_Spinner:
+                Control: Image
+                Properties:
+                  Image: |-
+                    ="data:image/svg+xml;utf8," & EncodeUrl(
+                        "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
+                           <g fill='none' stroke-linecap='round' stroke-width='2'>
+                             <path stroke='" & fnColorToHex(fxTheme.Colors.Primary100) & "' stroke-dasharray='18' d='M12 3c4.97 0 9 4.03 9 9'>
+                               <animateTransform attributeName='transform' type='rotate' values='0 12 12;360 12 12' dur='1.5s' repeatCount='indefinite'/>
+                             </path>
+                             <path stroke='" & fnColorToHex(fxTheme.Colors.Neutral200) & "' opacity='0.2' d='M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z'/>
+                           </g>
+                         </svg>"
+                    )
+                  Width: =fxAppDefaults.Layout.Splash.SpinnerSize
+                  Height: =Self.Width
+            - SS_lbl_Owner:
+                Control: ModernText
+                Properties:
+                  Text: =$"{fxAppDefaults.App.OwnerPreText} {fxAppDefaults.App.Owner}"
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  Color: =fxTheme.Colors.Neutral120
+                  Font: =fxTheme.Typography.FontFamily
+                  Size: =fxTheme.Typography.Size.Caption

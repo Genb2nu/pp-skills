@@ -1,0 +1,35 @@
+# App properties starter. Replace {{APP}}.
+#
+# Set in Studio (Settings > Display), they are not part of this file:
+#   Scale to fit       Off   (otherwise the app shrinks instead of reflowing)
+#   Lock aspect ratio  Off
+#   Lock orientation   Off
+#
+# No OnStart. Configuration lives in Formulas; start-up work runs in scr_Splash.
+App:
+  Properties:
+    StartScreen: =scr_Splash
+    ConfirmExit: =true
+    ConfirmExitMessage: =fxAppDefaults.Strings.ConfirmExitMessage
+    MinScreenWidth: =360
+    MinScreenHeight: =360
+    Theme: =PowerAppsTheme
+    # Replace the comment line below with the whole of App.Formulas.fx, keeping the leading "=".
+    Formulas: |-
+      =// TODO: paste App.Formulas.fx here
+    # Every unhandled error goes to the error log; a failed log is still shown to the user.
+    OnError: |-
+      =IfError(
+          ForAll(AllErrors As tmpError,
+              Patch('{{APP}}_Errors', Defaults('{{APP}}_Errors'), {
+                  'Error Message': tmpError.Message,
+                  'Source Type': 'Source Type ({{APP}}_Errors)'.'Power Apps',
+                  Location: App.ActiveScreen.Name,
+                  Function: tmpError.Source,
+                  'Error Trace': JSON(tmpError),
+                  'Additional Details': Text(tmpError.Kind),
+                  Timestamp: Now(),
+                  User: fxUser })),
+          Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut)
+      );
+      Notify(fxAppDefaults.Strings.Notifications.ErrorOccurred, NotificationType.Error, fxAppDefaults.NotificationTimeOut)

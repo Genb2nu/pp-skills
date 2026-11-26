@@ -1,0 +1,289 @@
+# Component library catalog
+
+What the team's component library already provides. **Check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
+
+Every component below takes `AppTheme` (pass `fxTheme`) and `ComponentStyle` unless stated otherwise; those two are not repeated in the tables. Property names are listed exactly as the library defines them — use them as written.
+
+Some library components predate this contract (e.g. `Events`/`ButtonParam`, `LeftIconOnSelect`, Datepicker `SelectedDate` as Text, `cmp_LoadingSpinner` without `AppTheme`). Use them as written; new components follow the contract. A library version that still reads older colour token names needs those names in the project's `fxTheme` until it is updated to the standard theme names (see the theme reference).
+
+## Contents
+
+- [Choosing a component](#choosing-a-component)
+- [Actions and feedback](#actions-and-feedback): Button, Alert, Modal, LoadingSpinner
+- [Inputs](#inputs): TextInput, Dropdown, Datepicker, FormField, SearchBar, SwitcherButton
+- [Navigation and structure](#navigation-and-structure): MenuHeader, SubPageHeader, Tabs, Stepper, Accordion, Greetings
+- [Candidates for the library](#candidates-for-the-library)
+
+---
+
+## Choosing a component
+
+| You need… | Use |
+|---|---|
+| any button | `cmp_Button` |
+| a page-level message that stays until dismissed | `cmp_Alert` (transient feedback: `Notify`) |
+| a confirmation or dialog | `cmp_Modal` |
+| a blocking "working…" overlay | `cmp_LoadingSpinner` |
+| single-line, multi-line or password text entry | `cmp_TextInput` |
+| pick one from a short fixed list | `cmp_Dropdown` |
+| a date | `cmp_Datepicker` |
+| a labelled field around a control the library does not wrap (combo box, radio, checkbox group) | `cmp_FormField` |
+| search over a gallery | `cmp_SearchBar` |
+| switch between two or three views or filters | `cmp_SwitcherButton` |
+| switch between content panels on one screen | `cmp_Tabs` |
+| top-level app navigation | `cmp_MenuHeader` |
+| title and back action on a detail screen | `cmp_SubPageHeader` |
+| progress through a multi-step process | `cmp_Stepper` |
+| expandable question/answer or sections | `cmp_Accordion` |
+| a personalised welcome on the landing screen | `cmp_Greetings` |
+
+---
+
+## Actions and feedback
+
+### `cmp_Button`
+Every button in the app. Variants come from `ButtonTypes`, so all buttons share one look.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Text` | Input | Text | label |
+| `ButtonType` | Input | Text | set from `Self.ButtonTypes` |
+| `ButtonTypes` | Output | Record | `PrimaryFilled`, `PrimaryOutline`, `SecondaryFilled`, `SecondaryOutline`, `Danger` |
+| `Icon` | Input | Text | built-in icon name, app image, or an `fxSVG` member; `""` for none |
+| `IconPlacement` | Input | Text | set from `Self.IconPlacementTypes`; blank for none |
+| `IconPlacementTypes` | Output | Record | `Left`, `Right` |
+| `DisplayMode` | Input | — | pass `DisplayMode.Edit` / `DisplayMode.Disabled` |
+| `CalculatedButtonWidth` / `CalculatedButtonHeight` | Output | Number | size from content; bind the instance's `Width` / `Height` to them for fit-to-text buttons |
+| `OnSelect` | Event | | |
+
+```powerfx
+ButtonType: =Self.ButtonTypes.PrimaryFilled
+Width: =Self.CalculatedButtonWidth
+DisplayMode: =If(IsEmpty(Filter(ctxValidationErrors, IsError)), DisplayMode.Edit, DisplayMode.Disabled)
+```
+
+### `cmp_Alert`
+Inline, page-level information that stays until dismissed. Not for save confirmations — use `Notify`.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `AlertType` / `AlertTypes` | Input / Output | Text / Record | `Information`, `Success`, `Warning`, `Error` |
+| `HeaderText`, `BodyText` | Input | Text | text from `fxAppDefaults` or config |
+| `DismissType` / `DismissTypes` | Input / Output | Text / Record | `Close` (hide), `Collapse` (keep header), `None` |
+| `DefaultDismissValue` | Input | Boolean | start dismissed |
+| `MaxBodyHeight` | Input | Number | body scrolls beyond this |
+| `IsDismissed` | Output | Boolean | |
+| `ComponentHeight` | Output | Number | bind the instance's `Height` |
+| `OnDismiss` | Event | | |
+
+### `cmp_Modal`
+Dialogs and confirmations. Place inside a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`; content comes from `ctx<Name>ModalDetails`. The confirmation modal uses `ctxShowConfirmationModal` and `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`. It raises `Events` with the parameter `ButtonParam` (it predates the `On<Event>` contract); consume it as written.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Title`, `Subtitle` | Input | Text | |
+| `Buttons` | Input | Table | rows of `Label`, `EventParameter` (an `fxEnum.ModalActions` member), `Style` (from the instance's `ButtonTypes`), `DisplayMode` |
+| `ButtonTypes` | Output | Record | `Filled`, `Outline`, `Danger` |
+| `ButtonTypeStyles` | Input | Table | per-type styling; theme tokens only |
+| `Events` | Event | | parameter `ButtonParam` = the pressed button's `EventParameter`; switch on `fxEnum` values, end with `Self.Close()` |
+| `OnClose` | Event | | reset `ctxShow<Name>Modal` (and `ctxShowLoading`) |
+| `Close` | Action | | |
+| `EnableCloseIcon`, `EnableCloseFromSelectingOverlay` | Input | Boolean | set both `false` for a decision the user must make |
+| `ModalWidth` | Input | Number | `If(fxIsMobileLayout, Parent.Width, <max width from fxAppDefaults>)` |
+| `BodyContentHeight` | Input | Number | height of the screen control placed in the body |
+| `BodyContentX`, `BodyContentY`, `BodyContentWidth` | Output | Number | position the body control from these |
+
+```powerfx
+Title: =ctxConfirmationModalDetails.ModalTitle
+Buttons: =ctxConfirmationModalDetails.Buttons
+Events: =Switch(ButtonParam,
+    fxEnum.ModalActions.Confirm, Select(AB_btn_Submit),
+    fxEnum.ModalActions.Cancel, false
+); Self.Close()
+OnClose: =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
+```
+
+### `cmp_LoadingSpinner`
+Blocking overlay while the screen loads or saves. One per screen, last child, full screen. Takes no `AppTheme`; pass the overlay colour from the theme.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `BackgroundColor` | Input | Color | `fxTheme.Colors.SpinnerBG` |
+| `SpinnerImage` | Input | Image | app image or SVG |
+| `SpinnerSize` | Input | Number | px |
+
+Set `Visible: =ctxShowLoading`.
+
+---
+
+## Inputs
+
+All input components show a label, a mandatory marker and an error message. The screen decides the message (`fnValidate*` → `ctxValidationErrors`); the component displays it. Bind the instance's `Height` to `ComponentHeight` so the error message has room.
+
+Shared properties on `cmp_TextInput`, `cmp_Dropdown`, `cmp_Datepicker`, `cmp_FormField`:
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Label` | Input | Text | |
+| `IsMandatory` | Input | Boolean | shows the marker only; the screen enforces it |
+| `ErrorMessage` | Input | Text | `""` hides it |
+| `DisplayMode` | Input | — | `DisplayMode.Edit` / `.View` / `.Disabled` |
+| `InputFieldHeight` | Input | Number | |
+| `ComponentHeight` | Output | Number | |
+
+```powerfx
+ErrorMessage: =LookUp(ctxValidationErrors, Key = "{{PREFIX}}_name" && IsError).ErrorMessage
+Height: =Self.ComponentHeight
+```
+
+### `cmp_TextInput`
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Default` | Input | Text | |
+| `HintText` | Input | Text | placeholder |
+| `InputMode` / `InputModes` | Input / Output | Text / Record | single line, multiline, password |
+| `InputMaxLength` | Input | Number | `0` = no limit |
+| `Text` | Output | Text | current value |
+| `OnChange`, `OnSelect` | Event | | |
+| `Focus` | Action | | |
+
+### `cmp_Dropdown`
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Options` | Input | Table | single-column table of values |
+| `Default` | Input | Text | |
+| `AllowEmptySelection` | Input | Boolean | |
+| `SelectedText` | Output | Text | |
+| `OnChange`, `OnSelect` | Event | | |
+
+### `cmp_Datepicker`
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Default` | Input | DateAndTime | |
+| `DateFormat` | Input | Text | pass `fxAppDefaults.DateFormat.ShortDate` |
+| `HintText` | Input | Text | |
+| `AllowManualInputOfDate` | Input | Boolean | `false` = picker only |
+| `StartYear`, `EndYear` | Input | Number | range shown |
+| `StartOfWeek` | Input | Number | `StartOfWeek.Monday` etc. |
+| `UseModernDatepicker` | Input | Boolean | |
+| `SelectedDate` | Output | Text | wrap in `DateValue()` before saving or comparing |
+| `OnChange`, `OnSelect` | Event | | |
+
+### `cmp_FormField`
+Label, mandatory marker and error message around a screen control the library does not wrap. Place the screen control over the field area using the outputs.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `FieldContentX`, `FieldContentY`, `FieldContentWidth` | Output | Number | position the wrapped control from these |
+| `OnComponentReset` | Event | | reset the wrapped control, e.g. `Reset(AB_cbo_Category)` |
+
+### `cmp_SearchBar`
+Search box with search/clear icon. Feed `SearchText` into a delegable gallery filter.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `DefaultText`, `HintText` | Input | Text | |
+| `Icon` | Input | Text | default switches between search and dismiss |
+| `SearchText` | Output | Text | |
+| `OnChange`, `OnSelect`, `OnIconSelect` | Event | | default `OnIconSelect` focuses or clears |
+| `Clear`, `Focus` | Action | | |
+
+```powerfx
+Items: =Filter({{APP}}_Requests, StartsWith(Title, AB_cmp_Search.SearchText))
+```
+
+### `cmp_SwitcherButton`
+Segmented switch for two or three views or filters (all / completed / open; card / list). Not for a yes/no field — use a toggle.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Options` | Input | Table | rows of `Value`, `Label`, `Icon` (`""` for none) |
+| `DefaultValue` | Input | Text | a `Value` from `Options` |
+| `OptionWidth` | Input | Number | width of each option |
+| `OnChange` | Event | | |
+
+Use `cmp_SwitcherButton` for new work; the older `cmp_Switcher` does not take `AppTheme` and does not follow the theme.
+
+---
+
+## Navigation and structure
+
+### `cmp_MenuHeader`
+The app's main header and navigation menu. One per main screen.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `MenuItems` | Input | Table | `fxMenuItems`: `MenuName`, `MenuIcon`, `TargetScreen`, `TargetLink` (plus `IsVisible` resolved in the formula) |
+| `DisplayedMenuItem` | Input | Record | `gblSelectedMenu` |
+| `MaxExpandedHeight` | Input | Number | |
+| `SelectedMenu` | Output | Record | |
+| `IsExpanded` | Output | Boolean | |
+| `ComponentHeight` | Output | Number | |
+| `OnChange` | Event | | set `gblSelectedMenu`, then navigate or launch the link |
+
+The component does not filter by role; resolve visibility in `fxMenuItems`.
+
+### `cmp_SubPageHeader`
+Title bar with a back action for detail screens.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Title` | Input | Text | |
+| `LeftIcon`, `RightIcon` | Input | Text | built-in icon name or `fxSVG` member |
+| `LeftIconOnSelect`, `RightIconOnSelect` | Event | | usually `Back()` or a guarded navigate |
+
+### `cmp_Tabs`
+Tab strip for switching content panels on one screen. Panel visibility tests `SelectedTab`.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `TabsList` | Input | Table | single-column table of labels; order preserved |
+| `Default` | Input | Text | |
+| `SelectedTab` | Output | Text | |
+| `OnChange` | Event | | |
+
+### `cmp_Stepper`
+Progress through a multi-step process. Use for every wizard so steps look the same across apps.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `StepsList` | Input | Table | rows of `Label`, `Status` (from `Self.StepStatuses`), optional `EventParameter` |
+| `StepStatuses` | Output | Record | `Incomplete`, `Active`, `Completed` |
+| `NodeTypeStyles` | Input | Table | per-status styling; theme tokens only |
+| `Events` | Event | | parameter `EventParam` = the selected step's `EventParameter` |
+| `ComponentHeight` | Output | Number | |
+
+### `cmp_Accordion`
+Expandable sections — FAQ screens, long read-only content.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `Items` | Input | Table | rows of `Header` (short plain text) and `Body` (HTML) |
+| `MaxBodyHeight` | Input | Number | |
+
+### `cmp_Greetings`
+Personalised welcome on the landing screen.
+
+| Property | Kind | Type | Notes |
+|---|---|---|---|
+| `UpperText`, `LowerText` | Input | Text | e.g. time-of-day greeting, user name |
+| `Image` | Input | Text | `""` for none |
+| `ImageLayouts` | Output | Record | `Left`, `Right`, `None` — set in `ComponentStyle.Image.Layout` |
+| `ComponentHeight` | Output | Number | |
+
+---
+
+## Candidates for the library
+
+App-local components worth promoting when a second app needs them. Promote by bringing them up to the full [component contract](component-contract.md) first: `AppTheme` + `ComponentStyle`, real descriptions, `ComponentHeight`, no domain-specific names, `AllowCustomization: false`.
+
+| Component | Purpose | Key properties |
+|---|---|---|
+| `cmp_Attachment` | file card: type icon from extension, name, size, download | `FileName`, `FileSize` (bytes; `0` hides), `FileUrl`, `ComponentHeight` |
+| `cmp_DataTile` | KPI tile with header and value | `HeaderText`, `DataValue`, `RectangleColor` (pass a theme token), `ComponentHeight` |
+| `cmp_DataTileWithIcon` | KPI tile with a circled icon | as `cmp_DataTile` plus `Icon`, `IconSizePercentage`, `CircleColor`, `CircleSizePercentage`, `IconVisibility` |
+
+Charts and other data visualisation: see the `pp-canvas-visuals` skill.

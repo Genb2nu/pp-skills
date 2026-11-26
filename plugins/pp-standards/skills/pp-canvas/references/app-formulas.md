@@ -1,0 +1,184 @@
+# App.Formulas and app properties
+
+## Contents
+- Why App.Formulas and no App.OnStart
+- Section order
+- fxAppDefaults — developer constants
+- fxConfig — business configuration
+- fxUser and role flags
+- fxEnum
+- fxMenuItems — navigation as data
+- fxRegex
+- User-defined functions and types
+- App properties
+
+---
+
+### **MUST** No `App.OnStart`
+Configuration, roles, theme, enums and data loaders live in `App.Formulas` as named formulas and user-defined functions. Start-up work that must run in order (calling a flow, collecting roles, deciding where to go) runs in the splash screen's hidden initialise button.
+
+Why: named formulas are lazy and always current — they cost nothing until read and never go stale — while `OnStart` delays every launch and its values go stale.
+
+Bad:
+```powerfx
+App.OnStart: Set(gblTheme, {…}); ClearCollect(colConfig, {{APP}}_Configs)
+```
+
+---
+
+## Section order
+
+Keep `App.Formulas` in banner sections, in this order. The banners are the only navigation in a property that runs to hundreds of lines.
+
+```powerfx
+//-----Configs-----//              fxAppDefaults, fxConfig, derived config values
+//-----User Information-----//     fxUser, role flags
+//-----Layout-----//               fxAppScreenSize, fxIsMobileLayout
+//-----ENUM-----//                 fxEnum
+//-----Navigation-----//           fxMenuItems, fxCurrentUserMenuItems
+//-----Themes-----//               fxTheme
+//-----SVG-----//                  fxSVG
+//-----Regex-----//                fxRegex
+//-----Screen Abbreviations-----//  comment listing every screen and its abbreviation
+//-----User Defined Types-----//   type*
+//-----User Defined Functions-----// fn*
+```
+
+---
+
+## `fxAppDefaults` — developer constants
+
+### **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`
+Things a developer changes and ships with the app. No literal message text, timeout or magic number in a screen.
+
+```powerfx
+fxAppDefaults = {
+    App: { Name: "{{APP}}", Logo: 'main_icon', Owner: "{{PUBLISHER}}", OwnerPreText: "Product of" },
+    DateFormat: { ShortDate: "d mmm yyyy", LongDate: "dd mmmm, yyyy", FlowFormat: "yyyy-mm-dd" },
+    EnvironmentVariables: { ConfigKey: "Config" },
+    Layout: { BadgeHeight: 40, MaxContainerWidth: 1440, ModalMaxWidth: 640, … },
+    NotificationTimeOut: 5000,
+    Roles: { Admin: "{{ORG}}_{{APP}} Admin", Approver: "{{ORG}}_{{APP}} Approver" },
+    Placeholders: { WordCount: "{WordCount}" },
+    Strings: {
+        Notifications: { ErrorOccurred: "An error has occurred. Please try again or contact an administrator.", … },
+        ErrorLogFailed: "Failed to report the error.",
+        …
+    }
+};
+```
+
+- `DateFormat.FlowFormat` is always `yyyy-mm-dd`. Dates sent to a flow use it; a locale-formatted date breaks the flow.
+- `Roles` holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
+- `Placeholders` holds tokens substituted into configurable text, e.g. `Substitute(fxConfig.'Word Limit Message', fxAppDefaults.Placeholders.WordCount, Text(tmpCount))`.
+
+Bad:
+```powerfx
+Notify("Saved!", NotificationType.Success, 5000)
+```
+
+---
+
+## `fxConfig` — business configuration
+
+### Business settings come from the config table through `fxConfig`
+Anything the business may change without a release lives in the `{{APP}}_Configs` table, one row per environment, selected by the config key.
+
+```powerfx
+fxConfig = LookUp(
+    {{APP}}_Configs,
+    Key = fxAppDefaults.EnvironmentVariables.ConfigKey
+);
+```
+
+Read values as `fxConfig.'Column Display Name'`. If a value needs parsing (split a list, trim), derive it once as its own named formula next to `fxConfig`, not at every use.
+
+`fxAppDefaults` = what a developer changes. `fxConfig` = what the business changes. Never put a business setting in `fxAppDefaults`.
+
+---
+
+## `fxUser` and role flags
+
+### Identify the user by Entra object ID and expose one flag per role
+```powerfx
+fxUser = LookUp(Users, 'Azure AD Object ID' = User().EntraObjectId);
+
+fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
+fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
+```
+- Match on object ID, never on email: email changes, object ID does not.
+- `colUserRoles` is filled by the splash screen from the roles utility flow.
+- Screens test the flags, never `colUserRoles` directly.
+
+---
+
+## `fxEnum`
+
+### Any value compared more than once becomes an `fxEnum` member
+A typo in `fxEnum.MenuNames.Hme` is a build error; a typo in `"Hme"` is a bug found in testing.
+
+```powerfx
+fxEnum = {
+    MenuNames:  { Home: "Home", Dashboard: "Dashboard", FAQ: "FAQ" },
+    ModalActions: { Cancel: "Cancel", Confirm: "Confirm" },
+    ScreenBreakPoints: { SM: 1080, MD: 2248 },
+    ScreenSizes: { Mobile: 1, Tablet: 2, Desktop: 3 }
+};
+```
+
+---
+
+## `fxMenuItems` — navigation as data
+
+### The menu is a table in `fxMenuItems`; visibility is an expression
+```powerfx
+fxMenuItems = Table(
+    { MenuName: fxEnum.MenuNames.Home,      MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200),    IsVisible: true,
+      TargetScreen: scr_Home,      TargetLink: "" },
+    { MenuName: fxEnum.MenuNames.Dashboard, MenuIcon: fnOverrideSVGColor(fxSVG.DataPie, fxTheme.Colors.Neutral200), IsVisible: fxIsUserAdmin,
+      TargetScreen: scr_Dashboard, TargetLink: "" }
+);
+fxCurrentUserMenuItems = Filter(fxMenuItems, IsVisible);
+```
+- A row has a `TargetScreen` or a `TargetLink`, not both.
+- The menu component binds to `fxCurrentUserMenuItems` and never filters itself.
+- Icons are recoloured with a theme token when the row is built (`fnOverrideSVGColor`).
+- Its `OnChange` sets `gblSelectedMenu`, then navigates or opens the link: `Set(gblSelectedMenu, Self.SelectedMenu); If(IsBlank(gblSelectedMenu.TargetLink), Navigate(gblSelectedMenu.TargetScreen, ScreenTransition.None), Launch(gblSelectedMenu.TargetLink))`.
+
+---
+
+## `fxRegex`
+
+### Every pattern lives in `fxRegex`
+One home per pattern. Remember that Power Fx string escaping applies before the regex sees it.
+
+```powerfx
+fxRegex = { Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*" };
+```
+
+---
+
+## User-defined functions and types
+
+### Repeated logic becomes an `fn` function with a declared type
+- Data loaders: `fnCollect<Thing>(…): Void`.
+- Saves: `fnSave<Thing>(…): Void` containing the save idiom from `error-handling.md`.
+- Validation: `fnValidate<Thing>(scpRecord): typeValidationError` returning a table of problems.
+- Shared types are declared once: `typeValidationError`, `type<Thing>`.
+
+Use `$"…{expression}…"` interpolation instead of `&` chains for readable text.
+
+---
+
+## App properties
+
+### Set these on every app
+| Property | Value |
+|---|---|
+| `StartScreen` | `scr_Splash` |
+| `ConfirmExit` | `true`, with `ConfirmExitMessage` from `fxAppDefaults.Strings` |
+| `MinScreenWidth` / `MinScreenHeight` | `360` / `360` |
+| Display settings | Scale to fit **off**, lock aspect ratio **off**, lock orientation **off** |
+| `OnError` | see `error-handling.md` |
+
+Why scale to fit is off: with it on, the app shrinks a desktop layout instead of reflowing, and every responsive formula is inert.

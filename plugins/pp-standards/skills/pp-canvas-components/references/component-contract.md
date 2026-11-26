@@ -1,0 +1,639 @@
+# Component contract
+
+How our team builds a canvas component, and how a screen consumes one. Every new component meets this contract before it goes in the component library.
+
+Some library components predate this contract (e.g. `Events`/`ButtonParam`, `LeftIconOnSelect`, Datepicker `SelectedDate` as Text, `cmp_LoadingSpinner` without `AppTheme`). Use them as written; new components follow the contract.
+
+## Contents
+
+- [Components stay sealed](#components-stay-sealed)
+- [Naming](#naming)
+- [Standard inputs: AppTheme and ComponentStyle](#standard-inputs-apptheme-and-componentstyle)
+- [Outputs](#outputs)
+- [Events and actions](#events-and-actions)
+- [Reset behaviour](#reset-behaviour)
+- [Responsive input](#responsive-input)
+- [Validation contract](#validation-contract)
+- [Overlay and feedback contracts](#overlay-and-feedback-contracts)
+- [Consuming a component](#consuming-a-component)
+- [Deciding to build one](#deciding-to-build-one)
+
+---
+
+## Components stay sealed
+
+### **MUST** Everything a component needs comes in through its inputs; "Access app scope" stays off
+Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`.
+
+Why: the same component then works on any screen, in any app, and can move into the component library without rework. What a component can and cannot reach is Microsoft's platform behaviour — see [Canvas component overview: Scope](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#scope) (library components can never use app scope).
+
+Good:
+```yaml
+RD_cmp_StatusCard:
+  AppTheme: =fxTheme
+  IsMobileLayout: =fxIsMobileLayout
+  Icon: =fnOverrideSVGColor(fxSVG.Check, fxTheme.Colors.Success100)
+  Items: =colRequestsByStatus
+```
+
+Bad: a component with Access app scope on that reads `colRequests` or `gblSelectedRequest` directly.
+
+---
+
+## Naming
+
+### Name components `cmp_PascalCase`
+One prefix makes every component findable in the tree view and in formulas, and separates it from screens (`scr_`) and screen controls.
+
+Good:
+```yaml
+ComponentDefinitions:
+  cmp_FileCard:
+```
+
+Bad:
+```yaml
+ComponentDefinitions:
+  FileCardComponent:
+  cmpFileCard:
+```
+
+### Name controls inside a component `<type>_<PascalName>`, with no screen abbreviation
+The component is already the namespace; a screen abbreviation inside it is wrong on every screen that hosts it. Use the same type prefixes as screen controls (see `pp-canvas`).
+
+Good:
+```yaml
+cmp_Button:
+  Children:
+    - conh_TextAndIcon:
+        Children:
+          - ico_ButtonIconLeft:
+          - lbl_ButtonText:
+```
+
+Bad:
+```yaml
+cmp_Button:
+  Children:
+    - HS_conh_TextAndIcon:
+    - Label1:
+```
+
+### Name custom properties PascalCase, by role
+Consumers read property names in the formula bar; a consistent shape lets them guess correctly.
+
+| Kind | Pattern | Examples |
+|---|---|---|
+| Data input / output | PascalCase noun | `Label`, `HintText`, `SelectedDate`, `SearchText` |
+| Boolean | `Is*`, `Allow*`, `Enable*` | `IsMandatory`, `AllowEmptySelection`, `EnableCloseIcon` |
+| Event | `On<Event>` | `OnSelect`, `OnChange`, `OnClose`, `OnLeftIconSelect` |
+| Action | verb | `Close`, `Clear`, `Focus` |
+| Enum output | plural noun | `ButtonTypes`, `AlertTypes`, `StepStatuses` |
+| Internal computed table | `<Name>_Internal` | `Buttons_Internal`, `Tabs_Internal` |
+
+Good:
+```yaml
+OnLeftIconSelect:
+  PropertyKind: Event
+IsMandatory:
+  PropertyKind: Input
+  DataType: Boolean
+```
+
+Bad:
+```yaml
+LeftIconOnSelect:      # event name must start with On
+  PropertyKind: Event
+Mandatory:             # boolean without Is/Allow/Enable
+  PropertyKind: Input
+  DataType: Boolean
+```
+
+### Prefix variables inside a component `var`
+Inside a component, variables set with `Set` or `UpdateContext` are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; using them inside a component suggests state the host can see.
+
+Good:
+```powerfx
+OnReset: =Set(varIsDismissed, Self.DefaultDismissValue)
+```
+
+Bad:
+```powerfx
+OnReset: =Set(gblIsDismissed, Self.DefaultDismissValue)
+```
+
+### Give every component and every custom property a DisplayName and a real Description
+The description is the only documentation a consumer sees in Studio. "A custom property" means nobody wrote one. State units and what blank or `0` means, so nobody has to open the component.
+
+Good:
+```yaml
+FileSize:
+  PropertyKind: Input
+  DisplayName: File Size
+  Description: File size in bytes. Leave 0 or blank to hide the size.
+  DataType: Number
+```
+
+Bad:
+```yaml
+FileSize:
+  PropertyKind: Input
+  Description: A custom property
+  DataType: Number
+```
+
+The component itself gets a one-sentence `Description` saying what it is for, and library components set `AllowCustomization: false` so consumers do not fork them and lose updates.
+
+### Type each property by what it carries
+A date sent out as text forces every consumer to parse it back and breaks on locale. Dates are `DateAndTime`, numbers `Number`, images `Image`, colours `Color`.
+
+Good:
+```yaml
+SelectedDate:
+  PropertyKind: Output
+  DataType: DateAndTime
+```
+
+Bad:
+```yaml
+SelectedDate:
+  PropertyKind: Output
+  DataType: Text
+```
+
+---
+
+## Standard inputs: AppTheme and ComponentStyle
+
+### **MUST** Every component has an `AppTheme` input (Record) whose default is the full theme record
+Components stay sealed (see above), so the theme is passed in. The default must be the full record so the component renders correctly in the library editor, where no app theme exists. Keep the first-line comment telling the consumer what to pass.
+
+Good:
+```yaml
+AppTheme:
+  PropertyKind: Input
+  DisplayName: App Theme
+  Description: Theme object of the app. Pass fxTheme.
+  DataType: Record
+  Default: |-
+    =//Replace with fxTheme (defined in App.Formulas)
+    {
+        Colors: { Primary10: ColorValue("#DFECF6"), /* … full ramp … */ },
+        Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
+        BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+        Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
+        Other: { PxToPtConversionFactor: 0.75 }
+    }
+```
+
+Bad:
+```yaml
+AppTheme:
+  PropertyKind: Input
+  DataType: Record
+  Default: ={}        # renders blank in the library editor
+```
+
+This default is the one place the theme is legitimately duplicated. When a token is added to `fxTheme`, add it to the library components' defaults too.
+
+### **MUST** Every component has a `ComponentStyle` input (Record) whose defaults derive from `Self.AppTheme`
+`ComponentStyle` lets a consumer restyle one instance without forking the component or adding ten inputs. Deriving every default from `Self.AppTheme` means a theme change restyles every instance.
+
+Good:
+```yaml
+ComponentStyle:
+  PropertyKind: Input
+  DisplayName: Component Style
+  Description: Object holding custom values for component styling
+  DataType: Record
+  Default: |-
+    ={
+        TextFont: Self.AppTheme.Typography.FontFamily,
+        TextFontSize: Self.AppTheme.Typography.Size.BodyMD,
+        Fill: Self.AppTheme.Colors.Neutral00,
+        BorderRadius: Self.AppTheme.BorderRadius.M,
+        Padding: { Top: Self.AppTheme.Spacing.L, Left: Self.AppTheme.Spacing.L,
+                   Bottom: Self.AppTheme.Spacing.L, Right: Self.AppTheme.Spacing.L }
+    }
+```
+
+Bad:
+```yaml
+Default: |-
+  ={ Fill: RGBA(255,255,255,1), Padding: 16 }
+```
+
+### Read `ComponentStyle` with a theme-token fallback
+Consumers pass partial records; a missing field would otherwise render as blank. The fallback is always a theme token, never a literal.
+
+Good:
+```powerfx
+Fill: =Coalesce(cmp_FileCard.ComponentStyle.Fill, cmp_FileCard.AppTheme.Colors.Neutral00)
+```
+
+Bad:
+```powerfx
+Fill: =Coalesce(cmp_FileCard.ComponentStyle.Fill, RGBA(255, 255, 255, 1))
+```
+
+### Group style values by part and state
+Nested records (`TextColor.Normal / Pressed / Disabled`, `Padding.Top / Left / Bottom / Right`, `Header.Title.FontSize`) keep a large style record readable and let a consumer find the value to change.
+
+Good:
+```powerfx
+TextColor: { Normal: Self.AppTheme.Colors.Neutral00,
+             Pressed: Self.AppTheme.Colors.Primary100,
+             Disabled: Self.AppTheme.Colors.Neutral60 }
+```
+
+Bad:
+```powerfx
+TextColorNormal: Self.AppTheme.Colors.Neutral00,
+TextColorPressed: Self.AppTheme.Colors.Primary100,
+```
+
+---
+
+## Outputs
+
+### Output `ComponentHeight` whenever the height depends on content
+An auto-layout parent needs the component's real height when text wraps, a message appears or a panel collapses. Set the component's own `Height` from it.
+
+Good:
+```yaml
+ComponentHeight: =conv_Content.Height
+Height: =Self.ComponentHeight
+```
+
+Bad:
+```yaml
+Height: =240      # error message gets clipped
+```
+
+The consumer then sets `Height: =Self.ComponentHeight` on the instance.
+
+### Expose every fixed set of input values as a plural enum output
+A typo in a typed string silently falls through to a default; a typo in `Self.ButtonTypes.Primry` is a formula error. Name the output after the input in plural (`ButtonType` → `ButtonTypes`) and default the input from it.
+
+Good:
+```yaml
+AlertTypes: |-
+  ={ Information: "Information", Success: "Success", Warning: "Warning", Error: "Error" }
+# input
+AlertType:
+  Default: =Self.AlertTypes.Information
+```
+
+Bad:
+```yaml
+AlertType:
+  Description: Information, Success, Warning or Error
+  Default: ="Information"
+```
+
+### Name internal computed tables `<Name>_Internal`
+A component sometimes needs an output that numbers or enriches an input table (order, GUID, computed style). The suffix tells consumers not to bind to it.
+
+Good:
+```powerfx
+Buttons_Internal: =ForAll(Sequence(CountRows(Self.Buttons)), /* add order, style */)
+```
+
+Bad:
+```powerfx
+ButtonsTable: =ForAll(Sequence(CountRows(Self.Buttons)), /* … */)
+```
+
+### Output layout positions when the host places content inside the component
+A modal body or form-field slot is filled by screen controls positioned over the component. Output `<Part>X`, `<Part>Y` and `<Part>Width` so the host never hard-codes offsets.
+
+Good:
+```powerfx
+// screen control inside the modal body
+X: =AB_cmp_ConfirmationModal.BodyContentX
+Width: =AB_cmp_ConfirmationModal.BodyContentWidth
+```
+
+Bad:
+```powerfx
+X: =412
+```
+
+---
+
+## Events and actions
+
+### Raise an `On<Event>` event; let the host decide what happens
+The component does not know the app's data, screens or error log. It raises an event and the host writes the behaviour. Give each event a commented example default, not live behaviour that would fire in every consuming app.
+
+Good:
+```yaml
+OnClose:
+  PropertyKind: Event
+  DisplayName: On Close
+  Description: Triggered when the modal is closed
+  ReturnType: None
+  Default: |-
+    =//e.g. UpdateContext({ctxShowConfirmationModal: false})
+```
+
+Bad:
+```yaml
+OnClose:
+  PropertyKind: Event
+  Default: =Patch({{APP}}_Requests, ThisRecord, {Status: "Closed"})
+```
+
+### Pass a parameter when one event serves many items
+A modal with N buttons or a stepper with N steps raises one event with a Text parameter identifying the item. Each item in the input table carries an `EventParameter`; the host switches on it using `fxEnum` values.
+
+Good:
+```yaml
+# component
+OnButtonSelect:
+  PropertyKind: Event
+  ReturnType: None
+  Parameters:
+    - EventParameter:
+        Description: EventParameter of the selected button
+        DataType: Text
+```
+```powerfx
+// host
+OnButtonSelect: =Switch(EventParameter,
+    fxEnum.ModalActions.Confirm, Select(AB_btn_Submit),
+    fxEnum.ModalActions.Cancel, false
+); Self.Close()
+```
+
+The library `cmp_Modal` predates this contract: it raises `Events` with the parameter `ButtonParam`. Consume it as written — `Events: =Switch(ButtonParam, fxEnum.ModalActions.Confirm, …, fxEnum.ModalActions.Cancel, false); Self.Close()`. New components use `On<Event>` with a parameter.
+
+Bad:
+```yaml
+OnButton1Select:
+OnButton2Select:
+OnButton3Select:
+```
+
+### Use action properties for what the host triggers
+When the host needs to make the component do something (close, clear, focus), expose an action rather than a toggle input the host has to flip and reset.
+
+Good:
+```powerfx
+// component
+Clear: =Set(varSearchText, Blank()); Reset(txt_SearchText)
+Focus: =SetFocus(txt_SearchText)
+// host
+OnSelect: =AB_cmp_Search.Clear()
+```
+
+Bad:
+```powerfx
+// host
+OnSelect: =UpdateContext({ctxClearSearch: true}); UpdateContext({ctxClearSearch: false})
+```
+
+---
+
+## Reset behaviour
+
+### Mark inputs that seed internal state `RaiseOnReset`, and re-seed in `OnReset`
+When a host changes `Items`, `Default` or `AlertType`, internal variables must follow; otherwise the component shows stale state. `OnReset` re-initialises internal variables and child controls from the inputs, and also runs when the host calls `Reset()` on the instance.
+
+Good:
+```yaml
+DefaultDismissValue:
+  PropertyKind: Input
+  DataType: Boolean
+  RaiseOnReset: true
+```
+```powerfx
+OnReset: =Set(varIsDismissed, Self.DefaultDismissValue)
+```
+
+Bad:
+```powerfx
+// no OnReset: the alert stays dismissed after the host shows a new message
+```
+
+---
+
+## Responsive input
+
+### Pass layout state in as an input; never read app formulas from inside a component
+Components stay sealed, so they do not read `fxIsMobileLayout`. Add an input and let the host pass the formula, so the component follows the app's breakpoints instead of guessing from its own width.
+
+Good:
+```yaml
+# component
+IsMobileLayout:
+  PropertyKind: Input
+  DisplayName: Is Mobile Layout
+  Description: True when the app is in mobile layout. Pass fxIsMobileLayout.
+  DataType: Boolean
+  Default: =false
+```
+```powerfx
+// host
+IsMobileLayout: =fxIsMobileLayout
+```
+
+Bad:
+```powerfx
+// inside the component
+LayoutDirection: =If(App.Width < 1080, LayoutDirection.Vertical, LayoutDirection.Horizontal)
+```
+
+---
+
+## Validation contract
+
+### Input components display `IsMandatory` and `ErrorMessage`; the screen decides the message
+The screen owns the validation rules (it runs `fnValidate*` and holds `ctxValidationErrors`). The component only shows the mandatory marker and whatever message it is given. Keeping rules on the screen means one place to change them and one place `Patch` checks before saving.
+
+Good:
+```powerfx
+// host
+IsMandatory: =true
+ErrorMessage: =LookUp(ctxValidationErrors, Key = "{{PREFIX}}_name" && IsError).ErrorMessage
+```
+
+Bad:
+```powerfx
+// inside the component
+lbl_Error.Text: =If(IsBlank(txt_Input.Text), "Name is required")
+```
+
+### **MUST** Components never save data, call flows or log errors
+A component that patches a table or writes to the error log hides data access from the screen, duplicates the error-handling pattern and breaks in any app with a different schema. Raise an event; the screen saves and logs (see `pp-canvas` error handling).
+
+Good:
+```powerfx
+// host
+OnChange: =UpdateContext({ctxSelectedDate: AB_cmp_DueDate.SelectedDate})
+```
+
+Bad:
+```powerfx
+// inside the component
+OnChange: =Patch({{APP}}_Requests, LookUp(...), {DueDate: dtp_Date.SelectedDate})
+```
+
+---
+
+## Overlay and feedback contracts
+
+### Loading spinner: one per screen, last child, driven by `ctxShowLoading`
+It must cover the whole screen and paint above everything; the screen brackets every load and save with `ctxShowLoading` (see `pp-canvas`). The overlay colour is the theme's `SpinnerBG`.
+
+Good:
+```yaml
+- AB_cmp_LoadingSpinner:
+    Control: CanvasComponent
+    ComponentName: cmp_LoadingSpinner
+    ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
+    Properties:
+      BackgroundColor: =fxTheme.Colors.SpinnerBG
+      Visible: =ctxShowLoading
+      Width: =Parent.Width
+      Height: =Parent.Height
+```
+
+Bad:
+```yaml
+      BackgroundColor: =RGBA(0,0,0,.1)
+      Visible: =true
+```
+
+### Alert: inline, page-level messages; `Notify` for transient feedback
+An alert stays on the page until dismissed and needs space in the layout, so it sits in an auto-layout container with `Height: =Self.ComponentHeight`. Save results and short confirmations use `Notify` with text from `fxAppDefaults`.
+
+Good:
+```powerfx
+AlertType: =Self.AlertTypes.Warning
+BodyText: =fxAppDefaults.Strings.SubmissionWindowClosing
+Height: =Self.ComponentHeight
+```
+
+Bad:
+```powerfx
+AlertType: ="Warning"
+BodyText: ="Submission closes soon"
+Height: =120
+```
+
+### Modal: wrapper container, `ctxShow<Name>Modal`, details record, last child
+The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables.
+
+Good:
+```powerfx
+Title: =ctxConfirmationModalDetails.ModalTitle
+Buttons: =ctxConfirmationModalDetails.Buttons
+Events: =Switch(ButtonParam, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false); Self.Close()
+OnClose: =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
+```
+
+Bad:
+```powerfx
+Title: ="Are you sure?"
+Visible: =ctxShowConfirmationModal     // on the component, no full-screen wrapper
+```
+
+---
+
+## Consuming a component
+
+### **MUST** Pass `AppTheme: =fxTheme` on every instance — never a pasted copy of the theme record
+A pasted record is a second theme: the next colour change misses it and the instance drifts from the rest of the app. Leaving `AppTheme` unset is the same mistake, because the component then uses its own default.
+
+Good:
+```yaml
+- AB_cmp_Submit:
+    Control: CanvasComponent
+    ComponentName: cmp_Button
+    ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
+    Properties:
+      AppTheme: =fxTheme
+```
+
+Bad:
+```yaml
+      AppTheme: |-
+        ={ Colors: { Primary100: ColorValue("#0F6CBD"), … } }
+```
+
+### Set enum inputs from the instance's own enum output
+Self-referencing the enum keeps the value valid when the component changes, and reads clearly.
+
+Good:
+```powerfx
+ButtonType: =Self.ButtonTypes.PrimaryFilled
+IconPlacement: =Self.IconPlacementTypes.Left
+```
+
+Bad:
+```powerfx
+ButtonType: ="Primary (Filled)"
+```
+
+### Override styling through `ComponentStyle` with theme tokens only
+Override per instance, not by adding properties or forking. Every value in the override is a `Self.AppTheme` token. Library components read every field of their style record, so start from the component's default record and change only the values you need.
+
+Good:
+```powerfx
+ComponentStyle: ={
+    TextFont: Self.AppTheme.Typography.FontFamily,
+    Fill: Self.AppTheme.Colors.Primary100,
+    /* …rest of the default record, unchanged… */
+}
+```
+
+Bad:
+```powerfx
+ComponentStyle: ={ Fill: RGBA(51, 93, 190, 1) }
+```
+
+### Import from the library; copy only with a stated reason
+An imported component receives library updates; a copied one never does. Copy only for a deliberate one-off, and say why in a comment on the copied component.
+
+Good:
+```yaml
+- AB_cmp_Search:
+    Control: CanvasComponent
+    ComponentName: cmp_SearchBar
+    ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
+```
+
+Bad:
+```yaml
+# local copy of cmp_SearchBar, edited in place, no comment
+ComponentDefinitions:
+  cmp_SearchBar2:
+```
+
+---
+
+## Deciding to build one
+
+### Make it a component when it repeats three times on one screen, or twice across screens
+Below that, a component costs more (inputs, theme default, maintenance) than it saves. Above it, copies drift apart.
+
+Build one when:
+- the pattern repeats as above, **and**
+- it has a clear input/output boundary, **and**
+- it adds behaviour or layout logic, not just one styled control.
+
+Do not build one when:
+- it is one native control with styling only — style the control with `fxTheme` tokens instead;
+- it needs a long list of app state to work — that is screen logic;
+- the library already has it — check [library-catalog.md](library-catalog.md) first; extend the library component instead of building a near-duplicate.
+
+Good:
+```text
+A file card (icon, name, size, open action) appears in three galleries on two screens → cmp_FileCard.
+```
+
+Bad:
+```text
+A blue label used on two screens → cmp_BlueLabel.
+```

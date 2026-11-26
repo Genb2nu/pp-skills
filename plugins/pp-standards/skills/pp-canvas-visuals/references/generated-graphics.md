@@ -1,0 +1,293 @@
+# Generated graphics and HTML text techniques
+
+Progress bars, badges, separators, gradients, the loading spinner, animation replay, and the HTML text control tricks we rely on.
+
+## Contents
+- [HTML text control or Image + SVG?](#html-text-control-or-image--svg)
+- [Progress bars](#progress-bars)
+- [Replaying an animation](#replaying-an-animation)
+- [Status badges](#status-badges)
+- [Separators and gradients](#separators-and-gradients)
+- [Loading spinner](#loading-spinner)
+- [HTML text control techniques](#html-text-control-techniques)
+
+---
+
+## HTML text control or Image + SVG?
+
+| Need | Use | Why |
+|---|---|---|
+| Shapes placed by numbers: bars, arcs, gauges, icons, spinners | Image + SVG | exact geometry, scales with the control, SVG animation |
+| A colour gradient line, a gradient border round a card | HTML text control | one CSS rule (`linear-gradient`, `background-clip`) |
+| Text with mixed colours inline (a red required `*`) | HTML text control | `<font color=…>` inside the text |
+| Rich text from a data source | HTML text control | renders the stored markup |
+| The rendered width of a piece of text | hidden HTML text control | see [measuring text width](#measure-text-width-with-a-hidden-html-text-control) |
+| A card, tile, row or badge | containers and labels | stays native, reflows, no markup |
+
+Do not lay out graphics as absolutely positioned `<div>`s in an HTML text control; that is a worse SVG.
+
+---
+
+## Progress bars
+
+### A progress bar is an SVG with a label, a track and a clamped fill
+Generated SVG gives a rounded, theme-coloured bar with its label at any row height. Clamping stops a bad count drawing past the track.
+
+Good:
+```powerfx
+// AD_img_Progress (Image in a gallery row)
+="data:image/svg+xml;utf8," & EncodeUrl(
+    With(
+        {
+            vbW: Self.Width,
+            vbH: Self.Height,
+            TrackClr: fnColorToHex(fxTheme.Colors.Neutral20),
+            LblClr:   fnColorToHex(fxTheme.Colors.Neutral140),
+            FillClr:  fnColorToHex(If(ThisItem.IsComplete, fxTheme.Colors.Success100, fxTheme.Colors.Primary100)),
+            frac:     Min(Max(ThisItem.Done / Max(ThisItem.Total, 1), 0), 1),
+            LabelText: …,                       // see "Do not show 100%" below
+            fnt:       fxTheme.Typography.FontFamily,
+            labelSize: fxTheme.Typography.Size.BodyMD,   // pixels inside SVG markup: no factor
+            // chart geometry, not spacing tokens
+            barH: 16, gap: 10
+        },
+        With(
+            // centre label + bar vertically
+            {top: Max((vbH - (labelSize + gap + barH)) / 2, 0)},
+            With(
+                {
+                    barY: top + labelSize + gap,
+                    // never narrower than its own height, so the rounded ends stay round
+                    w1: If(frac > 0, Max(vbW * frac, barH), 0)
+                },
+                "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "'>" &
+                "<text x='0' y='" & (top + labelSize) & "' fill='" & LblClr & "' font-family='" & fnt & "' font-size='" & labelSize & "' font-weight='600'>" & LabelText & "</text>" &
+                "<rect x='0' y='" & barY & "' width='" & vbW & "' height='" & barH & "' rx='" & barH / 2 & "' fill='" & TrackClr & "'/>" &
+                If(w1 > 0, "<rect x='0' y='" & barY & "' width='" & w1 & "' height='" & barH & "' rx='" & barH / 2 & "' fill='" & FillClr & "'/>", "") &
+                "</svg>"
+            )
+        )
+    )
+)
+```
+
+Bad:
+```powerfx
+// two rectangles whose widths are recalculated by hand, colours as literals
+AD_shp_Track.Fill: =RGBA(243, 242, 241, 1)
+AD_shp_Fill.Width: =AD_shp_Track.Width * ThisItem.Done / ThisItem.Total     // divides by zero, overruns past 100%
+```
+
+- Width 0 draws nothing on the fill side; the track alone is the empty state.
+- Fill colour switches to the success token when the item is complete; otherwise the primary token.
+- Compare rows against the same scale. For "share of the largest row" use `frac: ThisItem.Value / Max(Max(colStats, Value), 1)`.
+
+### Do not show 100% until the work is actually complete
+Rounding turns 199 of 200 into "100%", which tells the user they are done when they are not.
+
+Good:
+```powerfx
+LabelText: With(
+    {tmpPct: Round(ThisItem.Progress * 100, 1)},
+    Text(If(tmpPct >= 100 && !ThisItem.IsComplete, 99.9, tmpPct)) & "%"
+)
+```
+
+Bad:
+```powerfx
+LabelText: Text(Round(ThisItem.Progress * 100, 0)) & "%"
+```
+
+---
+
+## Replaying an animation
+
+### Replay an SVG animation by changing a comment inside the SVG
+An image only re-renders, and so only replays its animation, when its text changes. A counter in an SVG comment changes the text without changing the drawing.
+
+Good:
+```powerfx
+// on every filter or selection change
+UpdateContext({ctxProgressReplay: ctxProgressReplay + 1});
+
+// in the SVG, straight after the opening <svg> tag
+"<!--r" & ctxProgressReplay & "--><style>@keyframes barGrow{from{width:0}}</style>" &
+"<rect … style='animation:barGrow 0.8s cubic-bezier(0.4,0,0.2,1) both'/>"
+```
+
+Bad:
+```powerfx
+// no changing comment: the bars animate on first load and never again after a filter change
+"<svg …><style>@keyframes barGrow{from{width:0}}</style>…"
+```
+
+Include the search text in the comment too (`& "|" & Substitute(AD_txt_Search.Value, "-", "_")`) when bars should replay as the user types; replace `-` because `--` is not allowed inside an SVG comment.
+
+---
+
+## Status badges
+
+### A status badge is a pill container: step 10 fill, step 200 text of the same hue
+A container and a label stay native and accessible, and take their colours from our status tokens.
+
+Good:
+```powerfx
+// RD_conv_StatusBadge
+Fill:         =If(ctxIsQuotaMet, fxTheme.Colors.Success10, fxTheme.Colors.Error10)
+BorderColor:  =Self.Fill
+Height:       =fxAppDefaults.Layout.BadgeHeight
+RadiusTopLeft: =Self.Height / 2      // same for all four corners
+PaddingLeft:  =fxTheme.Spacing.M
+PaddingRight: =fxTheme.Spacing.M
+Width:        =RD_htm_StatusBadgeWidthCalc.Height + Self.PaddingLeft + Self.PaddingRight
+
+// RD_lbl_StatusBadge
+Color: =If(ctxIsQuotaMet, fxTheme.Colors.Success200, fxTheme.Colors.Error200)
+Align: =Align.Center
+```
+
+Bad:
+```powerfx
+Fill:  =RGBA(221, 239, 220, 1)
+Width: =160                          // clips longer text, leaves gaps around short text
+```
+
+- Pick the status colour in one place (a `Switch` on the status value, or `fxEnum`), not per property.
+- Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
+
+---
+
+## Separators and gradients
+
+### Plain dividers are a rectangle with a theme fill
+Nothing more is needed, and it stays native.
+
+Good:
+```powerfx
+RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
+RD_shp_Divider.Height: =2
+// in a gallery: hide it on the last row
+Fill: =If(ThisItem.IsLastRow, Color.Transparent, fxTheme.Colors.Neutral30)
+```
+
+Bad:
+```powerfx
+RD_shp_Divider.Fill: =RGBA(237, 235, 233, 1)
+```
+
+### Gradient lines and gradient borders are an HTML text control with CSS
+CSS draws a gradient in one rule. Colours are theme tokens converted to hex; append two hex digits for transparency (`& "99"`).
+
+Good:
+```powerfx
+// gradient separator under a header
+RD_htm_HeaderGradient.HtmlText: =$"<div style='height:{fxTheme.Spacing.XS}px; width:{Self.Width}px; background:linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary100)} 5%, {fnColorToHex(fxTheme.Colors.Secondary100)} 100%)'></div>"
+
+// gradient border round a card: the control sits behind the card's content, same size
+RD_htm_CardBorder.HtmlText: =$"<div style='height:{Self.Height}px; width:{Self.Width}px; border-radius:{fxTheme.BorderRadius.L}px; border:2px solid transparent;
+    background-image:linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary10)}99 5%, {fnColorToHex(fxTheme.Colors.Secondary10)}99 100%),
+                     linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary50)}99 5%, {fnColorToHex(fxTheme.Colors.Secondary50)}99 100%);
+    background-origin:border-box; background-clip:padding-box, border-box;'></div>"
+```
+
+Bad:
+```powerfx
+RD_img_HeaderGradient.Image: ='gradient_line.png'        // fixed colours, blurs when stretched
+background:linear-gradient(90deg, #1A5FB4 5%, #6A1B9A 100%)
+```
+
+Set all four paddings of these controls to 0 so the `<div>` fills the control exactly.
+
+---
+
+## Loading spinner
+
+### The spinner is an animated SVG coloured from the theme, shown by the overlay component
+An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input.
+
+Good:
+```powerfx
+RD_cmp_LoadingSpinner.SpinnerImage: ="data:image/svg+xml;utf8," & EncodeUrl(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
+       <g fill='none' stroke-linecap='round' stroke-width='2'>
+         <path stroke='" & fnColorToHex(fxTheme.Colors.Primary100) & "' stroke-dasharray='18' d='M12 3c4.97 0 9 4.03 9 9'>
+           <animateTransform attributeName='transform' type='rotate' values='0 12 12;360 12 12' dur='1.5s' repeatCount='indefinite'/>
+         </path>
+         <path stroke='" & fnColorToHex(fxTheme.Colors.Neutral200) & "' opacity='0.2' d='M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z'/>
+       </g>
+     </svg>"
+)
+RD_cmp_LoadingSpinner.Visible: =ctxShowLoading
+```
+
+Bad:
+```powerfx
+RD_img_Spinner.Image: ='spinner.gif'          // fixed colour, not themeable
+RD_ico_Spinner.Rotation: =Mod(RD_tmr_Spin.Value / 5, 360)    // timer-driven rotation
+```
+
+Keep the arc in the primary token and the faint ring in a neutral token, so the spinner follows the theme.
+
+---
+
+## HTML text control techniques
+
+### **MUST** Set an HTML text control's `Size` to a theme size times `fxTheme.Other.PxToPtConversionFactor`
+Our theme sizes are set for the modern text controls, whose `Size` Microsoft documents in points ([Text modern control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/modern-controls/modern-control-text)). Without the factor (0.75), HTML text renders a third larger than the labels next to it.
+
+Good:
+```powerfx
+Size: =fxTheme.Typography.Size.BodyMD * fxTheme.Other.PxToPtConversionFactor
+```
+
+Bad:
+```powerfx
+Size: =fxTheme.Typography.Size.BodyMD
+Size: =21
+```
+
+The same factor applies to any other control in the app that sizes text on that scale; a component receives it through `ComponentStyle` (`PxToPtConversionFactor: Self.AppTheme.Other.PxToPtConversionFactor`). Sizes written inside the HTML (`font-size:…px`) are pixels and take no factor.
+
+### Measure text width with a hidden HTML text control
+Badges, pills and labels that hug their text need its rendered width, and character counts guess wrong for proportional fonts. Rotate the text with `writing-mode:vertical-rl` in an auto-height HTML text control: its height is then the text's width.
+
+Good:
+```powerfx
+// RD_htm_StatusBadgeWidthCalc — inside the badge's parent, transparent text
+AutoHeight: =true
+Color:      =Color.Transparent
+Width:      =500                  // wider than any text height, never visible
+Font:       =RD_lbl_StatusBadge.Font
+Size:       =RD_lbl_StatusBadge.Size
+HtmlText:   =$"<div style='writing-mode:vertical-rl; white-space:nowrap;
+                font-size:{RD_lbl_StatusBadge.Size}px;
+                font-family:{RD_lbl_StatusBadge.Font};
+                font-weight:{RD_lbl_StatusBadge.FontWeight};'>{RD_lbl_StatusBadge.Text}</div>"
+PaddingTop:    =0
+PaddingBottom: =0
+
+// the label (or its container) takes the measured width
+RD_lbl_StatusBadge.Width: =RD_htm_StatusBadgeWidthCalc.Height
+```
+
+Bad:
+```powerfx
+RD_lbl_StatusBadge.Width: =Len(RD_lbl_StatusBadge.Text) * 9
+```
+
+- Copy font, size and weight from the label being measured, so a theme change updates both.
+- Put padding on the badge container, not in the measurement.
+
+### Colour inline text with `fnColorToHex`
+Mixed-colour text (a required-field asterisk, an over-limit word count) is one HTML text control instead of two labels that must be aligned.
+
+Good:
+```powerfx
+HtmlText: =$"Amount <font color='{fnColorToHex(fxTheme.Colors.Error100)}'>*</font>"
+HtmlText: =$"<div style='text-align:right'><font color='{If(tmpWordCount > tmpWordLimit, fnColorToHex(fxTheme.Colors.Error100))}'>{tmpWordCount}</font> / {tmpWordLimit}</div>"
+```
+
+Bad:
+```powerfx
+HtmlText: ="Amount <font color='red'>*</font>"
+```

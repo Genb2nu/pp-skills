@@ -1,0 +1,268 @@
+# Component starter: a card with a title, an open icon and a row of action buttons.
+#   - Rename cmp_Component (cmp_PascalCase) everywhere, including inside formulas.
+#   - Inner controls are <type>_<PascalName>, with no screen abbreviation.
+#   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
+#   - The component never saves data, calls flows or logs errors: it raises events.
+#   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
+#   - Variables set inside the component are var + PascalCase (scoped to the instance).
+#   - Control: values are unversioned; Studio adds the version when it saves.
+ComponentDefinitions:
+  cmp_Component:
+    DefinitionType: CanvasComponent
+    Description: Card with a title, an open icon and a row of action buttons. TODO - say what it is for in one sentence.
+    AccessAppScope: false
+    AllowCustomization: false
+    CustomProperties:
+      AppTheme:
+        PropertyKind: Input
+        DisplayName: App Theme
+        Description: Theme object of the app. Pass fxTheme.
+        DataType: Record
+        Default: |-
+          =//Replace with fxTheme (defined in App.Formulas)
+          // Full copy of fxTheme from App.Formulas.fx, so the component renders in the library editor.
+          // Keep it in step with fxTheme when tokens are added or changed.
+          {
+              Colors: {
+                  Primary10: ColorValue("#DFECF6"), Primary20: ColorValue("#C9DEF0"), Primary30: ColorValue("#B3D1EA"), Primary40: ColorValue("#9DC3E4"), Primary50: ColorValue("#87B6DE"),
+                  Primary60: ColorValue("#71A8D8"), Primary70: ColorValue("#5B9AD2"), Primary80: ColorValue("#458DCC"), Primary90: ColorValue("#2F7FC6"), Primary100: ColorValue("#0F6CBD"),
+                  PrimaryDark10: ColorValue("#020B13"), PrimaryDark20: ColorValue("#031626"), PrimaryDark30: ColorValue("#042039"), PrimaryDark40: ColorValue("#062B4C"), PrimaryDark50: ColorValue("#08365E"),
+                  PrimaryDark60: ColorValue("#094171"), PrimaryDark70: ColorValue("#0A4C84"), PrimaryDark80: ColorValue("#0C5697"), PrimaryDark90: ColorValue("#0E61AA"),
+          
+                  Secondary10: ColorValue("#EBE8F6"), Secondary20: ColorValue("#DED8F0"), Secondary30: ColorValue("#D0C7EA"), Secondary40: ColorValue("#C3B7E3"), Secondary50: ColorValue("#B5A7DD"),
+                  Secondary60: ColorValue("#A797D7"), Secondary70: ColorValue("#9A87D0"), Secondary80: ColorValue("#8C76CA"), Secondary90: ColorValue("#7F66C4"), Secondary100: ColorValue("#6B4FBB"),
+                  SecondaryDark10: ColorValue("#0B0813"), SecondaryDark20: ColorValue("#151025"), SecondaryDark30: ColorValue("#201838"), SecondaryDark40: ColorValue("#2B204B"), SecondaryDark50: ColorValue("#36285E"),
+                  SecondaryDark60: ColorValue("#402F70"), SecondaryDark70: ColorValue("#4B3783"), SecondaryDark80: ColorValue("#563F96"), SecondaryDark90: ColorValue("#6047A8"),
+          
+                  // Neutral00 surfaces, 10 page background, 30 dividers, 40 borders, 60 disabled fill, 120 secondary text, 200 body text
+                  Neutral00: ColorValue("#FFFFFF"), Neutral10: ColorValue("#F7F8FA"), Neutral20: ColorValue("#EFF1F4"), Neutral30: ColorValue("#E4E7EB"), Neutral40: ColorValue("#D6DADF"),
+                  Neutral50: ColorValue("#C5CAD1"), Neutral60: ColorValue("#B3B9C1"), Neutral70: ColorValue("#A0A7B1"), Neutral80: ColorValue("#8E95A0"), Neutral90: ColorValue("#7C8490"),
+                  Neutral100: ColorValue("#6A727F"), Neutral110: ColorValue("#5B6370"), Neutral120: ColorValue("#4D5562"), Neutral130: ColorValue("#414854"), Neutral140: ColorValue("#363C47"),
+                  Neutral150: ColorValue("#2C313A"), Neutral160: ColorValue("#23272F"), Neutral170: ColorValue("#1B1F25"), Neutral180: ColorValue("#14171C"), Neutral190: ColorValue("#0C0E12"),
+                  Neutral200: ColorValue("#000000"),
+          
+                  // Status only. 10 background, 50 border/icon on 10, 100 the status colour, 200 text on 10.
+                  Success10: ColorValue("#EAF2EA"), Success50: ColorValue("#8CB88E"), Success100: ColorValue("#2E7D32"), Success200: ColorValue("#19451C"),
+                  Warning10: ColorValue("#F9F1E6"), Warning50: ColorValue("#E0B473"), Warning100: ColorValue("#C77700"), Warning200: ColorValue("#6D4100"),
+                  Error10: ColorValue("#F9EAEA"), Error50: ColorValue("#E08989"), Error100: ColorValue("#C62828"), Error200: ColorValue("#6D1616"),
+                  Info10: ColorValue("#E8F1FA"), Info50: ColorValue("#81B2E1"), Info100: ColorValue("#1A73C9"), Info200: ColorValue("#0E3F6F"),
+          
+                  // Accent hues: charts and categorical data
+                  Teal10: ColorValue("#DFF0EF"), Teal20: ColorValue("#C9E5E3"), Teal30: ColorValue("#B3DAD8"), Teal40: ColorValue("#9DCFCD"), Teal50: ColorValue("#87C4C2"),
+                  Teal60: ColorValue("#71BAB6"), Teal70: ColorValue("#5BAFAB"), Teal80: ColorValue("#45A4A0"), Teal90: ColorValue("#2F9994"), Teal100: ColorValue("#0F8A84"),
+                  Rose10: ColorValue("#F7E4EB"), Rose20: ColorValue("#F1D1DE"), Rose30: ColorValue("#ECBED0"), Rose40: ColorValue("#E6ABC3"), Rose50: ColorValue("#E098B5"),
+                  Rose60: ColorValue("#DB84A7"), Rose70: ColorValue("#D5719A"), Rose80: ColorValue("#D05E8C"), Rose90: ColorValue("#CA4B7F"), Rose100: ColorValue("#C2306B"),
+          
+                  // Semantic aliases: keep each equal to the ramp value it names
+                  ScreenBG: ColorValue("#F7F8FA"),   // Neutral10
+                  Link: ColorValue("#0F6CBD"),       // Primary100
+                  Email: ColorValue("#0F6CBD"),      // Primary100
+                  Caption: ColorValue("#6B4FBB"),    // Secondary100
+                  ModalBG: RGBA(0, 0, 0, 0.4),
+                  SpinnerBG: RGBA(0, 0, 0, 0.1)
+              },
+              Typography: {
+                  FontFamily: Font.'Segoe UI',
+                  Size: {
+                      BodyXS: 20, BodySM: 24, BodyMD: 28, BodyLG: 32, BodyXL: 36,
+                      HeadingXS: 20, HeadingSM: 24, HeadingMD: 28, HeadingLG: 32, HeadingXL: 36,
+                      Button: 28, Caption: 24, Link: 28, Email: 28
+                  }
+              },
+              BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+              Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
+              Other: { PxToPtConversionFactor: 0.75 }
+          }
+      Buttons:
+        PropertyKind: Input
+        DisplayName: Buttons
+        Description: Action buttons shown under the title, left to right. Rows of Label (button text) and EventParameter (passed to On Button Select). An empty table hides the row.
+        DataType: Table
+        Default: |-
+          =Table(
+              {Label: "Cancel", EventParameter: "Cancel"},
+              {Label: "Confirm", EventParameter: "Confirm"}
+          )
+      Close:
+        PropertyKind: Action
+        DisplayName: Close
+        Description: Hides the card and sets Component Height to 0. Reset the instance, or change Title, to show it again.
+        ReturnType: None
+      ComponentHeight:
+        PropertyKind: Output
+        DisplayName: Component Height
+        Description: Height of the card's content in pixels, 0 when closed. Bind the instance's Height to it.
+        DataType: Number
+      ComponentStyle:
+        PropertyKind: Input
+        DisplayName: Component Style
+        Description: Object holding custom values for component styling. Override per instance with Self.AppTheme tokens only; start from this default record.
+        DataType: Record
+        Default: |-
+          ={
+              TextFont: Self.AppTheme.Typography.FontFamily,
+              Fill: Self.AppTheme.Colors.Neutral00,
+              BorderColor: Self.AppTheme.Colors.Neutral40,
+              BorderRadius: Self.AppTheme.BorderRadius.M,
+              Gap: Self.AppTheme.Spacing.S,
+              Padding: {
+                  Top: Self.AppTheme.Spacing.L,
+                  Left: If(Self.IsMobileLayout, Self.AppTheme.Spacing.L, Self.AppTheme.Spacing.'2XL'),
+                  Bottom: Self.AppTheme.Spacing.L,
+                  Right: If(Self.IsMobileLayout, Self.AppTheme.Spacing.L, Self.AppTheme.Spacing.'2XL')
+              },
+              Title: {
+                  FontSize: Self.AppTheme.Typography.Size.HeadingMD,
+                  TextColor: Self.AppTheme.Colors.Neutral200
+              },
+              Icon: {
+                  Size: Self.AppTheme.Spacing.'3XL',
+                  Color: Self.AppTheme.Colors.Primary100
+              },
+              Button: {
+                  FontSize: Self.AppTheme.Typography.Size.Button,
+                  Width: Self.AppTheme.Spacing.'3XL' * 5,
+                  Height: Self.AppTheme.Typography.Size.Button + Self.AppTheme.Spacing.M * 2,
+                  BorderRadius: Self.AppTheme.BorderRadius.M,
+                  Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
+                  TextColor: { Normal: Self.AppTheme.Colors.Neutral00, Pressed: Self.AppTheme.Colors.Neutral00, Disabled: Self.AppTheme.Colors.Neutral120 }
+              }
+          }
+      IsMobileLayout:
+        PropertyKind: Input
+        DisplayName: Is Mobile Layout
+        Description: True when the app is in mobile layout; buttons then share the full width. Pass fxIsMobileLayout.
+        DataType: Boolean
+        Default: =false
+      OnButtonSelect:
+        PropertyKind: Event
+        DisplayName: On Button Select
+        Description: Raised when an action button is selected. EventParameter is that button's EventParameter; switch on fxEnum values.
+        ReturnType: None
+        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, Select(XX_btn_Submit), fxEnum.ModalActions.Cancel, false)
+        Parameters:
+          - EventParameter:
+              Description: EventParameter of the selected button, from the Buttons input.
+              DataType: Text
+              Default: =""
+      OnSelect:
+        PropertyKind: Event
+        DisplayName: On Select
+        Description: Raised when the open icon in the card header is selected.
+        ReturnType: None
+        Default: =//e.g. Navigate(scr_RequestDetails, ScreenTransition.None)
+      Title:
+        PropertyKind: Input
+        DisplayName: Title
+        Description: Text shown in the card header. A new value re-opens a closed card.
+        RaiseOnReset: true
+        DataType: Text
+        Default: ="Title"
+    Properties:
+      Close: =Set(varIsClosed, true)
+      ComponentHeight: =If(varIsClosed, 0, conv_Content.Height)
+      Fill: =Color.Transparent
+      Height: =Self.ComponentHeight
+      OnReset: =Set(varIsClosed, false)
+      Width: =640
+    Children:
+      - conv_Content:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Visible: =!varIsClosed
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+            Height: |-
+              =Self.PaddingTop + conh_Header.Height
+                  + If(galh_Buttons.Visible, Self.LayoutGap + galh_Buttons.Height, 0)
+                  + Self.PaddingBottom + 2 * Self.BorderThickness
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
+            Fill: =Coalesce(cmp_Component.ComponentStyle.Fill, cmp_Component.AppTheme.Colors.Neutral00)
+            BorderColor: =Coalesce(cmp_Component.ComponentStyle.BorderColor, cmp_Component.AppTheme.Colors.Neutral40)
+            BorderThickness: =1
+            PaddingTop: =Coalesce(cmp_Component.ComponentStyle.Padding.Top, cmp_Component.AppTheme.Spacing.L)
+            PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, cmp_Component.AppTheme.Spacing.L)
+            PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)
+            PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, cmp_Component.AppTheme.Spacing.L)
+            RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+            RadiusTopRight: =Self.RadiusTopLeft
+            RadiusBottomLeft: =Self.RadiusTopLeft
+            RadiusBottomRight: =Self.RadiusTopLeft
+          Children:
+            - conh_Header:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =Max(lbl_Title.Height, ico_Open.Height)
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutGap: =cmp_Component.AppTheme.Spacing.S
+                Children:
+                  - lbl_Title:
+                      Control: ModernText
+                      Properties:
+                        Text: =cmp_Component.Title
+                        AutoHeight: =true
+                        FillPortions: =1
+                        Font: =Coalesce(cmp_Component.ComponentStyle.TextFont, cmp_Component.AppTheme.Typography.FontFamily)
+                        FontWeight: =FontWeight.Semibold
+                        Size: =Coalesce(cmp_Component.ComponentStyle.Title.FontSize, cmp_Component.AppTheme.Typography.Size.HeadingMD)
+                        Color: =Coalesce(cmp_Component.ComponentStyle.Title.TextColor, cmp_Component.AppTheme.Colors.Neutral200)
+                  - ico_Open:
+                      Control: Classic/Icon
+                      Properties:
+                        Icon: =Icon.ChevronRight
+                        Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
+                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')
+                        Height: =Self.Width
+                        OnSelect: =cmp_Component.OnSelect()
+            - galh_Buttons:
+                Control: Gallery
+                Variant: Horizontal
+                Properties:
+                  Items: =cmp_Component.Buttons
+                  Visible: =!IsEmpty(cmp_Component.Buttons)
+                  AlignInContainer: =AlignInContainer.Stretch
+                  FillPortions: =0
+                  Height: =Coalesce(cmp_Component.ComponentStyle.Button.Height, cmp_Component.AppTheme.Typography.Size.Button + cmp_Component.AppTheme.Spacing.M * 2)
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: |-
+                    =If(
+                        cmp_Component.IsMobileLayout,
+                        Self.Width / Max(1, CountRows(cmp_Component.Buttons)),
+                        Coalesce(cmp_Component.ComponentStyle.Button.Width, cmp_Component.AppTheme.Spacing.'3XL' * 5)
+                            + Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
+                    )
+                Children:
+                  - btn_Action:
+                      Control: Classic/Button
+                      Properties:
+                        Text: =ThisItem.Label
+                        OnSelect: =cmp_Component.OnButtonSelect(ThisItem.EventParameter)
+                        X: =0
+                        Y: =0
+                        Width: =Parent.TemplateWidth - Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
+                        Height: =Parent.TemplateHeight
+                        Font: =Coalesce(cmp_Component.ComponentStyle.TextFont, cmp_Component.AppTheme.Typography.FontFamily)
+                        Size: =Coalesce(cmp_Component.ComponentStyle.Button.FontSize, cmp_Component.AppTheme.Typography.Size.Button)
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Coalesce(cmp_Component.ComponentStyle.Button.Fill.Normal, cmp_Component.AppTheme.Colors.Primary100)
+                        Color: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Normal, cmp_Component.AppTheme.Colors.Neutral00)
+                        HoverFill: =ColorFade(Self.Fill, -10%)
+                        HoverColor: =Self.Color
+                        PressedFill: =Coalesce(cmp_Component.ComponentStyle.Button.Fill.Pressed, cmp_Component.AppTheme.Colors.PrimaryDark70)
+                        PressedColor: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Pressed, cmp_Component.AppTheme.Colors.Neutral00)
+                        DisabledFill: =Coalesce(cmp_Component.ComponentStyle.Button.Fill.Disabled, cmp_Component.AppTheme.Colors.Neutral60)
+                        DisabledColor: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Disabled, cmp_Component.AppTheme.Colors.Neutral120)
+                        BorderColor: =Color.Transparent
+                        BorderThickness: =0
+                        RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.Button.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+                        RadiusTopRight: =Self.RadiusTopLeft
+                        RadiusBottomLeft: =Self.RadiusTopLeft
+                        RadiusBottomRight: =Self.RadiusTopLeft

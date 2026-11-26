@@ -1,0 +1,356 @@
+# Charts
+
+How our team builds pie, donut, grouped bar and stacked bar charts: a component that turns a table into SVG in one Image control.
+
+## Contents
+- [The chart components](#the-chart-components)
+- [Inputs: data in, colours in](#inputs-data-in-colours-in)
+- [Building the SVG](#building-the-svg)
+- [Pie and donut geometry](#pie-and-donut-geometry)
+- [Bar geometry and axes](#bar-geometry-and-axes)
+- [Legends and text](#legends-and-text)
+- [Empty states](#empty-states)
+- [Animation](#animation)
+- [Placing a chart on a screen](#placing-a-chart-on-a-screen)
+
+---
+
+## The chart components
+
+### Dashboard charts are our SVG chart components
+Every chart in an app then shares the theme, fonts, legend layout and empty state, and a fix lands in every chart at once.
+
+| Component | Draws | Data shape |
+|---|---|---|
+| `cmp_PieChart` | pie, or donut with `DonutMode` | one row per slice |
+| `cmp_GroupedBarChart` | bars side by side per category | one row per category and series |
+| `cmp_StackedBarChart` | bars stacked per category | one row per category and series |
+
+Good: `AD_cmp_StatusDonut` (instance of `cmp_PieChart`)
+
+Bad: a stock chart control on one dashboard and an SVG chart on the next; `cmpStatusChart` (no underscore)
+
+### One component per chart type; variants are inputs
+Copied components drift: a fix made in one copy never reaches the other. A fixed 0–100 axis, a donut hole, value labels or a different bar shape are inputs on the same component.
+
+Good:
+```powerfx
+AD_cmp_CompletionBars.YAxisMax: =100          // percentage chart
+AD_cmp_VolumeBars.YAxisMax:     =Blank()      // blank = round up from the data
+```
+
+Bad:
+```powerfx
+// cmp_GroupedBarChart and cmp_BarChartCopy, identical except yMax: 100
+```
+
+---
+
+## Inputs: data in, colours in
+
+### Charts take data through table inputs and never read a data source
+The screen owns the query and the filters; the component only draws. The same component then works for any table.
+
+| Input | Type | Used by | Shape / meaning |
+|---|---|---|---|
+| `ChartData` | Table | all | pie: `{Label, Value, Color}`; bar: `{Label, Series, Value}` |
+| `Labels` | Table | bars | `{Label}` — category order on the x axis |
+| `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour |
+| `DefaultColors` | Table | pie | `{Color}` — used when a row has no `Color`; defaults from `AppTheme` |
+| `ChartTitle`, `ChartSubtitle` | Text | all | blank hides the line |
+| `EmptyText` | Text | all | shown when there is no data |
+| `ShowTitle`, `ShowLegend`, `ShowLabels`, `ShowValues`, `ShowGrid`, `ShowPercentages` | Boolean | as relevant | |
+| `DonutMode`, `DonutThickness`, `ShowEmptyRing` | Boolean / Number | pie | thickness is a share of the radius (0.3–0.9) |
+| `YAxisMax` | Number | bars | blank = next multiple of 5 above the largest value |
+| `Animate`, `AnimationDuration` | Boolean / Number | all | seconds |
+| `AppTheme`, `ComponentStyle` | Record | all | as every component (see `pp-canvas-components`) |
+
+### **MUST** Series and slice colours are passed in as hex from `fxTheme`
+SVG needs hex text; converting a theme token at the call site keeps the token as the single owner of the colour.
+
+Good:
+```powerfx
+ChartData: =Table(
+    {Label: fxAppDefaults.Strings.ChartLabels.Submitted, Value: Sum(colRequestStats, Submitted), Color: fnColorToHex(fxTheme.Colors.Success100)},
+    {Label: fxAppDefaults.Strings.ChartLabels.Draft,     Value: Sum(colRequestStats, Draft),     Color: fnColorToHex(fxTheme.Colors.Warning100)}
+)
+```
+
+Bad:
+```powerfx
+ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.Submitted, Value: 12, Color: "#2E7D32"}, …)
+```
+
+### **MUST** Chart chrome colours come from the component's `AppTheme`
+Background, title, axis, grid and legend text follow the app theme like every other control. A `Theme: "Light"/"Dark"` input with literal hex inside the component is a second, unmanaged palette.
+
+Good:
+```powerfx
+With(
+    {
+        BgColor:    Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral00), 2, 7),
+        TitleColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral200), 2, 7),
+        SubColor:   Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral120), 2, 7),
+        GridColor:  Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral30), 2, 7),
+        EmptyColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral40), 2, 7)
+    },
+    …
+)
+```
+
+Bad:
+```powerfx
+BgColor:    If(cmp_PieChart.Theme = "Dark", "#2A2E35", "#FFFFFF"),
+TitleColor: If(cmp_PieChart.Theme = "Dark", "#F3F4F6", "#1E2228")
+```
+
+---
+
+## Building the SVG
+
+### Compute geometry in nested `With()` layers, one layer per dependency
+A `With` record cannot read its own fields, so each value that depends on another goes one layer deeper. Layers read top to bottom: inputs → scale → sizes → positions → SVG fragments → document. Name values briefly and comment the non-obvious ones.
+
+Good:
+```powerfx
+="data:image/svg+xml;utf8," & EncodeUrl(
+    With(
+        {Data: cmp_PieChart.ChartData, vbW: Parent.Width, vbH: Parent.Height, BaseW: 320, BaseH: 410},
+        With(
+            {Scale: Min(vbW / BaseW, vbH / BaseH), total: Sum(Data, Value), n: CountRows(Data)},
+            With(
+                {
+                    // chart geometry, not spacing tokens
+                    HPad: 20 * Scale,
+                    headerBottom: 70 * Scale,                       // below title and subtitle
+                    labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
+                    legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * 24 * Scale, 0)
+                },
+                With(
+                    // pie fills the height left after header and legend, capped by width
+                    {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
+                    "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
+                    slicePaths & legendSvg &
+                    "</svg>"
+                )
+            )
+        )
+    )
+)
+```
+
+Bad:
+```powerfx
+// one flat record whose fields reference each other, or the same expression repeated in every attribute
+"<circle cx='" & Parent.Width / 2 & "' cy='" & (Parent.Height - 60) / 2 + 40 & "' r='" & Min(Parent.Width, Parent.Height - 60) / 2 - 20 & "'/>"
+```
+
+### The `viewBox` is the control's own size
+`viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Parent.Width` and `vbH: Parent.Height` makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
+
+### Scale theme sizes from a base size and floor every text size
+`Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
+
+Good:
+```powerfx
+labelSize:      Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
+legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
+titleSize:      Max(cmp_PieChart.AppTheme.Typography.Size.HeadingMD * HeaderScale, cmp_PieChart.AppTheme.Typography.Size.HeadingSM)   // header scales with height only: HeaderScale = vbH / 350
+```
+
+Bad:
+```powerfx
+labelSize: 13 * Scale          // literal size, and unreadable when the chart is small
+```
+
+### Read a row by position with `Index(Data, i)` inside `ForAll(Sequence(n), …)`
+Slices and bars need their position for angles, offsets and staggered animation; `Sequence` gives it and `Index` returns that row.
+
+Good:
+```powerfx
+ForAll(Sequence(n), With({row: Index(Data, Value), idx: Value}, {i: idx, label: row.Label, value: row.Value}))
+```
+
+Bad:
+```powerfx
+ForAll(Data, …)      // no position, so no start angle or x offset
+```
+
+---
+
+## Pie and donut geometry
+
+Build a `slices` table first, then `Concat` it into paths and legend rows.
+
+```powerfx
+slices: ForAll(
+    Sequence(n),
+    With(
+        {row: Index(Data, Value), idx: Value},
+        {
+            i: idx,
+            label: row.Label,
+            value: row.Value,
+            color: Coalesce(row.Color, Index(cmp_PieChart.DefaultColors, Mod(idx - 1, CountRows(cmp_PieChart.DefaultColors)) + 1).Color),
+            percent: If(total > 0, row.Value / total * 100, 0),
+            // degrees, starting at 12 o'clock
+            start: If(total > 0, Sum(FirstN(Data, idx - 1), Value) / total * 360 - 90, -90),
+            sweep: If(total > 0, row.Value / total * 360, 0)
+        }
+    )
+)
+```
+
+For each slice, with angles in radians (`deg * pi / 180`):
+
+- Outer points: `x = cx + radius * Cos(a)`, `y = cy + radius * Sin(a)`; inner points use `innerR = radius * (1 - DonutThickness)`.
+- Pie slice: `M cx cy L x1 y1 A r r 0 largeArc 1 x2 y2 Z`.
+- Donut slice: `M x1 y1 A r r 0 largeArc 1 x2 y2 L ix2 iy2 A innerR innerR 0 largeArc 0 ix1 iy1 Z`.
+- `largeArc` is `1` when `sweep > 180`.
+- A slice of 360° cannot be drawn as an arc: when `sweep >= 359.9` draw a `<circle>` (plus a background-coloured inner circle for a donut).
+- Slice labels sit at `radius * 0.65` on a pie and mid-ring `(radius + innerR) / 2` on a donut, along the slice's middle angle; skip labels for 0%.
+- Give the pie the height left after header and legend, capped by width, and spread any unused height into the legend rows (at most 60% extra per row) so the card does not look empty.
+
+---
+
+## Bar geometry and axes
+
+- Plot area: `pw = vbW - 2 * Pad`, `ph = vbH - TopPad - BottomPad`, baseline `bY = vbH - BottomPad`.
+- Category slot `gap = pw / nLbl`, centre `cx = Pad + (i - 0.5) * gap`.
+- Bar width is a share of the slot that narrows as categories grow: `gap * If(nLbl <= 4, 0.3, If(nLbl <= 8, 0.26, 0.22))`.
+- Value for a category and series: `Coalesce(LookUp(Data, Label = tmpLabel && Series = tmpSeries).Value, 0)` — a missing row is zero, not an error.
+- Height `h = v * ph / yMax`, top `y = bY - h`. Stacked bars add the heights below: `y2 = bY - h1 - h2`.
+- Category order comes from `Labels`, series order and colour from `SeriesConfig` — never from the order rows happen to arrive in.
+- Round the top corners (`rx = 3 * Scale`) on the visible top segment only.
+
+### Axis maximum is the next multiple of 5 unless `YAxisMax` is set
+Gridlines then land on whole numbers and the chart never has a bar touching the top.
+
+Good:
+```powerfx
+yMax: Coalesce(cmp_GroupedBarChart.YAxisMax, RoundUp(Max(Max(Data, Value), 1) / 5, 0) * 5),
+// one gridline per 5 units up to 25, otherwise 5 intervals
+yInt: If(yMax <= 25, yMax / 5, 5)
+```
+
+Bad:
+```powerfx
+yMax: Max(Data, Value)       // 0 when empty (division by zero), odd gridline values
+```
+
+### Wrap long x-axis labels onto at most two lines, then truncate with "…"
+Overlapping labels are unreadable. Estimate characters per line from the slot width (`gap * 0.9 / (axisTextSize * 0.55)`), put the words that fit on the first `<tspan>`, the rest on a second `<tspan dy=…>`, and cut the second line with `…`.
+
+---
+
+## Legends and text
+
+### Pie legends list every slice under the chart; bar legends sit top-right
+Pie legend rows are swatch, label left, value right-aligned (`text-anchor='end'`). Bar legends are one row of swatch + series name, placed with `<g transform='translate(…)'>` at the right edge.
+
+### Estimate text width as `Len(text) * fontSize * 0.62` inside SVG
+SVG cannot measure text before rendering; this estimate is good enough to place a legend from the right edge. Outside SVG, measure instead (see `generated-graphics.md`).
+
+### Every chart takes its font from the theme
+`fnt: cmp_PieChart.AppTheme.Typography.FontFamily` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
+
+### Escape `&` and `<` in labels before they go into SVG
+A label such as "R&D" makes the whole SVG invalid and the chart disappears.
+
+Good:
+```powerfx
+label: Substitute(Substitute(row.Label, "&", "&amp;"), "<", "&lt;")
+```
+
+Bad:
+```powerfx
+"<text …>" & row.Label & "</text>"
+```
+
+---
+
+## Empty states
+
+### **MUST** Every chart draws something when there is no data
+A blank card reads as a broken screen.
+
+- No rows, or nothing to scale (`n < 1`, or `total <= 0` on a pie): draw the background and `EmptyText` centred.
+- Pie with `ShowEmptyRing: true` and all values 0: draw the title, a ring in `Neutral40` (with the donut hole), and the legend listing every label with 0. Use this when the categories matter even before data arrives (for example status counts).
+- Keep `yMax` at least 5 so an all-zero bar chart still shows its axis.
+
+Good:
+```powerfx
+If(
+    n < 1 || (total <= 0 && !cmp_PieChart.ShowEmptyRing),
+    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & EmptyColor & "' font-size='" & titleSize & "'>" & cmp_PieChart.EmptyText & "</text></svg>",
+    …
+)
+```
+
+Bad:
+```powerfx
+If(total = 0, "", …)       // empty image
+```
+
+---
+
+## Animation
+
+- `Animate` defaults to `true`; slices fade and scale in with a short per-slice delay (`(i - 1) * 0.08`s), bars grow from the baseline (`(i - 1) * 0.06`s).
+- Put `@keyframes` in a `<style>` block inside the SVG only when `Animate` is on; bars may use SMIL `<animate attributeName='height' … fill='freeze'/>`.
+- To replay after a filter change, see the replay rule in `generated-graphics.md`.
+
+---
+
+## Placing a chart on a screen
+
+### The screen prepares chart data in its init, from collections it already loaded
+The chart stays a pure function of its inputs, and the numbers on the chart match the numbers in the table next to it.
+
+Good:
+```powerfx
+// AD_btn_Initialize.OnSelect
+ClearCollect(
+    colADStatusDonut,
+    {Label: fxAppDefaults.Strings.ChartLabels.Completed,   Value: ctxADCompleted,               Color: fnColorToHex(fxTheme.Colors.Success100)},
+    {Label: fxAppDefaults.Strings.ChartLabels.Outstanding, Value: ctxADTotal - ctxADCompleted,  Color: fnColorToHex(fxTheme.Colors.Primary100)}
+);
+
+// grouped bar data: one row per category and series
+AD_cmp_CategoryBars.ChartData: =Ungroup(
+    ForAll(
+        colCategoryStats As tmpCategory,
+        Table(
+            {Label: tmpCategory.Category, Series: fxAppDefaults.Strings.ChartLabels.AllRequests, Value: tmpCategory.Total},
+            {Label: tmpCategory.Category, Series: fxAppDefaults.Strings.ChartLabels.Approved,    Value: tmpCategory.Approved}
+        )
+    ),
+    Value
+)
+AD_cmp_CategoryBars.Labels:       =ForAll(colCategoryStats As tmpCategory, {Label: tmpCategory.Category})
+AD_cmp_CategoryBars.SeriesConfig: =Table(
+    {Series: fxAppDefaults.Strings.ChartLabels.Approved,    Color: fnColorToHex(fxTheme.Colors.Success100)},
+    {Series: fxAppDefaults.Strings.ChartLabels.AllRequests, Color: fnColorToHex(fxTheme.Colors.Primary100)}
+)
+```
+
+Bad:
+```powerfx
+AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.Completed, Value: CountRows(Filter(Requests, Status = fxEnum.RequestStatuses.Completed))}, …)   // query inside the chart input
+```
+
+### Size a chart from its container
+The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
+
+Good:
+```powerfx
+Width:  =AD_conv_DonutCard.Width - 2 * fxTheme.Spacing.'2XL'
+Height: =Parent.Height - Parent.PaddingTop - Parent.PaddingBottom
+Fill:   =Color.Transparent
+```
+
+Bad:
+```powerfx
+Width:  =550
+Height: =700
+```

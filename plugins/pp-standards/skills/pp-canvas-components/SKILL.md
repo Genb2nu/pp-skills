@@ -1,0 +1,66 @@
+---
+name: pp-canvas-components
+description: Building, consuming, choosing or importing a Power Apps canvas component, the component library, component custom properties, and the app theme (fxTheme design tokens - colours, spacing, typography, border radius). Our team's standard for the component contract, the library catalog and theme tokens. Use when creating or editing a cmp_ component, adding a component instance to a screen, deciding whether something should be a component, or setting any colour, font size, padding or gap. Used alongside Microsoft's canvas-apps skills and together with our core pp-canvas skill.
+---
+
+# Canvas components and theme (our team)
+
+Microsoft's canvas-apps skills say **what is possible and how to build it**. This skill says **how our team builds and consumes canvas components and how every colour, size and gap comes from the theme**. Apply both. If Microsoft's canvas-apps skill and ours disagree, ours wins — see "Where we differ" below.
+
+Also apply the core `pp-canvas` skill for naming, error handling and app structure — those rules are not repeated here.
+
+When editing an existing app, keep its existing names and component versions unless asked to change them; apply these rules to everything you add.
+
+## Must-follow rules
+
+### Theme — [references/theme.md](references/theme.md)
+- **MUST** One `fxTheme` record in `App.Formulas` holds every colour, font, font size, radius and spacing value.
+- **MUST** No colour literals (`RGBA`, `ColorValue`, hex, `Color.<Name>`) in screen or control properties; colours come from `fxTheme.Colors`. Only `Color.Transparent` is allowed.
+- The only accepted colour literals are the `fxTheme` record itself, a component's default `AppTheme` record, the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon.
+- Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius`; font and size from `fxTheme.Typography`.
+- An HTML text control's `Size` multiplies by `fxTheme.Other.PxToPtConversionFactor`; pixel sizes inside HTML/CSS markup take no factor.
+- Use a semantic alias (`Link`, `ScreenBG`, `ModalBG`) where one exists; status ramps only for status.
+- Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
+
+### Consuming a component — [references/component-contract.md](references/component-contract.md#consuming-a-component)
+- **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
+- Check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy.
+- Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string.
+- **MUST** Components stay sealed: theme, style, layout, icons and data come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
+- The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
+- Make something a component when it repeats three times on one screen, or twice across screens.
+
+### Building a component — [references/component-contract.md](references/component-contract.md)
+- **MUST** Inputs `AppTheme` (Record, full default theme) and `ComponentStyle` (Record, defaults derived from `Self.AppTheme`).
+- **MUST** Components never save data, call flows or log errors; they raise events and the host acts.
+- Name `cmp_PascalCase`; controls inside `<type>_<PascalName>` with no screen abbreviation.
+- Variables set inside a component are `var` + PascalCase (scoped to the instance).
+- Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*`; enum outputs plural nouns; internal computed tables `*_Internal`.
+- Every component and every custom property has a DisplayName and a real Description (units, blank/0 meaning).
+- `ComponentHeight` output whenever height depends on content.
+- Events carry parameters when one event serves many items; actions (`Close`, `Clear`, `Focus`) for what the host triggers.
+- Inputs that re-initialise internal state set `RaiseOnReset`; `OnReset` re-initialises from inputs.
+- Read `ComponentStyle` fields with `Coalesce(..., <theme token>)` so callers can pass partial records.
+
+## Where to read more
+
+| When you are… | Read |
+|---|---|
+| Setting any colour, font, size, radius, padding or gap; editing `fxTheme`; adding a token | [references/theme.md](references/theme.md) |
+| Building or changing a component, or adding custom properties | [references/component-contract.md](references/component-contract.md) |
+| Placing a component on a screen, or deciding whether to build one | [references/component-contract.md](references/component-contract.md#consuming-a-component) |
+| Choosing which library component to use, or wiring its inputs, outputs and events | [references/library-catalog.md](references/library-catalog.md) |
+| Creating a new component — start from the template | [templates/cmp_Component.pa.yaml](templates/cmp_Component.pa.yaml) |
+| Seeing the complete `fxTheme` record | `pp-canvas` → `templates/App.Formulas.fx` (Themes section) |
+| Using the loading spinner, an alert or a modal | [references/component-contract.md](references/component-contract.md#overlay-and-feedback-contracts) and [references/library-catalog.md](references/library-catalog.md) |
+
+## Where we differ from Microsoft's canvas-app skill
+
+| Microsoft's canvas-apps skill says | Our rule |
+|---|---|
+| "Commit to a Palette: use `Color` constants or custom `RGBA()` values consistently" (`references/DesignGuide.md`); plan palettes as `RGBA(...)` values (`references/SharedPlanArtifact.md`) | No colour literals in screens or controls. The palette is `fxTheme.Colors`; reference tokens, e.g. `Fill: =fxTheme.Colors.Neutral00` |
+| Transparent fill as `Fill: =RGBA(0,0,0,0)` (`references/ControlGuide.md`) | `Color.Transparent` |
+| "Vary Themes … try dark themes, colored backgrounds" per screen (`references/DesignGuide.md`) | The look comes from the app's `fxTheme`; never invent a screen-local palette |
+| In a container height formula, write padding and gap "as the literal numbers you set on this container" (`references/QAChecks.md`) | Padding and gap are `fxTheme.Spacing` tokens; repeat the same token in the height formula, e.g. `=fxTheme.Spacing.M * 2 + lbl_Title.Height` |
+
+When you pass styling to Microsoft's builder agents, give them `fxTheme` token references, not RGBA values or pixel literals.

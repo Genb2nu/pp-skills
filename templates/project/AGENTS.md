@@ -4,27 +4,38 @@ Guidance for AI coding agents (Claude Code, GitHub Copilot) working in this Powe
 
 ## Skills in use
 
-This project uses two sets of skills together:
+- **Microsoft's `power-platform-skills`** decide what the platform can do and how to author it: controls, properties, compiling, connectors, deployment.
+- **Our team's `pp-standards`** decide how our team builds it: names, where values come from, error handling, structure.
 
-- **Microsoft's `power-platform-skills`** — how to build, what the platform can do, the real controls and MCP tools.
-- **Our team's `pp-standards`** — how our team builds it: naming, error handling, conventions.
+Load both. **If a Microsoft skill and our standard disagree, our standard wins.** Each of our skills lists where it deliberately differs.
 
-Load both. **If a Microsoft skill and our rule disagree, our rule wins.** Each of our skills lists where it deliberately differs from Microsoft's.
+| Microsoft plugin | Our skills |
+|---|---|
+| canvas-apps | `pp-canvas` (always), `pp-canvas-components` (components, theme), `pp-canvas-visuals` (charts, icons, SVG) |
+| power-automate | `pp-flows` (planned) |
+| dataverse | `pp-dataverse` (planned) |
+| (none) | `pp-alm`, `pp-review` (planned) |
 
-## Bridge map
+## Standing rules
 
-| Microsoft plugin | Our skill | Status |
-|---|---|---|
-| canvas-apps | pp-canvas | active |
-| power-automate | pp-flows | planned |
-| dataverse | pp-dataverse | planned |
-| (none) | pp-alm, pp-review | planned |
+1. **Nothing user-facing is hard-coded.** Text, limits, formats and role names come from configuration (`fxAppDefaults`, `fxConfig`); colours and spacing from `fxTheme`.
+2. **One home per fact.** A value that appears twice becomes a named formula, an enum member or a config value.
+3. **Every name follows the standard.** No default names, no "close enough".
+4. **Every failure is recorded** in the app's error log table, and the user is told.
+5. **Slow work is a job, not a wait.** Long-running work is written as a job row that a flow processes.
+6. **Reuse the component library** before building a control from scratch.
+7. **Responsive by default.** One screen set for phone, tablet and desktop.
+8. **Say what, not which version.** "A container", never a pinned control version.
+9. **When no rule exists, say so.** Do not invent a standard; ask or flag it.
 
-When you use a Microsoft skill from the left column, also apply the matching skill on the right.
+## This project
 
-## Commands
-
-<!-- Fill per project: environment URL, solution name, pac auth profile, export/unpack commands. -->
+| Placeholder | Value |
+|---|---|
+| `{{PUBLISHER}}` | `<publisher name>` |
+| `{{PREFIX}}` | `<publisher prefix>` |
+| `{{ORG}}` | `<organisation code>` |
+| `{{APP}}` | `<AppName>` |
 
 - Environment: `<env url>`
 - Solution: `<solution unique name>`

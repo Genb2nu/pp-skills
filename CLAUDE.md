@@ -31,22 +31,24 @@ claude plugin eval plugins/pp-standards          # run eval suite (see evals/)
 
 Local install for testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@snpp`.
 
-## Writing skills (anti-bloat rules)
+## Writing skills
+
+Full rules: `CONTRIBUTING.md` and `decisions/0004-skill-granularity.md`. The essentials:
 
 | Layer | Limit | Contents |
 |---|---|---|
-| Project `AGENTS.md` | ~100 lines | Commands, bridge map, top non-obvious rules |
-| `SKILL.md` | ~100 lines | When it applies, rule IDs + one-liners, map "when you are X, read Y" |
-| `references/*.md` | One topic per file | Full rule records, good/bad examples |
+| Project `AGENTS.md` | ~100 lines | Standing rules, bridge map, placeholder values, project commands |
+| `SKILL.md` | under 500 lines, most important first | Purpose, standing rules, must-follow one-liners, routing table, Microsoft differences |
+| `references/*.md` | no line limit; one topic per file; TOC if >100 lines | Rules with why + good/bad examples |
 | Hooks | Few | Only rules with zero exceptions |
 
-- Frontmatter: only `name`, `description`, optionally `license`, `compatibility`, `metadata` (portable to claude.ai and Copilot). `name` must equal the folder name.
-- Descriptions must trigger alongside the matching Microsoft skill ("…alongside Microsoft's canvas-apps skills").
+- One core skill per product; a specialist skill only when it is a separate job with its own trigger words (four-condition test in decision 0004).
+- Frontmatter: only `name`, `description`, optionally `license`, `compatibility`, `metadata`. `name` equals the folder name.
+- Descriptions: third person, key trigger words first, name the matching Microsoft skill.
 - Link every reference file directly from `SKILL.md`; never chain reference → reference.
-- Rule record format and the improvement loop: `CONTRIBUTING.md`.
-- **Nothing unverified goes in.** A rule or lesson is added only after it is verified, together with an eval prompt.
-- No empty skills or placeholder content.
-- Do not copy structure or files from the old snpp repo (`snpp-legacy`); harvest only verified lessons, later.
+- **The plugin is the standard:** no rule IDs, no source/provenance lines, no client or app names. Use `{{PUBLISHER}}`, `{{PREFIX}}`, `{{ORG}}`, `{{APP}}` placeholders. Citing Microsoft's skills is fine.
+- **Nothing unverified goes in.** Every rule comes with an eval prompt.
+- Do not copy structure or files from the old snpp repo (`snpp-legacy`); harvest only verified lessons.
 
 ---
 

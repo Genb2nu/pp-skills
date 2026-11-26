@@ -1,33 +1,100 @@
 ---
 name: pp-canvas
-description: Our team standards for Power Apps canvas apps - naming, error handling and conventions. Use whenever creating, editing, designing or reviewing a canvas app or .pa.yaml files, alongside Microsoft's canvas-apps skills.
+description: Our team standards for Power Apps canvas apps - naming, App.Formulas (fxAppDefaults, fxConfig, fxTheme), error handling and logging, screens, splash bootstrap and responsive layout. Use whenever creating, editing, designing or reviewing a canvas app, its screens, controls, formulas or .pa.yaml files, alongside Microsoft's canvas-apps skills.
 ---
 
 # Canvas app standards (our team)
 
-Microsoft's canvas-apps skills say **what is possible and how to build it**. This skill says **how our team builds it**. Apply both. If they disagree, our rule wins — see "Where we differ" below.
+Microsoft's canvas-apps skills decide **what is possible and how to author it**: controls, properties, compiling. This skill decides **how our team builds it**: names, where values come from, how errors are handled, how screens are structured. Apply both. **If Microsoft's skill and ours disagree, ours wins** — the known differences are listed at the end.
 
-## When this applies
+For components and theme tokens also use `pp-canvas-components`. For charts, SVG icons and generated graphics also use `pp-canvas-visuals`.
 
-Any time you create, edit, generate, design or review a canvas app, its screens, controls, formulas or `.pa.yaml` files.
+When editing an existing app, keep its existing names and patterns unless asked to change them; apply these standards to everything you add.
+
+## Standing rules
+
+1. **An app is thin; its configuration is thick.** Text, limits and formats come from `fxAppDefaults`; business settings from `fxConfig`; colours, spacing and type from `fxTheme`.
+2. **One home per fact.** If a value appears in two places, make it a named formula.
+3. **Every failure is recorded** in the error log table, and the user is told.
+4. **One screen set for every device.** Responsive by default.
+5. **Reuse the component library before building a control from scratch.**
 
 ## Must-follow rules
 
-<!-- Filled from the team's canvas standards doc. One line per rule: ID + rule. Full records live in references/. -->
+### Naming — [references/naming.md](references/naming.md)
+- Screens `scr_PascalCase`. Each screen has an abbreviation: one-word screens initial + `S` (`HS`), multi-word screens initials (`RD`); never equal to a type prefix.
+- Screen controls `<Abbr>_<type>_<PascalName>` (`RD_btn_Submit`); controls inside components `<type>_<PascalName>`.
+- Canonical type prefixes: `conv` `conh` `con` `lbl` `btn` `ico` `img` `htm` `shp` `galv` `galh` `galf` `txt` `dd` `cbo` `dtp` `chk` `tgl` `rdo` `sld` `tmr` `frm` `cmp`.
+- No default names (`Text1`, `Container2`).
+- Variables `gbl` / `ctx` / `col` + PascalCase; inside a component `var`; `With`/`As` names `tmp`.
+- Named formulas `fx`, functions `fn` with a declared return type, parameters `scp`, types `type`.
+- Components `cmp_PascalCase`.
 
-### Naming
-_Pending team standards doc._ Read `references/naming.md`.
+### App.Formulas and app setup — [references/app-formulas.md](references/app-formulas.md)
+- **MUST** No `App.OnStart`. Use named formulas, functions and the splash screen.
+- **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`.
+- Business settings come from `fxConfig` (the config table row for this environment).
+- `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.
+- Compared values are `fxEnum` members; patterns live in `fxRegex`; the menu is `fxMenuItems`.
+- `App.Formulas` in banner sections, in the standard order.
+- Start screen `scr_Splash`; scale to fit off.
 
-### Error handling
-_Pending team standards doc._ Read `references/error-handling.md`.
+### Error handling — [references/error-handling.md](references/error-handling.md)
+- **MUST** `App.OnError` logs every error to `{{APP}}_Errors` and notifies the user.
+- **MUST** `Notify` text and timeout come from `fxAppDefaults`.
+- After every `Patch`/`Remove`: `If(!IsEmpty(Errors(<source>)), log + notify error, notify success)`.
+- Log through `fnPatchError` / `fnPatchErrorFromErrorsObject`: `fnPatchError` returns `true` when the log was written; `fnPatchErrorFromErrorsObject` writes every row and notifies if any write failed.
+- Flow calls: check the returned `error_message`; log on failure.
+- Validate with `fnValidate<Thing>` into `ctxValidationErrors`; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 
-## Where to read more
+### Screens and layout — [references/screens-and-layout.md](references/screens-and-layout.md)
+- Every app has `scr_Splash`, `scr_Home`, `scr_NonAuthorized`, `scr_Maintenance`.
+- The splash runs a hidden `SS_btn_Initialize`: roles load first; then routing checks maintenance before roles: maintenance → home (has a role) → non-authorized.
+- Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons.
+- Auto-layout containers only; no `X`/`Y` outside a manual overlay container.
+- Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
+
+### Responsive — [references/responsive.md](references/responsive.md)
+- Breakpoints `fxEnum.ScreenBreakPoints` (SM 1080, MD 2248); `fxAppScreenSize` and `fxIsMobileLayout` are named formulas.
+- **MUST** One screen per purpose, never a separate mobile screen.
+- **MUST** Release every desktop `LayoutMinWidth` on phone.
+- Branch at the property that differs (`If(fxIsMobileLayout, …)`), as high in the tree as possible.
+
+## When you are… read…
 
 | When you are… | Read |
 |---|---|
-| Naming a screen, control, variable, collection or component | [references/naming.md](references/naming.md) |
-| Writing `Patch`, `SubmitForm`, `Remove`, flow calls or any data write | [references/error-handling.md](references/error-handling.md) |
+| Naming anything | [references/naming.md](references/naming.md) |
+| Setting up a new app, or adding config, roles, enums, menu items, functions | [references/app-formulas.md](references/app-formulas.md) |
+| Writing a save, delete, flow call, `Notify`, validation or `OnError` | [references/error-handling.md](references/error-handling.md) |
+| Adding a screen, the splash, a modal, a loading state or navigation | [references/screens-and-layout.md](references/screens-and-layout.md) |
+| Making anything work on phone or tablet | [references/responsive.md](references/responsive.md) |
+
+## Starter templates
+
+Copy these when creating something new, then fill the `// TODO:` lines and replace the placeholders. Control versions are left off; Studio adds them.
+
+| Creating… | Start from |
+|---|---|
+| A new app's `App.Formulas` (all sections, the complete `fxTheme` record, logging and colour functions) | [templates/App.Formulas.fx](templates/App.Formulas.fx) |
+| App properties and `OnError` | [templates/App.pa.yaml](templates/App.pa.yaml) |
+| The splash screen | [templates/scr_Splash.pa.yaml](templates/scr_Splash.pa.yaml) |
+| A feature screen (fixed header, scrolling content, hidden init buttons, loading and modal overlays) | [templates/screen-skeleton.pa.yaml](templates/screen-skeleton.pa.yaml) |
+| A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
+
+## Working with Microsoft's canvas tooling
+
+Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `Errors()` check, `fxIsMobileLayout`, and the library components to use. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
+
+In `.pa.yaml`, write any formula containing `: ` (records, comments) as a `|-` block.
 
 ## Where we differ from Microsoft's canvas-app skill
 
-None recorded yet. When a deliberate difference is verified, name Microsoft's statement here and state our rule, so the two never conflict silently.
+| Microsoft's canvas-apps skill says | Our rule |
+|---|---|
+| New controls: type abbreviation + screen prefix with no separators, e.g. `btnDetailBack` (`agents/canvas-screen-builder.md`) | `<Abbr>_<type>_<PascalName>`, e.g. `RD_btn_Back` |
+| Reuse `Screen1` as the landing screen (`references/CreateNavigationState.md`) | Screens are `scr_PascalCase`; the app starts at `scr_Splash` |
+| Seed shared state and data in `App.OnStart` (`references/PlanIndexEdit.md`, `references/CreateMutations.md`) | No `App.OnStart`; named formulas, functions and the splash initialise button |
+| Never `Navigate` from the start screen's `OnVisible` (`references/PowerFxGuide.md`) | We comply: the splash `OnVisible` only calls `Select(SS_btn_Initialize)`, and the `Navigate` runs in that button |
+| Examples name variables `var…` / `loc…` (`references/PowerFxGuide.md`) | `gbl…` / `ctx…` on screens and the app (`var…` only inside a component); rename what the tooling emits |
+| Grid layouts break at `App.Width < 640` / `< 1024` (`references/GridLayoutGuide.md`) | Breakpoints come from `fxEnum.ScreenBreakPoints` (1080 / 2248), never literal widths |

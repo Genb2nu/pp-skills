@@ -1,0 +1,285 @@
+# Theme (design tokens)
+
+Every colour, font, font size, corner radius and spacing value in a canvas app comes from one named formula, `fxTheme`, in `App.Formulas`. Screens reference it directly; components receive it as `AppTheme`.
+
+**The structure and rules below are the standard. Token names and values in the examples are illustrative; use the app's `fxTheme`.** Swap the hex values and type sizes for the brand of the engagement; keep the shape.
+
+## Contents
+
+- [Structure](#structure)
+- [Colours](#colours)
+- [Typography](#typography)
+- [Border radius](#border-radius)
+- [Spacing](#spacing)
+- [Other](#other)
+- [Rules](#rules)
+- [Adding or changing a token](#adding-or-changing-a-token)
+
+---
+
+## Structure
+
+```powerfx
+fxTheme = {
+    Colors:       { /* tonal ramps + semantic aliases */ },
+    Typography:   { FontFamily: Font.'Segoe UI', Size: { /* named sizes */ } },
+    BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+    Spacing:      { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
+    Other:        { PxToPtConversionFactor: 0.75 }
+};
+```
+
+Five groups, always these names. Library components read these paths, so an app's `fxTheme` must keep them.
+
+---
+
+## Colours
+
+### Tonal ramps
+
+Each hue is a ramp from `10` (lightest) to `100` (the base value). Brand hues also have a `Dark` ramp, `Dark10` (darkest) to `Dark90`, for pressed states and dark surfaces.
+
+```powerfx
+Colors: {
+    Primary10:  ColorValue("#DFECF6"),  /* … */  Primary100: ColorValue("#0F6CBD"),
+    PrimaryDark10: ColorValue("#020B13"), /* … */ PrimaryDark90: ColorValue("#0E61AA"),
+    Secondary10: ColorValue("#EBE8F6"), /* … */  Secondary100: ColorValue("#6B4FBB"),
+    SecondaryDark10: /* … */                     SecondaryDark90: /* … */
+    …
+}
+```
+
+| Ramp | Steps | Use |
+|---|---|---|
+| `Primary` | 10–100, `PrimaryDark` 10–90 | primary actions, links, active and selected states |
+| `Secondary` | 10–100, `SecondaryDark` 10–90 | secondary emphasis, captions, filled buttons where the brand calls for it |
+| `Neutral` | `00` (white) … `200` (black) | surfaces, borders, dividers, text, disabled states |
+| `Success`, `Warning`, `Error`, `Info` | 10, 50, 100, 200 | status only |
+| Accent hues (e.g. `Teal`, `Rose`) | as needed | charts and categorical data |
+
+Typical neutral steps: `Neutral00` cards and surfaces, `Neutral10` page background, `Neutral30` dividers, `Neutral40` borders, `Neutral60` disabled fill, `Neutral120` secondary text, `Neutral200` body text.
+
+Status steps work in pairs:
+
+| Step | Use |
+|---|---|
+| `10` | banner or badge background |
+| `50` | border and icon on that background |
+| `100` | the status colour itself (filled button, icon on white) |
+| `200` | text on a `10` background — this pairing passes contrast |
+
+Library components read ramp tokens by name, so the app's `fxTheme` must contain every token name the library reads, or those components render blank. The standard names above are the target for the component library. A library version that still reads older token names needs those names in the project's own `fxTheme` until the library is updated — keep them in the project, never in this standard.
+
+### Semantic aliases
+
+Aliases name a purpose and point at a ramp value. Prefer the alias where one exists: `fxTheme.Colors.Link` says why, `fxTheme.Colors.Primary100` only says what, and only the alias survives the link colour changing.
+
+| Alias | Purpose |
+|---|---|
+| `ScreenBG` | screen background |
+| `Link` | hyperlinks |
+| `Email` | email addresses |
+| `Caption` | captions and small emphasis |
+| `ModalBG` | the semi-transparent overlay behind a modal |
+| `SpinnerBG` | the semi-transparent overlay behind the loading spinner |
+
+`ModalBG` and `SpinnerBG` are the only `RGBA` values in the theme, because they need alpha.
+
+---
+
+## Typography
+
+```powerfx
+Typography: {
+    FontFamily: Font.'Segoe UI',
+    Size: {
+        BodyXS: 20, BodySM: 24, BodyMD: 28, BodyLG: 32, BodyXL: 36,
+        HeadingXS: 20, HeadingSM: 24, HeadingMD: 28, HeadingLG: 32, HeadingXL: 36,
+        Button: 28, Caption: 24, Link: 28, Email: 28
+    }
+}
+```
+
+`Body*` and `Heading*` share values at each step but stay separate so they can diverge without a sweep. Use the semantically correct one: `HeadingMD` on a heading even though it equals `BodyMD`. Weight is set on the control (`FontWeight.Semibold` for headings), not in the theme.
+
+### Px to pt conversion
+
+`Other.PxToPtConversionFactor` (0.75) applies to an HTML text control's `Size` property: multiply the theme size by it on every HTML text control. Pixel sizes written inside HTML or CSS markup (`font-size:…px`) take no factor.
+
+---
+
+## Border radius
+
+| Token | Value | Use |
+|---|---|---|
+| `S` | 4 | inputs, small chips |
+| `M` | 8 | buttons, cards |
+| `L` | 16 | modals, alerts, large panels |
+| `XL` | 24 | pills, avatars |
+
+---
+
+## Spacing
+
+| Token | Value | Use |
+|---|---|---|
+| `'2XS'` | 2 | hairline offsets |
+| `XS` | 4 | icon to text |
+| `S` | 8 | related items; default gap |
+| `M` | 12 | inside a card |
+| `L` | 16 | between fields |
+| `XL` | 20 | between groups; button padding |
+| `'2XL'` | 24 | section and modal padding |
+| `'3XL'` | 32 | page padding |
+
+Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2XL'`.
+
+---
+
+## Other
+
+`Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
+
+---
+
+## Rules
+
+### **MUST** No colour literals in screen or control properties — colours come from `fxTheme`
+A literal is invisible to a theme change: the next rebrand misses it and the screen drifts. `RGBA(...)`, `ColorValue(...)`, hex strings and named colours (`Color.White`, `Color.Blue`) are all literals. `Color.Transparent` is allowed because it means "no colour".
+
+Good:
+```powerfx
+Fill: =fxTheme.Colors.Neutral00
+Color: =fxTheme.Colors.Neutral200
+BorderColor: =fxTheme.Colors.Neutral40
+Fill: =Color.Transparent
+```
+
+Bad:
+```powerfx
+Fill: =RGBA(255, 255, 255, 1)
+Color: =ColorValue("#000000")
+BorderColor: =Color.LightGray
+```
+
+### **MUST** The only accepted colour literals are the `fxTheme` record and component default theme records
+Two places need literal values to exist at all: the theme itself, and a component's default `AppTheme`, which must render in the library editor where no app theme exists. Two placeholder fills are also allowed: the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon; both are recoloured where used. Nowhere else — including a component's `ComponentStyle` default, an instance override or a gallery template.
+
+Good:
+```powerfx
+// App.Formulas
+fxTheme = { Colors: { Neutral00: ColorValue("#FFFFFF"), … }, … };
+// component ComponentStyle default
+Fill: Self.AppTheme.Colors.Neutral00
+```
+
+Bad:
+```powerfx
+// component ComponentStyle default
+Fill: ColorValue("#FFFFFF")
+```
+
+### Padding, gap and offsets come from `fxTheme.Spacing`
+Spacing literals produce a page of slightly different gaps that cannot be tuned together. Use the same token wherever the value is repeated, including height formulas that add up padding and gap.
+
+Good:
+```powerfx
+PaddingTop: =fxTheme.Spacing.'2XL'
+LayoutGap: =fxTheme.Spacing.S
+Height: =fxTheme.Spacing.'2XL' * 2 + AB_lbl_Title.Height + fxTheme.Spacing.S + AB_lbl_Body.Height
+```
+
+Bad:
+```powerfx
+PaddingTop: =24
+LayoutGap: =10
+Height: =24 + AB_lbl_Title.Height + 8 + AB_lbl_Body.Height + 24
+```
+
+### Fonts, sizes and radii come from the theme
+Same reason as colour: one change in `fxTheme` must restyle the whole app.
+
+Good:
+```powerfx
+Font: =fxTheme.Typography.FontFamily
+Size: =fxTheme.Typography.Size.HeadingMD
+RadiusTopLeft: =fxTheme.BorderRadius.M
+```
+
+Bad:
+```powerfx
+Font: =Font.'Segoe UI'
+Size: =28
+RadiusTopLeft: =8
+```
+
+### Multiply an HTML text control's `Size` by `PxToPtConversionFactor`
+Without it, HTML text renders noticeably larger than the labels beside it. Pixel sizes inside the HTML/CSS markup take no factor.
+
+Good:
+```powerfx
+Size: =fxTheme.Typography.Size.BodyMD * fxTheme.Other.PxToPtConversionFactor
+```
+
+Bad:
+```powerfx
+Size: =fxTheme.Typography.Size.BodyMD
+```
+
+### Colours inside HTML or SVG come from the theme, converted to hex
+HTML and SVG need colour as text. Convert the token with a hex helper function from `App.Formulas` rather than typing the hex.
+
+Good:
+```powerfx
+fnColorToHex(scpColor: Color): Text = Mid(JSON(scpColor), 2, 7);
+HtmlText: =$"<span style='color:{fnColorToHex(fxTheme.Colors.Link)}'>{ThisItem.Url}</span>"
+```
+
+Bad:
+```powerfx
+HtmlText: =$"<span style='color:#0F6CBD'>{ThisItem.Url}</span>"
+```
+
+### Use status ramps only for status
+If a button is green because green looks nice, the user reads it as "success". Use the primary or secondary ramp for emphasis, or add a token.
+
+Good:
+```powerfx
+Fill: =Switch(ThisItem.Status,
+    'Status (Requests)'.Approved, fxTheme.Colors.Success10,
+    'Status (Requests)'.Rejected, fxTheme.Colors.Error10,
+    fxTheme.Colors.Neutral20)
+Color: =Switch(ThisItem.Status,
+    'Status (Requests)'.Approved, fxTheme.Colors.Success200,
+    'Status (Requests)'.Rejected, fxTheme.Colors.Error200,
+    fxTheme.Colors.Neutral200)
+```
+
+Bad:
+```powerfx
+// a call-to-action button
+Fill: =fxTheme.Colors.Success100
+```
+
+---
+
+## Adding or changing a token
+
+### Add a token to `fxTheme` instead of writing a one-off value
+A value that is not in the theme today will be needed again tomorrow. Add it once, under the right group, after checking it does not already exist under another name or alias.
+
+Good:
+```powerfx
+// fxTheme.Colors
+Highlight: ColorValue("#FFF4CE"),
+// screen
+Fill: =fxTheme.Colors.Highlight
+```
+
+Bad:
+```powerfx
+// one screen
+Fill: =ColorValue("#FFF4CE")
+```
+
+When a token is added or a value changes, update the library components' default `AppTheme` records in the same change. `fxSVG` icons hold only the `#000000` placeholder fill, so they never need updating.

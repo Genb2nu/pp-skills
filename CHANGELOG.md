@@ -3,6 +3,12 @@
 ## 0.1.0 — unreleased
 
 - Marketplace scaffold with `pp-standards` plugin.
-- `pp-canvas` skill skeleton (naming and error-handling references pending the team standards doc).
-- Project template (`AGENTS.md` with bridge map, `CLAUDE.md`, `.claude/settings.json`) and blank plugin template.
-- Decisions 0001–0003.
+- Canvas standards as three skills:
+  - `pp-canvas` (core): naming, App.Formulas and app setup, error handling, screens and layout, responsive.
+  - `pp-canvas-components`: component contract, library catalog, theme tokens.
+  - `pp-canvas-visuals`: SVG icons, charts, progress bars, badges, HTML text techniques.
+- Canvas starter templates: `App.Formulas.fx` (complete `fxTheme`), `App.pa.yaml`, `scr_Splash.pa.yaml`, `screen-skeleton.pa.yaml`, `cmp_Component.pa.yaml`.
+- `pp-canvas-visuals/scripts/fluent_icon.py`: downloads a Fluent UI System Icon and prints it as an `fxSVG` member.
+- Components stay sealed: everything comes in through parameters; "where the visual lives" guidance.
+- Project template (`AGENTS.md` with standing rules, bridge map and placeholders; `CLAUDE.md`; `.claude/settings.json`) and blank plugin template.
+- Decisions 0001–0005 (0004: skill size, granularity and rule format; 0005: generic theme token names).

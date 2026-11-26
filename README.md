@@ -24,24 +24,26 @@ Copy `templates/project/` into the project root:
 
 | Plugin | Status | Contents |
 |---|---|---|
-| `pp-standards` | 0.1.0 | Always on. `pp-canvas` (more products to follow) |
+| `pp-standards` | 0.1.0 | Always on. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals` (more products to follow) |
 | `pp-plan`, `pp-design`, `pp-build`, `pp-test` | planned | Phase procedures, created when they have real content |
 
 ## Bridge to Microsoft's plugins
 
-| Microsoft plugin | Our skill |
+| Microsoft plugin | Our skills |
 |---|---|
-| canvas-apps | pp-canvas |
-| power-automate | pp-flows (planned) |
-| dataverse | pp-dataverse (planned) |
-| (none) | pp-alm, pp-review (planned) |
+| canvas-apps | `pp-canvas` (core), `pp-canvas-components`, `pp-canvas-visuals` |
+| power-automate | `pp-flows` (planned) |
+| dataverse | `pp-dataverse` (planned) |
+| (none) | `pp-alm`, `pp-review` (planned) |
+
+How skills are sized and split: [decisions/0004-skill-granularity.md](decisions/0004-skill-granularity.md).
 
 ## Roadmap
 
-1. Phase 1: `pp-canvas` naming + error handling, project template, pilot, evals.
+1. Phase 1: canvas standards (core, components, visuals), project template, pilot, evals.
 2. `pp-flows`, `pp-dataverse`, `pp-alm`, then the first hook (canvas control prefix check on `.pa.yaml`).
 3. `pp-review` checklist; CI on the exported solution for rules file hooks can't see (flows, Dataverse).
 4. Phase plugins: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-build`, `pp-test`.
-5. Components standards, harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.
+5. Harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Why things are the way they are: [decisions/](decisions/).
