@@ -227,6 +227,9 @@ A fixed pixel number per screen drifts; a square box stops the image distorting.
 
 Good:
 ```powerfx
+// on a screen: the standard icon size, as in the component template
+RD_img_HeaderIcon.Width: =fxTheme.Spacing.'3XL'
+// inside a component
 img_Icon.Width:  =cmp_DataTile.ComponentStyle.IconSize
 img_Icon.Height: =Self.Width
 // icon inside a tile, as a share of the tile

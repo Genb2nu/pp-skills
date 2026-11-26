@@ -47,7 +47,7 @@ Good:
             LblClr:   fnColorToHex(fxTheme.Colors.Neutral140),
             FillClr:  fnColorToHex(If(ThisItem.IsComplete, fxTheme.Colors.Success100, fxTheme.Colors.Primary100)),
             frac:     Min(Max(ThisItem.Done / Max(ThisItem.Total, 1), 0), 1),
-            fnt:       fxTheme.Typography.FontFamily,
+            fnt:       Substitute(fxTheme.Typography.FontFamily & "", "'", ""),   // no quotes inside the attribute: see charts.md
             labelSize: fxTheme.Typography.Size.BodyMD,   // pixels inside SVG markup: no factor
             // chart geometry, not spacing tokens
             barH: 16, gap: 10
@@ -155,8 +155,8 @@ Fill:  =RGBA(221, 239, 220, 1)
 Width: =160                          // clips longer text, leaves gaps around short text
 ```
 
-- Pick the status colour in one place (a `Switch` on the status value, or `fxEnum`), not per property.
-- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to `AppTheme.Colors.<Status>10` for the fill and `<Status>200` for the text.
+- Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
+- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to `AppTheme.Colors.<Status>10` for the fill and `<Status>200` for the text. Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root.
 - Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
 
 ---
@@ -171,7 +171,7 @@ Good:
 RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
 RD_shp_Divider.Height: =2
 // in a gallery: hide it on the last row
-Fill: =If(ThisItem.IsLastRow, Color.Transparent, fxTheme.Colors.Neutral30)
+Fill: =If(ThisItem.ID = Last(RD_galv_Items.AllItems).ID, Color.Transparent, fxTheme.Colors.Neutral30)
 ```
 
 Bad:
@@ -206,12 +206,13 @@ Set all four paddings of these controls to 0 so the `<div>` fills the control ex
 
 ## Loading spinner
 
-### The spinner is an animated SVG coloured from the theme, shown by the overlay component
-An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input.
+### The spinner is one animated SVG named formula, coloured from the theme, shown by the overlay component
+An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input. Every screen has an overlay, so the SVG lives once in `App.Formulas` and screens only reference it.
 
 Good:
 ```powerfx
-RD_cmp_LoadingSpinner.SpinnerImage: ="data:image/svg+xml;utf8," & EncodeUrl(
+// App.Formulas
+fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
     "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
        <g fill='none' stroke-linecap='round' stroke-width='2'>
          <path stroke='" & fnColorToHex(fxTheme.Colors.Primary100) & "' stroke-dasharray='18' d='M12 3c4.97 0 9 4.03 9 9'>
@@ -220,8 +221,11 @@ RD_cmp_LoadingSpinner.SpinnerImage: ="data:image/svg+xml;utf8," & EncodeUrl(
          <path stroke='" & fnColorToHex(fxTheme.Colors.Neutral200) & "' opacity='0.2' d='M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z'/>
        </g>
      </svg>"
-)
-RD_cmp_LoadingSpinner.Visible: =ctxShowLoading
+);
+
+// each screen
+RD_cmp_LoadingSpinner.SpinnerImage: =fxSpinnerImage
+RD_cmp_LoadingSpinner.Visible:      =ctxShowLoading
 ```
 
 Bad:
@@ -229,6 +233,8 @@ Bad:
 RD_img_Spinner.Image: ='spinner.gif'          // fixed colour, not themeable
 RD_ico_Spinner.Rotation: =Mod(RD_tmr_Spin.Value / 5, 360)    // timer-driven rotation
 ```
+
+The splash shows the same `fxSpinnerImage` in an Image control, because no overlay is used there.
 
 Keep the arc in the primary token and the faint ring in a neutral token, so the spinner follows the theme.
 

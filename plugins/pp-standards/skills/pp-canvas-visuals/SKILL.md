@@ -17,8 +17,8 @@ Decide this first. It depends on how often the visual is used, not on how comple
 
 | Used… | Build it as | Colours, icons and data come from |
 |---|---|---|
-| **Once**, on one screen | An Image (SVG) or HTML text control on that screen: `RD_img_Progress` | App formulas directly: `fnColorToHex(fxTheme.Colors.Success100)`, `fnOverrideSVGColor(fxSVG.Check, …)`, the screen's collections |
-| **Three times on one screen, or on two or more screens** of the same app | A component in the app: `cmp_StatusBadge` | **Parameters only** (components stay sealed): `AppTheme: =fxTheme`, `ComponentStyle`, `IsMobileLayout`, data inputs, icons passed in already recoloured. Inside, colours come from `Self.AppTheme`, converted with `Mid(JSON(<colour>), 2, 7)` |
+| **Once**, on one screen | On that screen, built at the lowest rung that works (containers, Image + SVG, or HTML text): `RD_img_Progress` | App formulas directly: `fnColorToHex(fxTheme.Colors.Success100)`, `fnOverrideSVGColor(fxSVG.Check, …)`, the screen's collections |
+| **Three times on one screen, or on two or more screens** of the same app | A component in the app: `cmp_StatusBadge` | **Parameters only** (components stay sealed): `AppTheme: =fxTheme`, `ComponentStyle`, `IsMobileLayout`, data inputs, icons passed in already recoloured. Inside, colours come from `cmp_<Name>.AppTheme` (`Self.AppTheme` in property defaults), converted with `Mid(JSON(<colour>), 2, 7)` |
 | **In more than one app** | A component in the component library: `cmp_Stepper` | Same parameters as an app component, plus the full contract (real descriptions, defaults, an `EmptyText` input) |
 
 - Never paste the same SVG formula onto several screens; the second copy is the signal to make a component.
@@ -35,14 +35,14 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - Size the `viewBox` of a chart, progress bar or gauge to the control's own `Width` and `Height`, so one SVG unit is one pixel. Icons and the spinner keep their source `viewBox` and scale with the control.
 - Derive geometry in nested `With()` blocks, one layer per dependency, with short commented names.
 - Every chart, progress bar and gauge has an empty state.
-- Charts, progress bars and gauges are Image controls, so Microsoft's accessible-label check applies (`references/QAChecks.md`, Check 18): the label states the values the image shows.
+- Charts, progress bars and gauges are Image controls, so Microsoft's accessible-label check applies (`references/QAChecks.md`, Check 18): the label states the values the image shows. They are not interactive, so set `TabIndex: =-1` ([Microsoft Learn: accessible canvas apps](https://learn.microsoft.com/power-apps/maker/canvas-apps/accessible-apps#keyboard)).
 
 ### Icons — [references/svg-icons.md](references/svg-icons.md)
 - Icons live in `fxSVG` in `App.Formulas`, one member per icon, named for meaning (`Search`, `Save`), never for colour.
 - **MUST** Recolour at the point of use: `fnOverrideSVGColor(fxSVG.Save, fxTheme.Colors.Primary100)`. No colour-variant members.
 - One icon set (Fluent UI System Icons, 20px regular, `viewBox='0 0 20 20'`) with a single placeholder fill. Get and convert icons with `scripts/fluent_icon.py` in this skill's folder: `python <skill folder>/scripts/fluent_icon.py "<icon name>"`.
 - Component icon inputs accept a built-in icon name, an SVG data URI or an app image; the caller recolours.
-- Icon images are square (`Height: =Self.Width`) and sized from a theme or component size input.
+- Icon images are square (`Height: =Self.Width`). On screens they are `fxTheme.Spacing.'3XL'` wide unless the design says otherwise; inside a component, a component size input (default `AppTheme.Spacing.'3XL'`, as in the component template).
 
 ### Charts — [references/charts.md](references/charts.md)
 - Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`. They are not in the component library: build them in the app from the chart reference and the `pp-canvas-components` component template, or copy them from another of our apps.
@@ -58,7 +58,7 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - Do not show 100% until the work is actually complete.
 - Status badges are a pill container (radius `Height / 2`) with the status step 10 as fill and step 200 of the same hue as text.
 - Gradient separators and gradient borders are an HTML text control; plain dividers are a rectangle with a theme fill.
-- The loading spinner is an animated SVG coloured from the theme, inside the overlay component.
+- The loading spinner is one animated SVG named formula, `fxSpinnerImage`, coloured from the theme. Screens pass it to the overlay component; the splash shows it directly.
 - **MUST** HTML text control `Size` is a theme size times `fxTheme.Other.PxToPtConversionFactor`.
 - Need the rendered width of text? Measure it with a hidden HTML text control; never guess from character count.
 - Replay an SVG animation by changing a comment in the SVG (`"<!--r" & ctxProgressReplay & "-->"`).

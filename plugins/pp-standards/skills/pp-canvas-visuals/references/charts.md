@@ -58,7 +58,7 @@ The screen owns the query and the filters; the component only draws. The same co
 | `ChartData` | Table | all | pie: `{Label, Value, Color}`; bar: `{Label, Series, Value}` |
 | `Labels` | Table | bars | `{Label}` — category order on the x axis |
 | `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour |
-| `DefaultColors` | Table | pie | `{Color}` — used when a row has no `Color`; defaults from `AppTheme` |
+| `DefaultColors` | Table | pie | `{Color}` hex text — used when a row has no `Color`; default `Table({Color: Mid(JSON(Self.AppTheme.Colors.Teal100), 2, 7)}, {Color: Mid(JSON(Self.AppTheme.Colors.Rose100), 2, 7)}, …)` |
 | `ChartTitle`, `ChartSubtitle` | Text | all | blank hides the line |
 | `EmptyText` | Text | all | shown when there is no data |
 | `ShowTitle`, `ShowLegend`, `ShowLabels`, `ShowValues`, `ShowGrid`, `ShowPercentages` | Boolean | as relevant | |
@@ -255,7 +255,9 @@ Pie legend rows are swatch, label left, value right-aligned (`text-anchor='end'`
 SVG cannot measure text before rendering; this estimate is good enough to place a legend from the right edge. Outside SVG, measure instead (see `generated-graphics.md`).
 
 ### Every chart takes its font from the theme
-`fnt: cmp_PieChart.AppTheme.Typography.FontFamily` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
+`fnt: Substitute(cmp_PieChart.AppTheme.Typography.FontFamily & "", "'", "")` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
+
+The font's text can contain single quotes (`'Segoe UI', …`), which would end the single-quoted `font-family` attribute and make the SVG invalid. Removing them is always safe: CSS reads `Segoe UI, Open Sans, sans-serif` the same way.
 
 ### Escape `&` and `<` in labels before they go into SVG
 A label such as "R&D" makes the whole SVG invalid and the chart disappears.
@@ -307,18 +309,16 @@ If(total = 0, "", …)       // empty image
 
 ## Placing a chart on a screen
 
-### The screen prepares chart data in its init, from collections it already loaded
+### The screen prepares chart data from collections it already loaded
 The chart stays a pure function of its inputs, and the numbers on the chart match the numbers in the table next to it.
 
 Good:
 ```powerfx
-// AD_btn_Initialize.OnSelect
 // fxAppDefaults.Strings.ChartLabels is the project's own group in App.Formulas
-ClearCollect(
-    colADStatusDonut,
+AD_cmp_StatusDonut.ChartData: =Table(
     {Label: fxAppDefaults.Strings.ChartLabels.Completed,   Value: ctxADCompleted,               Color: fnColorToHex(fxTheme.Colors.Success100)},
     {Label: fxAppDefaults.Strings.ChartLabels.Outstanding, Value: ctxADTotal - ctxADCompleted,  Color: fnColorToHex(fxTheme.Colors.Primary100)}
-);
+)
 
 // grouped bar data: one row per category and series
 AD_cmp_CategoryBars.ChartData: =Ungroup(
@@ -342,6 +342,9 @@ Bad:
 ```powerfx
 AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.Completed, Value: CountRows(Filter(Requests, Status = fxEnum.RequestStatuses.Completed))}, …)   // query inside the chart input
 ```
+
+- Reading a loaded collection or variable in the chart input is fine; querying the data source there is not (Bad above).
+- Do not `ClearCollect` chart data you never update: Microsoft's app checker flags it (`CollectingReadOnlyTable`).
 
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
