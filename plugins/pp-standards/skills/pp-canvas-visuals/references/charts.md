@@ -354,7 +354,7 @@ AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.C
 ```
 
 - Reading a loaded collection or variable in the chart input is fine; querying the data source there is not (Bad above).
-- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)). Derive read-only chart data in a named formula or in the `ChartData` input itself, from data the screen already shows.
+- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)), and the app checker reports `CollectingReadOnlyTable` on a collection that is filled and never updated (as `pp-canvas` notes for `colUserRoles`). Derive read-only chart data in a named formula or in the `ChartData` input itself, from data the screen already shows.
 
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
