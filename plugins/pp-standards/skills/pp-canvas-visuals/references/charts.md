@@ -20,6 +20,8 @@ How our team builds pie, donut, grouped bar and stacked bar charts: a component 
 ### Dashboard charts are our SVG chart components
 Every chart in an app then shares the theme, fonts, legend layout and empty state, and a fix lands in every chart at once.
 
+The chart components are app components, not part of the component library. Build each one in the app that needs it, from this file and `pp-canvas-components` → `templates/cmp_Component.pa.yaml`, or copy it from another of our apps. Keep these names.
+
 | Component | Draws | Data shape |
 |---|---|---|
 | `cmp_PieChart` | pie, or donut with `DonutMode` | one row per slice |
@@ -70,6 +72,7 @@ SVG needs hex text; converting a theme token at the call site keeps the token as
 
 Good:
 ```powerfx
+// fxAppDefaults.Strings.ChartLabels is the project's own group in App.Formulas: one label per category
 ChartData: =Table(
     {Label: fxAppDefaults.Strings.ChartLabels.Submitted, Value: Sum(colRequestStats, Submitted), Color: fnColorToHex(fxTheme.Colors.Success100)},
     {Label: fxAppDefaults.Strings.ChartLabels.Draft,     Value: Sum(colRequestStats, Draft),     Color: fnColorToHex(fxTheme.Colors.Warning100)}
@@ -115,7 +118,7 @@ Good:
 ```powerfx
 ="data:image/svg+xml;utf8," & EncodeUrl(
     With(
-        {Data: cmp_PieChart.ChartData, vbW: Parent.Width, vbH: Parent.Height, BaseW: 320, BaseH: 410},
+        {Data: cmp_PieChart.ChartData, vbW: Self.Width, vbH: Self.Height, BaseW: 320, BaseH: 410},
         With(
             {Scale: Min(vbW / BaseW, vbH / BaseH), total: Sum(Data, Value), n: CountRows(Data)},
             With(
@@ -146,7 +149,7 @@ Bad:
 ```
 
 ### The `viewBox` is the control's own size
-`viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Parent.Width` and `vbH: Parent.Height` makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
+`viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Self.Width` and `vbH: Self.Height` (the Image control's own size) makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
 
 ### Scale theme sizes from a base size and floor every text size
 `Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
@@ -282,7 +285,7 @@ Good:
 ```powerfx
 If(
     n < 1 || (total <= 0 && !cmp_PieChart.ShowEmptyRing),
-    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & EmptyColor & "' font-size='" & titleSize & "'>" & cmp_PieChart.EmptyText & "</text></svg>",
+    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & EmptyColor & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
     …
 )
 ```
@@ -310,6 +313,7 @@ The chart stays a pure function of its inputs, and the numbers on the chart matc
 Good:
 ```powerfx
 // AD_btn_Initialize.OnSelect
+// fxAppDefaults.Strings.ChartLabels is the project's own group in App.Formulas
 ClearCollect(
     colADStatusDonut,
     {Label: fxAppDefaults.Strings.ChartLabels.Completed,   Value: ctxADCompleted,               Color: fnColorToHex(fxTheme.Colors.Success100)},

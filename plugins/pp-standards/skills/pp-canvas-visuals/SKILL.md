@@ -19,11 +19,12 @@ Decide this first. It depends on how often the visual is used, not on how comple
 |---|---|---|
 | **Once**, on one screen | An Image (SVG) or HTML text control on that screen: `RD_img_Progress` | App formulas directly: `fnColorToHex(fxTheme.Colors.Success100)`, `fnOverrideSVGColor(fxSVG.Check, …)`, the screen's collections |
 | **Three times on one screen, or on two or more screens** of the same app | A component in the app: `cmp_StatusBadge` | **Parameters only** (components stay sealed): `AppTheme: =fxTheme`, `ComponentStyle`, `IsMobileLayout`, data inputs, icons passed in already recoloured. Inside, colours come from `Self.AppTheme`, converted with `Mid(JSON(<colour>), 2, 7)` |
-| **In more than one app** | A component in the component library: `cmp_PieChart` | Same parameters as an app component, plus the full contract (real descriptions, defaults, an `EmptyText` input) |
+| **In more than one app** | A component in the component library: `cmp_Stepper` | Same parameters as an app component, plus the full contract (real descriptions, defaults, an `EmptyText` input) |
 
 - Never paste the same SVG formula onto several screens; the second copy is the signal to make a component.
 - The icon set always lives in `fxSVG` at app level. Screens use it directly; components receive the icon as a parameter.
 - The component contract (inputs, outputs, events, naming) is in `pp-canvas-components`.
+- Exception: the chart components are app components, built in each app that needs them (see [references/charts.md](references/charts.md)), not taken from the component library.
 
 ## Must-follow rules
 
@@ -31,9 +32,10 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - **MUST** No hard-coded colours inside SVG or HTML. Every colour is an `fxTheme` token turned into hex with `fnColorToHex` (inside a component: `Mid(JSON(<colour>), 2, 7)`).
 - **MUST** Build every SVG image as `"data:image/svg+xml;utf8," & EncodeUrl(<svg>)`.
 - Write attribute values inside SVG and HTML with single quotes.
-- Size the SVG `viewBox` to the control's own `Width` and `Height`, so one SVG unit is one pixel.
+- Size the `viewBox` of a chart, progress bar or gauge to the control's own `Width` and `Height`, so one SVG unit is one pixel. Icons and the spinner keep their source `viewBox` and scale with the control.
 - Derive geometry in nested `With()` blocks, one layer per dependency, with short commented names.
 - Every chart, progress bar and gauge has an empty state.
+- Charts, progress bars and gauges are Image controls, so Microsoft's accessible-label check applies (`references/QAChecks.md`, Check 18): the label states the values the image shows.
 
 ### Icons — [references/svg-icons.md](references/svg-icons.md)
 - Icons live in `fxSVG` in `App.Formulas`, one member per icon, named for meaning (`Search`, `Save`), never for colour.
@@ -43,7 +45,7 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - Icon images are square (`Height: =Self.Width`) and sized from a theme or component size input.
 
 ### Charts — [references/charts.md](references/charts.md)
-- Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`.
+- Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`. They are not in the component library: build them in the app from the chart reference and the `pp-canvas-components` component template, or copy them from another of our apps.
 - One component per chart type; variants (axis range, donut, labels) are inputs, never copied components.
 - Data in through table inputs (`ChartData`, `Labels`, `SeriesConfig`); the screen prepares data and passes series colours from `fxTheme`.
 - Chart chrome (background, text, grid) comes from the component's `AppTheme`, not a `"Light"`/`"Dark"` switch with literal hex.
@@ -51,7 +53,8 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - Empty data draws "No data" or an empty ring with a zero legend — never a blank box.
 
 ### Progress bars, badges, separators, spinners and HTML text — [references/generated-graphics.md](references/generated-graphics.md)
-- Progress bars are an SVG track plus a clamped fill (`frac` between 0 and 1) with rounded ends, label above.
+- Progress bars for values in tables and dashboards are an SVG track plus a clamped fill (`frac` between 0 and 1) with rounded ends, label above.
+- Progress through the steps of a form or wizard is the library's `cmp_Stepper` (see `pp-canvas-components`), not an SVG bar.
 - Do not show 100% until the work is actually complete.
 - Status badges are a pill container (radius `Height / 2`) with the status step 10 as fill and step 200 of the same hue as text.
 - Gradient separators and gradient borders are an HTML text control; plain dividers are a rectangle with a theme fill.
@@ -67,7 +70,7 @@ Climb one rung at a time and stop at the first that works. Rung 4 is the most co
 | Rung | Use | Typical result |
 |---|---|---|
 | 1 | A stock control that does the job **and** takes our theme | buttons, inputs, galleries, containers |
-| 2 | A component we already have (see `pp-canvas-components`, and the chart components above) | modal, dropdown, tabs, spinner, charts |
+| 2 | A component we already have: a library component (see `pp-canvas-components`) or our chart components above | modal, dropdown, tabs, stepper, spinner, charts |
 | 3 | A composition of containers and labels | card, stat tile, label-value row, status badge |
 | 4 | SVG generated in Power Fx, shown in an Image control | icon, chart, progress bar, gauge, spinner |
 | 5 | An HTML text control | gradient line, gradient border, mixed-colour inline text, rich text, text measuring |
@@ -90,7 +93,7 @@ Climb one rung at a time and stop at the first that works. Rung 4 is the most co
 | Microsoft's canvas-apps skill says | Our rule |
 |---|---|
 | High-level controls are "easy to miss and expensive to reinvent with primitives"; charts are styled with `ItemColorSet` (`references/ControlGuide.md`) | Dashboard charts use our SVG chart components so every chart shares the theme, legend layout and empty state; the screen passes series colours from `fxTheme` |
-| Status badges use `ModernBadge` with `ThemeColor: =BadgeColor.Success` (`references/ControlGuide.md`) | Status badges are a pill container coloured from our `fxTheme` status tokens, so they match the rest of the app |
-| Progress is a `ModernProgressBar` styled through its own colour enums (`references/ControlGuide.md`) | Progress bars in tables and dashboards are SVG with a theme-coloured track and fill and a label |
+| Status badges use `ModernBadge` with `ThemeColor: =BadgeColor.Success` (`references/ControlGuide.md`); building a badge from primitives without checking the control inventory is listed as an anti-pattern (`references/DesignGuide.md`) | Status badges are a pill container coloured from our `fxTheme` status tokens, so they match the rest of the app |
+| Progress is a `ModernProgressBar` (`BasePaletteColor`, `FillColor`, `TrackColor`, and shape and thickness enums), and building one from primitives without checking the control inventory is an anti-pattern (`references/ControlGuide.md`, `references/DesignGuide.md`) | Progress bars for values in tables and dashboards are SVG with a theme-coloured track and fill, so they carry their label above the bar, keep rounded ends at any row height, switch to the success colour when complete and can replay their animation. Wizard progress is `cmp_Stepper` |
 
 When you hand a visual to Microsoft's builder agents, tell them which of our components or which reference file to follow, and give colours as `fxTheme` tokens.

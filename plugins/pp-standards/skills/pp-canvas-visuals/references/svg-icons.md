@@ -92,7 +92,7 @@ python <skill folder>/scripts/fluent_icon.py "data pie" --member Dashboard
 # Dashboard: "data:image/svg+xml;utf8," & EncodeUrl("<svg viewBox='0 0 20 20' fill='#000000' …><path d='…'/></svg>"),
 ```
 
-Options: `--size` (default 20), `--style regular|filled` (default regular), `--member` (default: the icon name in PascalCase). Paste the output into `fxSVG`.
+Options: `--size` (default 20), `--style regular|filled` (default regular), `--member` (default: the icon name in PascalCase). Paste the output into `fxSVG`; drop the trailing comma if it is the last member.
 
 **By hand**, if the script cannot run, download `assets/<Icon Name>/SVG/ic_fluent_<icon_name>_20_regular.svg` from the repository and:
 1. Replace every `"` with `'`.
