@@ -33,6 +33,8 @@ Do not lay out graphics as absolutely positioned `<div>`s in an HTML text contro
 ### A progress bar is an SVG with a label, a track and a clamped fill
 Generated SVG gives a rounded, theme-coloured bar with its label at any row height. Clamping stops a bad count drawing past the track.
 
+This is for values in tables and dashboards. Progress through the steps of a form or wizard is the library's `cmp_Stepper` (see `pp-canvas-components`), not an SVG bar.
+
 Good:
 ```powerfx
 // AD_img_Progress (Image in a gallery row)
@@ -45,8 +47,7 @@ Good:
             LblClr:   fnColorToHex(fxTheme.Colors.Neutral140),
             FillClr:  fnColorToHex(If(ThisItem.IsComplete, fxTheme.Colors.Success100, fxTheme.Colors.Primary100)),
             frac:     Min(Max(ThisItem.Done / Max(ThisItem.Total, 1), 0), 1),
-            LabelText: …,                       // see "Do not show 100%" below
-            fnt:       fxTheme.Typography.FontFamily,
+            fnt:       Substitute(fxTheme.Typography.FontFamily & "", "'", ""),   // no quotes inside the attribute: see charts.md
             labelSize: fxTheme.Typography.Size.BodyMD,   // pixels inside SVG markup: no factor
             // chart geometry, not spacing tokens
             barH: 16, gap: 10
@@ -58,10 +59,11 @@ Good:
                 {
                     barY: top + labelSize + gap,
                     // never narrower than its own height, so the rounded ends stay round
-                    w1: If(frac > 0, Max(vbW * frac, barH), 0)
+                    w1: If(frac > 0, Max(vbW * frac, barH), 0),
+                    LabelText: …                        // from frac: see "Do not show 100%" below
                 },
                 "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "'>" &
-                "<text x='0' y='" & (top + labelSize) & "' fill='" & LblClr & "' font-family='" & fnt & "' font-size='" & labelSize & "' font-weight='600'>" & LabelText & "</text>" &
+                "<text x='0' y='" & (top + labelSize) & "' fill='" & LblClr & "' font-family='" & fnt & "' font-size='" & labelSize & "' font-weight='600'>" & Substitute(Substitute(LabelText, "&", "&amp;"), "<", "&lt;") & "</text>" &
                 "<rect x='0' y='" & barY & "' width='" & vbW & "' height='" & barH & "' rx='" & barH / 2 & "' fill='" & TrackClr & "'/>" &
                 If(w1 > 0, "<rect x='0' y='" & barY & "' width='" & w1 & "' height='" & barH & "' rx='" & barH / 2 & "' fill='" & FillClr & "'/>", "") &
                 "</svg>"
@@ -87,15 +89,16 @@ Rounding turns 199 of 200 into "100%", which tells the user they are done when t
 
 Good:
 ```powerfx
+// inside the inner With, where frac is in scope
 LabelText: With(
-    {tmpPct: Round(ThisItem.Progress * 100, 1)},
+    {tmpPct: Round(frac * 100, 1)},
     Text(If(tmpPct >= 100 && !ThisItem.IsComplete, 99.9, tmpPct)) & "%"
 )
 ```
 
 Bad:
 ```powerfx
-LabelText: Text(Round(ThisItem.Progress * 100, 0)) & "%"
+LabelText: Text(Round(frac * 100, 0)) & "%"
 ```
 
 ---
@@ -152,7 +155,8 @@ Fill:  =RGBA(221, 239, 220, 1)
 Width: =160                          // clips longer text, leaves gaps around short text
 ```
 
-- Pick the status colour in one place (a `Switch` on the status value, or `fxEnum`), not per property.
+- Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
+- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to `AppTheme.Colors.<Status>10` for the fill and `<Status>200` for the text. Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
 - Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
 
 ---
@@ -167,7 +171,7 @@ Good:
 RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
 RD_shp_Divider.Height: =2
 // in a gallery: hide it on the last row
-Fill: =If(ThisItem.IsLastRow, Color.Transparent, fxTheme.Colors.Neutral30)
+Fill: =If(ThisItem.ID = Last(RD_galv_Items.AllItems).ID, Color.Transparent, fxTheme.Colors.Neutral30)
 ```
 
 Bad:
@@ -202,12 +206,13 @@ Set all four paddings of these controls to 0 so the `<div>` fills the control ex
 
 ## Loading spinner
 
-### The spinner is an animated SVG coloured from the theme, shown by the overlay component
-An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input.
+### The spinner is one animated SVG named formula, coloured from the theme, shown by the overlay component
+An animated SVG needs no timer and no extra controls; the overlay component (see `pp-canvas-components`) handles the backdrop and blocking input. Every screen has an overlay, so the SVG lives once in `App.Formulas` and screens only reference it.
 
 Good:
 ```powerfx
-RD_cmp_LoadingSpinner.SpinnerImage: ="data:image/svg+xml;utf8," & EncodeUrl(
+// App.Formulas
+fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
     "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
        <g fill='none' stroke-linecap='round' stroke-width='2'>
          <path stroke='" & fnColorToHex(fxTheme.Colors.Primary100) & "' stroke-dasharray='18' d='M12 3c4.97 0 9 4.03 9 9'>
@@ -216,8 +221,11 @@ RD_cmp_LoadingSpinner.SpinnerImage: ="data:image/svg+xml;utf8," & EncodeUrl(
          <path stroke='" & fnColorToHex(fxTheme.Colors.Neutral200) & "' opacity='0.2' d='M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18Z'/>
        </g>
      </svg>"
-)
-RD_cmp_LoadingSpinner.Visible: =ctxShowLoading
+);
+
+// each screen
+RD_cmp_LoadingSpinner.SpinnerImage: =fxSpinnerImage
+RD_cmp_LoadingSpinner.Visible:      =ctxShowLoading
 ```
 
 Bad:
@@ -226,6 +234,8 @@ RD_img_Spinner.Image: ='spinner.gif'          // fixed colour, not themeable
 RD_ico_Spinner.Rotation: =Mod(RD_tmr_Spin.Value / 5, 360)    // timer-driven rotation
 ```
 
+The splash shows the same `fxSpinnerImage` in an Image control, because no overlay is used there.
+
 Keep the arc in the primary token and the faint ring in a neutral token, so the spinner follows the theme.
 
 ---
@@ -233,7 +243,7 @@ Keep the arc in the primary token and the faint ring in a neutral token, so the 
 ## HTML text control techniques
 
 ### **MUST** Set an HTML text control's `Size` to a theme size times `fxTheme.Other.PxToPtConversionFactor`
-Our theme sizes are set for the modern text controls, whose `Size` Microsoft documents in points ([Text modern control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/modern-controls/modern-control-text)). Without the factor (0.75), HTML text renders a third larger than the labels next to it.
+Our theme sizes are tuned for the modern text controls, whose `Size` Microsoft documents in points ([Text modern control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/modern-controls/modern-control-text)). In Studio, an HTML text control at the same `Size` renders about a third larger, so multiply by the factor (0.75).
 
 Good:
 ```powerfx
@@ -258,11 +268,10 @@ AutoHeight: =true
 Color:      =Color.Transparent
 Width:      =500                  // wider than any text height, never visible
 Font:       =RD_lbl_StatusBadge.Font
-Size:       =RD_lbl_StatusBadge.Size
+Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor
+// the div inherits font and size from the control; CSS needs a number for the weight
 HtmlText:   =$"<div style='writing-mode:vertical-rl; white-space:nowrap;
-                font-size:{RD_lbl_StatusBadge.Size}px;
-                font-family:{RD_lbl_StatusBadge.Font};
-                font-weight:{RD_lbl_StatusBadge.FontWeight};'>{RD_lbl_StatusBadge.Text}</div>"
+                font-weight:{Switch(RD_lbl_StatusBadge.FontWeight, FontWeight.Bold, 700, FontWeight.Semibold, 600, FontWeight.Lighter, 300, 400)};'>{RD_lbl_StatusBadge.Text}</div>"
 PaddingTop:    =0
 PaddingBottom: =0
 
@@ -275,7 +284,7 @@ Bad:
 RD_lbl_StatusBadge.Width: =Len(RD_lbl_StatusBadge.Text) * 9
 ```
 
-- Copy font, size and weight from the label being measured, so a theme change updates both.
+- Copy font, size and weight from the label being measured, so a theme change updates both. Font and size go on the control (size with the factor), not in the HTML.
 - Put padding on the badge container, not in the measurement.
 
 ### Colour inline text with `fnColorToHex`

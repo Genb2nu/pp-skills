@@ -20,6 +20,8 @@ How our team builds pie, donut, grouped bar and stacked bar charts: a component 
 ### Dashboard charts are our SVG chart components
 Every chart in an app then shares the theme, fonts, legend layout and empty state, and a fix lands in every chart at once.
 
+The chart components are app components, not part of the component library. Build each one in the app that needs it, from this file and `pp-canvas-components` → `templates/cmp_Component.pa.yaml`, or copy it from another of our apps. Keep these names.
+
 | Component | Draws | Data shape |
 |---|---|---|
 | `cmp_PieChart` | pie, or donut with `DonutMode` | one row per slice |
@@ -56,7 +58,7 @@ The screen owns the query and the filters; the component only draws. The same co
 | `ChartData` | Table | all | pie: `{Label, Value, Color}`; bar: `{Label, Series, Value}` |
 | `Labels` | Table | bars | `{Label}` — category order on the x axis |
 | `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour |
-| `DefaultColors` | Table | pie | `{Color}` — used when a row has no `Color`; defaults from `AppTheme` |
+| `DefaultColors` | Table | pie | `{Color}` hex text — used when a row has no `Color`; default `Table({Color: Mid(JSON(Self.AppTheme.Colors.Teal100), 2, 7)}, {Color: Mid(JSON(Self.AppTheme.Colors.Rose100), 2, 7)}, …)` |
 | `ChartTitle`, `ChartSubtitle` | Text | all | blank hides the line |
 | `EmptyText` | Text | all | shown when there is no data |
 | `ShowTitle`, `ShowLegend`, `ShowLabels`, `ShowValues`, `ShowGrid`, `ShowPercentages` | Boolean | as relevant | |
@@ -70,6 +72,7 @@ SVG needs hex text; converting a theme token at the call site keeps the token as
 
 Good:
 ```powerfx
+// fxAppDefaults.Strings.ChartLabels is the project's own group in App.Formulas: one label per category
 ChartData: =Table(
     {Label: fxAppDefaults.Strings.ChartLabels.Submitted, Value: Sum(colRequestStats, Submitted), Color: fnColorToHex(fxTheme.Colors.Success100)},
     {Label: fxAppDefaults.Strings.ChartLabels.Draft,     Value: Sum(colRequestStats, Draft),     Color: fnColorToHex(fxTheme.Colors.Warning100)}
@@ -88,15 +91,17 @@ Good:
 ```powerfx
 With(
     {
-        BgColor:    Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral00), 2, 7),
-        TitleColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral200), 2, 7),
-        SubColor:   Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral120), 2, 7),
-        GridColor:  Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral30), 2, 7),
-        EmptyColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral40), 2, 7)
+        BgColor:    Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.BackgroundColor, cmp_PieChart.AppTheme.Colors.Neutral00)), 2, 7),
+        TitleColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.TitleColor, cmp_PieChart.AppTheme.Colors.Neutral200)), 2, 7),
+        SubColor:   Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.SubtitleColor, cmp_PieChart.AppTheme.Colors.Neutral120)), 2, 7),   // subtitle, legend values, empty text
+        GridColor:  Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.GridColor, cmp_PieChart.AppTheme.Colors.Neutral30)), 2, 7),
+        EmptyColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.EmptyColor, cmp_PieChart.AppTheme.Colors.Neutral40)), 2, 7)    // empty ring only, never text
     },
     …
 )
 ```
+
+A chart's `ComponentStyle` has exactly these colour fields: `BackgroundColor`, `TitleColor`, `SubtitleColor`, `GridColor`, `EmptyColor`. Its default derives each one from `Self.AppTheme` with the tokens above, and the chart reads each with `Coalesce(<component>.ComponentStyle.<field>, <token>)`, as every component does (see `pp-canvas-components`).
 
 Bad:
 ```powerfx
@@ -115,7 +120,7 @@ Good:
 ```powerfx
 ="data:image/svg+xml;utf8," & EncodeUrl(
     With(
-        {Data: cmp_PieChart.ChartData, vbW: Parent.Width, vbH: Parent.Height, BaseW: 320, BaseH: 410},
+        {Data: cmp_PieChart.ChartData, vbW: Self.Width, vbH: Self.Height, BaseW: 320, BaseH: 410},
         With(
             {Scale: Min(vbW / BaseW, vbH / BaseH), total: Sum(Data, Value), n: CountRows(Data)},
             With(
@@ -124,14 +129,21 @@ Good:
                     HPad: 20 * Scale,
                     headerBottom: 70 * Scale,                       // below title and subtitle
                     labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
-                    legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * 24 * Scale, 0)
+                    legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS)
                 },
                 With(
-                    // pie fills the height left after header and legend, capped by width
-                    {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
-                    "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
-                    slicePaths & legendSvg &
-                    "</svg>"
+                    // legend row pitch follows the legend text, so rows never touch
+                    {rowH: legendTextSize * 1.6},
+                    With(
+                        {legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * rowH, 0)},
+                        With(
+                            // pie fills the height left after header and legend, capped by width
+                            {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
+                            "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
+                            slicePaths & legendSvg &
+                            "</svg>"
+                        )
+                    )
                 )
             )
         )
@@ -146,7 +158,7 @@ Bad:
 ```
 
 ### The `viewBox` is the control's own size
-`viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Parent.Width` and `vbH: Parent.Height` makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
+`viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Self.Width` and `vbH: Self.Height` (the Image control's own size) makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
 
 ### Scale theme sizes from a base size and floor every text size
 `Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
@@ -209,6 +221,7 @@ For each slice, with angles in radians (`deg * pi / 180`):
 - `largeArc` is `1` when `sweep > 180`.
 - A slice of 360° cannot be drawn as an arc: when `sweep >= 359.9` draw a `<circle>` (plus a background-coloured inner circle for a donut).
 - Slice labels sit at `radius * 0.65` on a pie and mid-ring `(radius + innerR) / 2` on a donut, along the slice's middle angle; skip labels for 0%.
+- Space legend rows from the legend text size (`rowH: legendTextSize * 1.6`), never from a fixed number: a fixed pitch smaller than the text makes rows touch.
 - Give the pie the height left after header and legend, capped by width, and spread any unused height into the legend rows (at most 60% extra per row) so the card does not look empty.
 
 ---
@@ -252,7 +265,9 @@ Pie legend rows are swatch, label left, value right-aligned (`text-anchor='end'`
 SVG cannot measure text before rendering; this estimate is good enough to place a legend from the right edge. Outside SVG, measure instead (see `generated-graphics.md`).
 
 ### Every chart takes its font from the theme
-`fnt: cmp_PieChart.AppTheme.Typography.FontFamily` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
+`fnt: Substitute(cmp_PieChart.AppTheme.Typography.FontFamily & "", "'", "")` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
+
+The font's text can contain single quotes (`'Segoe UI', …`), which would end the single-quoted `font-family` attribute and make the SVG invalid. Removing them is always safe: CSS reads `Segoe UI, Open Sans, sans-serif` the same way.
 
 ### Escape `&` and `<` in labels before they go into SVG
 A label such as "R&D" makes the whole SVG invalid and the chart disappears.
@@ -274,15 +289,15 @@ Bad:
 ### **MUST** Every chart draws something when there is no data
 A blank card reads as a broken screen.
 
-- No rows, or nothing to scale (`n < 1`, or `total <= 0` on a pie): draw the background and `EmptyText` centred.
-- Pie with `ShowEmptyRing: true` and all values 0: draw the title, a ring in `Neutral40` (with the donut hole), and the legend listing every label with 0. Use this when the categories matter even before data arrives (for example status counts).
+- No rows, or nothing to scale (`n < 1`, or `total <= 0` on a pie): draw the background and `EmptyText` centred, in `SubColor`. Text needs a contrast of at least 4.5:1 ([Microsoft Learn: accessible canvas apps](https://learn.microsoft.com/power-apps/maker/canvas-apps/accessible-apps#layout-and-color)); the pale `EmptyColor` is for the empty ring only.
+- Pie with `ShowEmptyRing: true` and all values 0: draw the title, a ring in `EmptyColor` (`Neutral40`, with the donut hole), and the legend listing every label with 0. Use this when the categories matter even before data arrives (for example status counts).
 - Keep `yMax` at least 5 so an all-zero bar chart still shows its axis.
 
 Good:
 ```powerfx
 If(
     n < 1 || (total <= 0 && !cmp_PieChart.ShowEmptyRing),
-    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & EmptyColor & "' font-size='" & titleSize & "'>" & cmp_PieChart.EmptyText & "</text></svg>",
+    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & SubColor & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
     …
 )
 ```
@@ -304,17 +319,16 @@ If(total = 0, "", …)       // empty image
 
 ## Placing a chart on a screen
 
-### The screen prepares chart data in its init, from collections it already loaded
+### The screen prepares chart data from collections it already loaded
 The chart stays a pure function of its inputs, and the numbers on the chart match the numbers in the table next to it.
 
 Good:
 ```powerfx
-// AD_btn_Initialize.OnSelect
-ClearCollect(
-    colADStatusDonut,
+// fxAppDefaults.Strings.ChartLabels is the project's own group in App.Formulas
+AD_cmp_StatusDonut.ChartData: =Table(
     {Label: fxAppDefaults.Strings.ChartLabels.Completed,   Value: ctxADCompleted,               Color: fnColorToHex(fxTheme.Colors.Success100)},
     {Label: fxAppDefaults.Strings.ChartLabels.Outstanding, Value: ctxADTotal - ctxADCompleted,  Color: fnColorToHex(fxTheme.Colors.Primary100)}
-);
+)
 
 // grouped bar data: one row per category and series
 AD_cmp_CategoryBars.ChartData: =Ungroup(
@@ -338,6 +352,9 @@ Bad:
 ```powerfx
 AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.Completed, Value: CountRows(Filter(Requests, Status = fxEnum.RequestStatuses.Completed))}, …)   // query inside the chart input
 ```
+
+- Reading a loaded collection or variable in the chart input is fine; querying the data source there is not (Bad above).
+- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)). Derive read-only chart data in a named formula or in the `ChartData` input itself, from data the screen already shows.
 
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
