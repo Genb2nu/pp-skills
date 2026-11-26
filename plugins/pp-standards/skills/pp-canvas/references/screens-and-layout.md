@@ -22,10 +22,12 @@
 | `scr_Home` | landing screen after the splash |
 | `scr_NonAuthorized` | the user has no role for this app |
 | `scr_Maintenance` | the app is switched off by a config flag |
-| `scr_FAQ` | usual; questions and answers from configuration |
+| `scr_FAQ` | optional; questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
 | `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | feature screens |
 
 Why: every app needs somewhere to send users who have no access or who arrive during maintenance; without these screens they land on a half-working home screen.
+
+`scr_NonAuthorized` and `scr_Maintenance` show a title and a message from `fxAppDefaults.Strings` (`ScreenTitles.NonAuthorized` / `NonAuthorizedMessage`, `ScreenTitles.Maintenance` / `MaintenanceMessage`). They have no menu header and load no data: the menu leads to screens the user cannot use.
 
 ---
 
@@ -69,11 +71,13 @@ IfError(
             ClearCollect(colUserRoles,
                 ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
                     {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
-            fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+            If(!fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank()),
+                Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
             UpdateContext({ctxRolesLoadFailed: true})
         )
     ),
-    fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind));
+    If(!fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind)),
+        Notify(fxAppDefaults.Strings.ErrorLogFailed, NotificationType.Error, fxAppDefaults.NotificationTimeOut));
     UpdateContext({ctxRolesLoadFailed: true})
 );
 If(
@@ -85,6 +89,14 @@ If(
     )
 )
 ```
+
+The roles flow is the project's own utility flow (flow standards: `pp-flows`, planned). The splash relies on this contract:
+
+| | Name | Type | Holds |
+|---|---|---|---|
+| Input | (first argument) | GUID | the user's `systemuserid` (`fxUser.User`) |
+| Output | `error_message` | text | blank on success; the failure message otherwise |
+| Output | `user_roles` | text | JSON array of `{ "name": <role name>, "roleid": <GUID> }`, one per security role the user has |
 
 Why the hidden button:
 - Per Microsoft's canvas-apps skill (`references/PowerFxGuide.md`), never `Navigate` from the start screen's `OnVisible`. `OnVisible` calls `Select`; the `Navigate` lives in the button's `OnSelect`.
@@ -117,7 +129,9 @@ Bad: the same load formula pasted into `OnVisible`, a refresh icon and a save bu
 
 ## Containers, not coordinates
 
-### Lay screens out with auto-layout containers; no `X`/`Y` outside a manual container
+### Lay screens out with auto-layout containers; `X`/`Y` only on full-screen overlays
+`X`/`Y` are allowed only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last children of the screen.
+
 Containers: `conv` vertical, `conh` horizontal, `con` manual (overlays only).
 
 The standard nest:
@@ -132,6 +146,8 @@ scr_Thing
         └── <Abbr>_conh_Actions
 ```
 - The header stays fixed; the content container owns the page scroll. An inner region (a bounded gallery) may scroll on its own.
+- Overlays (modal `con_` containers, the loading spinner) are screen-level siblings after the root. This differs from Microsoft's single-root rule on purpose (see *Where we differ* in `SKILL.md`); say so in every brief to Microsoft's builders.
+- Every container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (`responsive.md`).
 - Starter file: [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
 - Content is capped at `fxAppDefaults.Layout.MaxContainerWidth` so it centres on wide monitors.
 - Padding, gap and radius come from `fxTheme.Spacing` / `fxTheme.BorderRadius`, never a literal.
@@ -159,14 +175,30 @@ UpdateContext({
 The button rows use the library modal's shape (`Label`, `EventParameter`, `Style`, `DisplayMode`); set `DisplayMode: DisplayMode.Edit` or the button is drawn as disabled. `Style` comes from the modal instance's `ButtonTypes` output, never a typed string. The modal instance takes `Buttons: =ctxConfirmationModalDetails.Buttons`. The library modal raises `Events` with the parameter `ButtonParam` (the selected row's `EventParameter`); the screen matches it against `fxEnum.ModalActions`:
 
 ```powerfx
-Switch(ButtonParam,
-    fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing),
-    fxEnum.ModalActions.Cancel,  false);
+Switch(
+    ButtonParam,
+    fxEnum.ModalActions.Confirm,
+        UpdateContext({ctxShowLoading: true});
+        // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
+        If(
+            fnSaveThing(ctxThing),
+            UpdateContext({ctxIsDirty: false});
+            Select(XX_btn_RefreshData)
+        );
+        UpdateContext({ctxShowLoading: false}),
+    // Unsaved-changes modal (Navigation); Select runs after this formula, so the modal closes first.
+    fxEnum.ModalActions.Leave,
+        Select(XX_btn_Leave),
+    fxEnum.ModalActions.Cancel,
+        false
+);
 Self.Close()
 ```
+`ctxThing` is the record Submit built from the inputs and validated (`error-handling.md`, Validation).
 
+- Confirmations, including the unsaved-changes question, use the library `cmp_Modal`, never `Confirm()`. `Confirm()` is preview in canvas apps and draws the platform dialog, not our themed buttons ([Confirm function](https://learn.microsoft.com/power-platform/power-fx/reference/function-confirm)).
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
-- The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false})`), so a modal left open does not reappear when the user comes back to the screen.
+- The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.
 - The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
 
 ---
@@ -191,10 +223,15 @@ Why: a spinner that never clears on the error path traps the user. Make sure `fa
 - `Navigate(scr_Target, ScreenTransition.None)`.
 - Pass screen context with the third argument: `Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})`. Use a `gbl` only when several screens need the value.
 - `Back()` only where the user can arrive from exactly one place.
-- Guard unsaved work:
 
-```powerfx
-If(ctxIsDirty,
-    UpdateContext({ctxShowExitConfirmationModal: true}),
-    Navigate(scr_Home, ScreenTransition.None))
-```
+### Guard unsaved work with `ctxIsDirty` and two hidden buttons
+- Every input's `OnChange` sets `UpdateContext({ctxIsDirty: true})`. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
+- Back and Cancel both run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`.
+- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`, `Outline`) and Leave (`fxEnum.ModalActions.Leave`, `Danger`).
+- `<Abbr>_btn_Leave` clears `ctxIsDirty` and navigates; it is the screen's only exit, so the target is written once. The modal's `Events` handles Leave with `Select(<Abbr>_btn_Leave)`.
+
+The formulas are in [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
+
+Why: without the flag being set the guard never fires and edits are lost without a warning; with the guard in hidden buttons, Back, Cancel and the modal share one copy of it.
+
+Bad: a dirty flag that is only ever cleared; Cancel navigating with no guard; a separate exit modal per screen when the confirmation modal can carry Stay / Leave.

@@ -80,10 +80,10 @@ Good: `gblSelectedRequest`, `ctxShowConfirmationModal`, `ctxIsItemSelected`, `co
 Bad: `varRequest` on a screen, `locShowModal`, `SelectedRequest`, `showModal`, `collectionRoles`
 
 ### Inside a component, variables are `var` + PascalCase
-Inside a component, variables set with `Set` or `UpdateContext` are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; seeing one inside a component would suggest it reaches outside the instance.
+Inside a component, variables are created with `Set` (components don't support `UpdateContext`); they are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; seeing one inside a component would suggest it reaches outside the instance.
 
-Good: `UpdateContext({varIsDismissed: true})` in `cmp_Alert`
-Bad: `Set(gblIsDismissed, true)` or `UpdateContext({ctxIsDismissed: true})` inside a component
+Good: `Set(varIsDismissed, true)` in `cmp_Alert`
+Bad: `Set(gblIsDismissed, true)` inside a component
 
 ### `With()` names and `As` aliases start with `tmp`
 Good:
@@ -101,12 +101,12 @@ Use it when two screens hold a similar value: `colADRequestsByStatus`, `ctxADTot
 ## App-level definitions
 
 ### Named formulas `fx`, functions `fn`, parameters `scp`, types `type`
-Functions always declare their return type; behaviour functions return `Void`.
+Functions always declare their return type. Behaviour functions return `Void`, except saves (`fnSave<Thing>`) and logging (`fnPatchError`), which return `Boolean`: `true` when the write worked.
 
 Good:
 ```powerfx
 fxIsUserAdmin = fxAppDefaults.Roles.Admin in colUserRoles.Name;
-fnSaveApproval(scpRequestId: GUID, scpDecision: Text): Void = { … };
+fnSaveApproval(scpRequestId: GUID, scpDecision: Text): Boolean = { … };
 typeValidationError := Type([{Key: Text, ErrorMessage: Text, IsError: Boolean}]);
 ```
 Bad: `IsAdmin = …`, `SaveApproval(id, decision) = …`, `fnPatchError(ErrorMessage: Text)` (unprefixed parameter)

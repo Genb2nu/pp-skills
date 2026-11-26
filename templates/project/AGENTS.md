@@ -36,6 +36,7 @@ Load both. **If a Microsoft skill and our standard disagree, our standard wins.*
 | `{{PREFIX}}` | `<publisher prefix>` |
 | `{{ORG}}` | `<organisation code>` |
 | `{{APP}}` | `<AppName>` |
+| Layout | `<Phone or Tablet>`: the layout the canvas app was created with (`fxDesignScale` 2 or 1) |
 
 - Environment: `<env url>`
 - Solution: `<solution unique name>`
