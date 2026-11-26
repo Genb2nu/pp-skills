@@ -25,6 +25,7 @@ Screens:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
+            DropShadow: =DropShadow.None
             LayoutDirection: =LayoutDirection.Vertical
             Visible: =false
           Children:
@@ -52,6 +53,7 @@ Screens:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
+            DropShadow: =DropShadow.None
             Width: =Parent.Width
             Height: =Parent.Height
             Fill: =fxTheme.Colors.ScreenBG
@@ -81,6 +83,7 @@ Screens:
                 Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
+                  DropShadow: =DropShadow.None
                   AlignInContainer: =AlignInContainer.Center
                   # Fills the space under the fixed header and scrolls its own content.
                   FillPortions: =1
@@ -111,6 +114,7 @@ Screens:
                       Control: GroupContainer
                       Variant: AutoLayout
                       Properties:
+                        DropShadow: =DropShadow.None
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
                         Height: =fxTheme.Spacing.'2XL' * 2 + XX_lbl_SectionTitle.Height + fxTheme.Spacing.S + XX_lbl_SectionBody.Height
@@ -153,6 +157,7 @@ Screens:
                       Control: GroupContainer
                       Variant: AutoLayout
                       Properties:
+                        DropShadow: =DropShadow.None
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
                         Height: |-
@@ -210,6 +215,7 @@ Screens:
           Control: GroupContainer
           Variant: ManualLayout
           Properties:
+            DropShadow: =DropShadow.None
             Visible: =ctxShowConfirmationModal
             X: =0
             Y: =0

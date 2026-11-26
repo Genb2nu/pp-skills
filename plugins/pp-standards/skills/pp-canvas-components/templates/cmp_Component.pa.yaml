@@ -170,6 +170,7 @@ ComponentDefinitions:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
+            DropShadow: =DropShadow.None
             Visible: =!varIsClosed
             X: =0
             Y: =0
@@ -196,6 +197,7 @@ ComponentDefinitions:
                 Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
+                  DropShadow: =DropShadow.None
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
                   Height: =Max(lbl_Title.Height, ico_Open.Height)

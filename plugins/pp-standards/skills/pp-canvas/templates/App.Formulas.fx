@@ -41,6 +41,7 @@ fxAppDefaults = {
         ConfirmExitMessage: "You may have unsaved changes. Are you sure you want to leave?",
         ErrorLogFailed: "Failed to report the error.",
         NoItemsMessage: "No items to display.",
+        RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",
         Notifications: {
             ErrorOccurred: "An error has occurred. Please try again or contact an administrator.",
             ValidationFailed: "Some fields need your attention. Please review them and try again.",
@@ -50,6 +51,7 @@ fxAppDefaults = {
             Back: "Back",
             Cancel: "Cancel",
             Confirm: "Confirm",
+            Retry: "Retry",
             Submit: "Submit"
         },
         ConfirmationModalTitles: {

@@ -1,4 +1,4 @@
-# Splash screen starter: the app's StartScreen. Replace {{ORG}}.
+# Splash screen starter: the app's StartScreen. Replace {{ORG}} and {{PREFIX}}.
 # Per Microsoft's canvas-apps skill (references/PowerFxGuide.md), never Navigate from the start
 # screen's OnVisible; OnVisible selects the hidden SS_btn_Initialize instead.
 # Retry from anywhere with Select(SS_btn_Initialize).
@@ -14,36 +14,46 @@ Screens:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
+            DropShadow: =DropShadow.None
             LayoutDirection: =LayoutDirection.Vertical
             Visible: =false
           Children:
             - SS_btn_Initialize:
                 Control: ModernButton
                 Properties:
-                  # Roles load first; then routing checks maintenance before roles:
-                  # maintenance -> home (has a role) -> non-authorized.
-                  # A failed roles call logs the flow's error_message and notifies.
+                  # Roles load first. If the roles call fails or times out, log it, stay on the
+                  # splash and show the error with Retry; never route to scr_NonAuthorized
+                  # without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
                   OnSelect: |-
-                    =With(
-                        {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
-                        If(
-                            IsBlank(tmpRolesResponse.error_message),
-                            ClearCollect(colUserRoles,
-                                ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
-                                    {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
-                            fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
-                            Notify(fxAppDefaults.Strings.Notifications.ErrorOccurred, NotificationType.Error, fxAppDefaults.NotificationTimeOut)
-                        )
+                    =UpdateContext({ctxRolesLoadFailed: false});
+                    IfError(
+                        With(
+                            {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+                            If(
+                                IsBlank(tmpRolesResponse.error_message),
+                                ClearCollect(colUserRoles,
+                                    ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
+                                        {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
+                                fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+                                UpdateContext({ctxRolesLoadFailed: true})
+                            )
+                        ),
+                        fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind));
+                        UpdateContext({ctxRolesLoadFailed: true})
                     );
                     If(
-                        fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
-                        fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
-                        Navigate(scr_NonAuthorized, ScreenTransition.None)
+                        !ctxRolesLoadFailed,
+                        If(
+                            fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
+                            fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
+                            Navigate(scr_NonAuthorized, ScreenTransition.None)
+                        )
                     )
       - SS_conv_SplashContent:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
+            DropShadow: =DropShadow.None
             Width: =Parent.Width
             Height: =Parent.Height
             LayoutDirection: =LayoutDirection.Vertical
@@ -59,6 +69,7 @@ Screens:
                 Control: Image
                 Properties:
                   Image: =fxAppDefaults.App.Logo
+                  FillPortions: =0
                   Width: =fxAppDefaults.Layout.Splash.LogoSize
                   Height: =Self.Width
             - SS_lbl_AppName:
@@ -68,6 +79,7 @@ Screens:
                   Align: =Align.Center
                   AlignInContainer: =AlignInContainer.Stretch
                   AutoHeight: =true
+                  FillPortions: =0
                   Color: =fxTheme.Colors.Neutral200
                   Font: =fxTheme.Typography.FontFamily
                   FontWeight: =FontWeight.Semibold
@@ -87,8 +99,36 @@ Screens:
                            </g>
                          </svg>"
                     )
+                  Visible: =!ctxRolesLoadFailed
+                  FillPortions: =0
                   Width: =fxAppDefaults.Layout.Splash.SpinnerSize
                   Height: =Self.Width
+            # Shown only when the roles call failed; Retry runs the start-up again.
+            - SS_lbl_RolesLoadFailed:
+                Control: ModernText
+                Properties:
+                  Visible: =ctxRolesLoadFailed
+                  Text: =fxAppDefaults.Strings.RolesLoadFailed
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  FillPortions: =0
+                  Color: =fxTheme.Colors.Neutral200
+                  Font: =fxTheme.Typography.FontFamily
+                  Size: =fxTheme.Typography.Size.BodyMD
+            - SS_cmp_RetryButton:
+                Control: CanvasComponent
+                ComponentName: cmp_Button
+                ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
+                Properties:
+                  Visible: =ctxRolesLoadFailed
+                  AppTheme: =fxTheme
+                  Text: =fxAppDefaults.Strings.Buttons.Retry
+                  ButtonType: =Self.ButtonTypes.PrimaryFilled
+                  FillPortions: =0
+                  Width: =Self.CalculatedButtonWidth
+                  Height: =Self.CalculatedButtonHeight
+                  OnSelect: =Select(SS_btn_Initialize)
             - SS_lbl_Owner:
                 Control: ModernText
                 Properties:
@@ -96,6 +136,7 @@ Screens:
                   Align: =Align.Center
                   AlignInContainer: =AlignInContainer.Stretch
                   AutoHeight: =true
+                  FillPortions: =0
                   Color: =fxTheme.Colors.Neutral120
                   Font: =fxTheme.Typography.FontFamily
                   Size: =fxTheme.Typography.Size.Caption

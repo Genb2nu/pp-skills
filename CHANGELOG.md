@@ -11,4 +11,9 @@
 - `pp-canvas-visuals/scripts/fluent_icon.py`: downloads a Fluent UI System Icon and prints it as an `fxSVG` member.
 - Components stay sealed: everything comes in through parameters; "where the visual lives" guidance.
 - Project template (`AGENTS.md` with standing rules, bridge map and placeholders; `CLAUDE.md`; `.claude/settings.json`) and blank plugin template.
-- Decisions 0001–0005 (0004: skill size, granularity and rule format; 0005: generic theme token names).
+- Splash: a failed or timed-out roles call logs, stays on the splash and offers Retry; it never routes to `scr_NonAuthorized`.
+- Persona switch for testing: test environments only, app role flags only, logged.
+- Screens reset their modal flags in `OnHidden`.
+- Templates follow Microsoft's container rules: `DropShadow: =DropShadow.None` on layout containers, explicit `FillPortions` on splash children.
+- CONTRIBUTING: the order for checking a rule before it goes in, removing rules, hook and review rules.
+- Decisions 0001–0006 (0004: skill size, granularity and rule format; 0005: generic theme token names; 0006: old material is a lead, not a source).

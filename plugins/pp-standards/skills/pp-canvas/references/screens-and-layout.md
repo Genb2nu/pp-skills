@@ -2,6 +2,7 @@
 
 ## Contents
 - The standard screen set
+- Persona switching for testing
 - The splash screen bootstrap
 - Screen initialisation with hidden buttons
 - Containers, not coordinates
@@ -28,6 +29,20 @@ Why: every app needs somewhere to send users who have no access or who arrive du
 
 ---
 
+## Persona switching for testing
+
+### **MUST** A persona switch is shown only in test environments, changes only the app's role flags, and is logged
+Testers may switch the app to another role's view (a button on `scr_Home` opening a modal that sets which roles the app acts as) only when:
+- the control is visible only when a config flag is on, e.g. `Visible: =fxConfig.'Environment is UAT'`, and that flag is off in production;
+- it changes only the app's own role flags (`fxIsUser<Role>`); it never grants Dataverse roles or privileges, so the server still enforces the tester's real access;
+- every switch is logged to the error log table with `fnPatchError` (`scpFunction: "Switch persona"`, the chosen roles in `scpAdditionalDetails`), so test results can be traced to the persona used.
+
+Why: testers need to see each role's screens without a test account per role, but a switch that reaches production or changes real privileges is a security hole.
+
+Bad: a persona switch always visible; one hidden only by a comment; one that calls a flow to add the tester to a security role.
+
+---
+
 ## The splash screen bootstrap
 
 ### The splash screen runs start-up from a hidden `SS_btn_Initialize` button
@@ -39,35 +54,52 @@ scr_Splash                         OnVisible: Select(SS_btn_Initialize)
 ├── SS_conv_HiddenControls         Visible: false
 │   └── SS_btn_Initialize          OnSelect: the formula below
 └── SS_conv_SplashContent          logo, app name, themed SVG spinner, owner text
+    ├── SS_lbl_RolesLoadFailed     Visible: ctxRolesLoadFailed
+    └── SS_cmp_RetryButton         Visible: ctxRolesLoadFailed; OnSelect: Select(SS_btn_Initialize)
 ```
 
 `SS_btn_Initialize.OnSelect`:
 ```powerfx
-With(
-    {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
-    If(
-        IsBlank(tmpRolesResponse.error_message),
-        ClearCollect(colUserRoles,
-            ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
-                {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
-        fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
-        Notify(fxAppDefaults.Strings.Notifications.ErrorOccurred, NotificationType.Error, fxAppDefaults.NotificationTimeOut)
-    )
+UpdateContext({ctxRolesLoadFailed: false});
+IfError(
+    With(
+        {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+        If(
+            IsBlank(tmpRolesResponse.error_message),
+            ClearCollect(colUserRoles,
+                ForAll(ParseJSON(tmpRolesResponse.user_roles) As tmpRole,
+                    {Name: Text(tmpRole.name), Role: GUID(tmpRole.roleid)})),
+            fnPatchError(tmpRolesResponse.error_message, "Get security roles", JSON(tmpRolesResponse), Blank());
+            UpdateContext({ctxRolesLoadFailed: true})
+        )
+    ),
+    fnPatchError(FirstError.Message, "Get security roles", JSON(FirstError), Text(FirstError.Kind));
+    UpdateContext({ctxRolesLoadFailed: true})
 );
 If(
-    fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
-    fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
-    Navigate(scr_NonAuthorized, ScreenTransition.None)
+    !ctxRolesLoadFailed,
+    If(
+        fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
+        fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
+        Navigate(scr_NonAuthorized, ScreenTransition.None)
+    )
 )
 ```
 
 Why the hidden button:
 - Per Microsoft's canvas-apps skill (`references/PowerFxGuide.md`), never `Navigate` from the start screen's `OnVisible`. `OnVisible` calls `Select`; the `Navigate` lives in the button's `OnSelect`.
-- A button can be run again; a retry is `Select(SS_btn_Initialize)`.
+- A button can be run again; Retry is `Select(SS_btn_Initialize)`.
+
+### **MUST** A failed roles call never sends the user to `scr_NonAuthorized`
+If the roles flow returns an `error_message`, or the call itself fails or times out, log it, stay on the splash and show `fxAppDefaults.Strings.RolesLoadFailed` with a Retry button. Route only once the roles have loaded.
+
+Why: without the roles the app cannot know whether the user has access. Sending them to `scr_NonAuthorized` tells someone with access that they have none, and they report the wrong problem.
+
+Bad: navigating on both branches of the roles check, so a timeout lands on `scr_NonAuthorized`.
 
 Rules:
 - Routing checks maintenance before roles, so admins can still get in while the app is down for everyone else.
-- The flow result is checked (`error_message`) and failures are logged; the user is never left on a spinner.
+- The user is never left on a spinner: on failure the spinner hides and the message and Retry show.
 - Splash content (logo, name, owner text) reads `fxAppDefaults.App`.
 
 ---
@@ -134,6 +166,7 @@ Self.Close()
 ```
 
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
+- The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false})`), so a modal left open does not reappear when the user comes back to the screen.
 - The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
 
 ---

@@ -6,7 +6,17 @@
 2. **Preference, not capability.** Record how our team builds. Never restate what Power Platform can or can't do, control versions, property mechanics or limits — Microsoft's skills keep that current.
 3. **Generic content.** "Our team", no organisation, client or app names. Use the placeholders below.
 4. **The plugin is the standard.** State rules plainly. No rule IDs, no "source" or provenance lines, no references to where a rule came from.
-5. **Delete rules nobody needs.**
+5. **Delete rules nobody needs.** Turn the rule off, re-run its evals; if nothing gets worse, delete it.
+
+## Checking a rule before it goes in
+
+Old notes, earlier standards and the old snpp are leads, not sources. Check every candidate in this order:
+
+1. **Microsoft already covers it?** Search Microsoft's current skills (installed plugin `references/`) and Microsoft Learn. If they cover it, write no rule of ours; at most make our templates follow it. If we disagree, add a row to the skill's "Where we differ" table.
+2. **Production does it?** Confirm it in a shipped solution of ours. Production wins over any written standard.
+3. **Neither?** Hold it until a pilot compiles and runs it, or the team agrees it — or drop it.
+
+A rule's evidence lives in its eval and, if needed, a decision record — never in the rule text.
 
 ## Placeholders
 
@@ -68,6 +78,10 @@ Format: `claude plugin eval` (`evals/<case>/case.yaml`, `prompt.md`, `graders/*.
 2. It still misses the rule → add a good/bad example.
 3. It still misses it → make it more prominent in `SKILL.md`.
 4. It must never happen → a hook or lint check.
+
+Hooks: only for rules with zero exceptions. Every hook prints what it checked, and has an eval that feeds it a known-bad file which must fail — a hook that passes because it checked nothing is worse than no hook.
+
+Reviews: cap review rounds; stop when the findings stop changing. Settle an ambiguity by recording a decision, not by adding more explanation. Every finding states what is wrong, why, and the exact fix.
 
 Re-run evals after model updates and after Microsoft plugin updates.
 

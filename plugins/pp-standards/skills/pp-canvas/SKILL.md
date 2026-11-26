@@ -50,6 +50,9 @@ When editing an existing app, keep its existing names and patterns unless asked 
 ### Screens and layout — [references/screens-and-layout.md](references/screens-and-layout.md)
 - Every app has `scr_Splash`, `scr_Home`, `scr_NonAuthorized`, `scr_Maintenance`.
 - The splash runs a hidden `SS_btn_Initialize`: roles load first; then routing checks maintenance before roles: maintenance → home (has a role) → non-authorized.
+- **MUST** A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
+- **MUST** A persona switch for testing shows only when a test-environment config flag is on, changes only the app's role flags, and is logged.
+- The screen's `OnHidden` resets its modal flags.
 - Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons.
 - Auto-layout containers only; no `X`/`Y` outside a manual overlay container.
 - Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
