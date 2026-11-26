@@ -91,15 +91,17 @@ Good:
 ```powerfx
 With(
     {
-        BgColor:    Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral00), 2, 7),
-        TitleColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral200), 2, 7),
-        SubColor:   Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral120), 2, 7),
-        GridColor:  Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral30), 2, 7),
-        EmptyColor: Mid(JSON(cmp_PieChart.AppTheme.Colors.Neutral40), 2, 7)
+        BgColor:    Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.BackgroundColor, cmp_PieChart.AppTheme.Colors.Neutral00)), 2, 7),
+        TitleColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.TitleColor, cmp_PieChart.AppTheme.Colors.Neutral200)), 2, 7),
+        SubColor:   Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.SubtitleColor, cmp_PieChart.AppTheme.Colors.Neutral120)), 2, 7),   // subtitle, legend values, empty text
+        GridColor:  Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.GridColor, cmp_PieChart.AppTheme.Colors.Neutral30)), 2, 7),
+        EmptyColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.EmptyColor, cmp_PieChart.AppTheme.Colors.Neutral40)), 2, 7)    // empty ring only, never text
     },
     …
 )
 ```
+
+A chart's `ComponentStyle` has exactly these colour fields: `BackgroundColor`, `TitleColor`, `SubtitleColor`, `GridColor`, `EmptyColor`. Its default derives each one from `Self.AppTheme` with the tokens above, and the chart reads each with `Coalesce(<component>.ComponentStyle.<field>, <token>)`, as every component does (see `pp-canvas-components`).
 
 Bad:
 ```powerfx
@@ -127,14 +129,21 @@ Good:
                     HPad: 20 * Scale,
                     headerBottom: 70 * Scale,                       // below title and subtitle
                     labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
-                    legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * 24 * Scale, 0)
+                    legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS)
                 },
                 With(
-                    // pie fills the height left after header and legend, capped by width
-                    {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
-                    "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
-                    slicePaths & legendSvg &
-                    "</svg>"
+                    // legend row pitch follows the legend text, so rows never touch
+                    {rowH: legendTextSize * 1.6},
+                    With(
+                        {legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * rowH, 0)},
+                        With(
+                            // pie fills the height left after header and legend, capped by width
+                            {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
+                            "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
+                            slicePaths & legendSvg &
+                            "</svg>"
+                        )
+                    )
                 )
             )
         )
@@ -212,6 +221,7 @@ For each slice, with angles in radians (`deg * pi / 180`):
 - `largeArc` is `1` when `sweep > 180`.
 - A slice of 360° cannot be drawn as an arc: when `sweep >= 359.9` draw a `<circle>` (plus a background-coloured inner circle for a donut).
 - Slice labels sit at `radius * 0.65` on a pie and mid-ring `(radius + innerR) / 2` on a donut, along the slice's middle angle; skip labels for 0%.
+- Space legend rows from the legend text size (`rowH: legendTextSize * 1.6`), never from a fixed number: a fixed pitch smaller than the text makes rows touch.
 - Give the pie the height left after header and legend, capped by width, and spread any unused height into the legend rows (at most 60% extra per row) so the card does not look empty.
 
 ---
@@ -279,15 +289,15 @@ Bad:
 ### **MUST** Every chart draws something when there is no data
 A blank card reads as a broken screen.
 
-- No rows, or nothing to scale (`n < 1`, or `total <= 0` on a pie): draw the background and `EmptyText` centred.
-- Pie with `ShowEmptyRing: true` and all values 0: draw the title, a ring in `Neutral40` (with the donut hole), and the legend listing every label with 0. Use this when the categories matter even before data arrives (for example status counts).
+- No rows, or nothing to scale (`n < 1`, or `total <= 0` on a pie): draw the background and `EmptyText` centred, in `SubColor`. Text needs a contrast of at least 4.5:1 ([Microsoft Learn: accessible canvas apps](https://learn.microsoft.com/power-apps/maker/canvas-apps/accessible-apps#layout-and-color)); the pale `EmptyColor` is for the empty ring only.
+- Pie with `ShowEmptyRing: true` and all values 0: draw the title, a ring in `EmptyColor` (`Neutral40`, with the donut hole), and the legend listing every label with 0. Use this when the categories matter even before data arrives (for example status counts).
 - Keep `yMax` at least 5 so an all-zero bar chart still shows its axis.
 
 Good:
 ```powerfx
 If(
     n < 1 || (total <= 0 && !cmp_PieChart.ShowEmptyRing),
-    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & EmptyColor & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
+    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & SubColor & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
     …
 )
 ```
@@ -344,7 +354,7 @@ AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.C
 ```
 
 - Reading a loaded collection or variable in the chart input is fine; querying the data source there is not (Bad above).
-- Do not `ClearCollect` chart data you never update: Microsoft's app checker flags it (`CollectingReadOnlyTable`).
+- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)). Derive read-only chart data in a named formula or in the `ChartData` input itself, from data the screen already shows.
 
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.

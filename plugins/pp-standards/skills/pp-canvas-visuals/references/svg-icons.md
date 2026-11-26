@@ -7,7 +7,7 @@ How our team stores, colours and sizes icons in canvas apps.
 - [The `fxSVG` icon set](#the-fxsvg-icon-set) (incl. getting icons from Fluent)
 - [Recolouring with `fnOverrideSVGColor`](#recolouring-with-fnoverridesvgcolor)
 - [Icon inputs on components](#icon-inputs-on-components)
-- [Sizing](#sizing)
+- [Sizing](#sizing) (incl. tappable icons)
 
 ---
 
@@ -83,6 +83,8 @@ Bad:
 ```
 
 ### Get icons from the Fluent repository and convert them with our script
+**First check `fxSVG`.** The starter `App.Formulas` already has `Home`, `Help` and `Dismiss`. Add a member only for an icon that is not there; a second member with the same name does not compile, and a second name for the same icon splits its uses.
+
 **Find** the icon by meaning in the catalog: [icons_regular.md](https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md) (MIT licence). Each icon folder's `metadata.json` lists its sizes, styles and search keywords.
 
 **Convert** with `scripts/fluent_icon.py` in this skill's folder. It downloads the SVG and prints a ready `fxSVG` member in our format:
@@ -240,6 +242,28 @@ Bad:
 ```powerfx
 img_Icon.Width:  =37
 img_Icon.Height: =40
+```
+
+### A tappable icon keeps its image size but gets a tap area of at least 44px
+Microsoft's canvas layout policy asks for 44px in each interactive dimension for icon-only buttons (`references/LayoutPolicies.md`, "TouchTarget44"); we comply. The drawing stays at the standard icon size, and the control that takes `OnSelect` is at least `44 * fxDesignScale` square (`fxDesignScale` doubles it in a Phone-layout app). Either pad the Image control itself, or put the image in a container or transparent button of that size that owns `OnSelect`. A tappable icon has `TabIndex: =0` and an `AccessibleLabel` saying what it does; a decorative icon has `TabIndex: =-1` and `AccessibleLabel: =""` (Microsoft's accessibility checks: `references/QAChecks.md`).
+
+Good:
+```powerfx
+// RD_img_Home: icon drawn at '3XL', tap area 44px
+Image:          =fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200)
+Width:          =Max(fxTheme.Spacing.'3XL', 44 * fxDesignScale)
+Height:         =Self.Width
+PaddingTop:     =(Self.Width - fxTheme.Spacing.'3XL') / 2     // same for all four sides
+AccessibleLabel: =fxAppDefaults.Strings.AccessibleLabels.Home  // the project's own string
+TabIndex:       =0
+OnSelect:       =Navigate(scr_Home)
+```
+
+Bad:
+```powerfx
+// RD_img_Home: 32px hit area, no label
+Width:    =fxTheme.Spacing.'3XL'
+OnSelect: =Navigate(scr_Home)
 ```
 
 ### Size the image control, not the SVG

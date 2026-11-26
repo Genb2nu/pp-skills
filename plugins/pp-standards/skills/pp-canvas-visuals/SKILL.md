@@ -43,6 +43,7 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - One icon set (Fluent UI System Icons, 20px regular, `viewBox='0 0 20 20'`) with a single placeholder fill. Get and convert icons with `scripts/fluent_icon.py` in this skill's folder: `python <skill folder>/scripts/fluent_icon.py "<icon name>"`.
 - Component icon inputs accept a built-in icon name, an SVG data URI or an app image; the caller recolours.
 - Icon images are square (`Height: =Self.Width`). On screens they are `fxTheme.Spacing.'3XL'` wide unless the design says otherwise; inside a component, a component size input (default `AppTheme.Spacing.'3XL'`, as in the component template).
+- An icon the user taps keeps its drawing at that size but sits in a tap area of at least `44 * fxDesignScale` in each dimension (Microsoft's `references/LayoutPolicies.md`, "TouchTarget44"), with `TabIndex: =0` and an `AccessibleLabel`. Decorative icons have `TabIndex: =-1` and `AccessibleLabel: =""`.
 
 ### Charts — [references/charts.md](references/charts.md)
 - Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`. They are not in the component library: build them in the app from the chart reference and the `pp-canvas-components` component template, or copy them from another of our apps.
