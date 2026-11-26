@@ -94,9 +94,11 @@ Bad: `fnPatchError(…);` with the result dropped — a failed log is never show
 Saves live in an `fnSave<Thing>` function that returns `true` on success.
 
 ```powerfx
-fnSaveRequest(scpRequestId: GUID, scpStatus: Text): Boolean = {
+fnSaveRequest(scpRequest: typeRequest): Boolean = {
     IfError(
-        Patch({{APP}}_Requests, LookUp({{APP}}_Requests, {{APP}}_Requests = scpRequestId), {Status: scpStatus}),
+        Patch({{APP}}_Requests, Defaults({{APP}}_Requests), {
+            Title: scpRequest.Title,
+            'Due Date': scpRequest.DueDate }),
         fnPatchErrorFromErrorsObject(
             JSON(
                 DropColumns(
@@ -112,6 +114,7 @@ fnSaveRequest(scpRequestId: GUID, scpStatus: Text): Boolean = {
     )
 };
 ```
+- The save takes the validated record that Submit built (Validation, below). To update instead of create, pass the row's ID too and `Patch` the `LookUp({{APP}}_Requests, {{APP}}_Requests = scpRequestId)` instead of `Defaults(…)`.
 - `IfError` handles the error, so it does not also reach `App.OnError`: the failure is logged once and the user sees one message. An unwrapped `Patch` returns an error that bubbles up to `App.OnError` even when you check `Errors()`, so it is logged and notified twice.
 - `Errors(<source>)` is used only to build the log rows inside the error branch.
 - `Function` names the user action in plain words, so the log is readable.
@@ -181,6 +184,7 @@ If(
 The modal's Confirm then runs `fnSaveRequest(ctxRequest)`.
 
 - Save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
+- Messages come from `fxAppDefaults.Strings.ErrorMessages`, one member per rule.
 - Each field shows its own message from `ctxValidationErrors`, matched by `Key`. Input components display the message; the screen decides it.
 - Keys are `fxEnum.<Thing>Fields` members holding the Dataverse logical column names (`fxEnum.RequestFields.Title`), because the validation function and every field compare them: `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.RequestFields.Title && IsError).ErrorMessage`.
 - `<Abbr>_btn_Initialize` clears old messages with `UpdateContext({ctxValidationErrors: Blank()})`.

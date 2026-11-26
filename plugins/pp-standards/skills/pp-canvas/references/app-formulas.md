@@ -115,7 +115,7 @@ fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
 fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
 ```
 - Match on object ID, never on email: email changes, object ID does not.
-- `colUserRoles` is filled by the splash screen from the roles utility flow.
+- `colUserRoles` is filled by the splash screen from the roles utility flow. The app checker reports `CollectingReadOnlyTable` on that `ClearCollect` and suggests a named formula; a named formula cannot call a flow, so we accept the warning.
 - Screens test the flags, never `colUserRoles` directly.
 
 ---
@@ -128,7 +128,7 @@ A typo in `fxEnum.MenuNames.Hme` is a build error; a typo in `"Hme"` is a bug fo
 ```powerfx
 fxEnum = {
     MenuNames:  { Home: "Home", Dashboard: "Dashboard", FAQ: "FAQ" },
-    ModalActions: { Cancel: "Cancel", Confirm: "Confirm" },
+    ModalActions: { Cancel: "Cancel", Confirm: "Confirm", Leave: "Leave" },
     ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },
     ScreenSizes: { Mobile: 1, Tablet: 2, Desktop: 3 }
 };
@@ -185,7 +185,7 @@ Use `$"…{expression}…"` interpolation instead of `&` chains for readable tex
 | Property | Value |
 |---|---|
 | `StartScreen` | `scr_Splash` |
-| `ConfirmExit` | `true`, with `ConfirmExitMessage` from `fxAppDefaults.Strings` |
+| `ConfirmExit` | `true`, with `ConfirmExitMessage` from `fxAppDefaults.Strings`. Deliberately always on: the dirty flag is a screen-scoped `ctxIsDirty`, which `App.ConfirmExit` cannot read, so we accept the prompt on every exit |
 | `MinScreenWidth` / `MinScreenHeight` | `360` / `360` |
 | Display settings | Scale to fit **off**, lock aspect ratio **off**, lock orientation **off** |
 | `OnError` | see `error-handling.md` |

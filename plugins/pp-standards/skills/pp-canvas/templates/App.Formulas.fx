@@ -26,6 +26,7 @@ fxAppDefaults = {
         ListMinWidth: 368 * fxDesignScale,
         MaxDetailContainerWidth: 344 * fxDesignScale,
         ModalMaxWidth: 320 * fxDesignScale,
+        SubPageHeaderHeight: 48 * fxDesignScale,
         MaxSummaryHeight: If(fxAppScreenSize = fxEnum.ScreenSizes.Desktop, 62.5, 166.5) * fxDesignScale,
         Splash: { LogoSize: 120 * fxDesignScale, SpinnerSize: 48 * fxDesignScale }
     },
@@ -46,6 +47,10 @@ fxAppDefaults = {
         NoItemsMessage: "No items to display.",
         NonAuthorizedMessage: "You don't have access to this app. Contact an administrator to request access.",
         RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",
+        // TODO: one message per rule in fnValidate<Thing>; validation ErrorMessage values come from here.
+        ErrorMessages: {
+            Required: "This field is required."
+        },
         Notifications: {
             ErrorOccurred: "An error has occurred. Please try again or contact an administrator.",
             ValidationFailed: "Some fields need your attention. Please review them and try again.",
@@ -55,7 +60,10 @@ fxAppDefaults = {
             Back: "Back",
             Cancel: "Cancel",
             Confirm: "Confirm",
+            Leave: "Leave",
             Retry: "Retry",
+            Save: "Save",
+            Stay: "Stay",
             Submit: "Submit"
         },
         ConfirmationModalTitles: {
@@ -111,7 +119,7 @@ fxIsMobileLayout = (fxAppScreenSize = fxEnum.ScreenSizes.Mobile);
 //-----ENUM-----//
 fxEnum = {
     MenuNames: { Home: "Home", FAQ: "FAQ" },
-    ModalActions: { Cancel: "Cancel", Confirm: "Confirm" },
+    ModalActions: { Cancel: "Cancel", Confirm: "Confirm", Leave: "Leave" },
     // TODO: one <Thing>Fields record per validated record: the validation Keys, holding Dataverse logical column names, e.g.
     // RequestFields: { Title: "{{PREFIX}}_title", DueDate: "{{PREFIX}}_duedate" },
     ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },

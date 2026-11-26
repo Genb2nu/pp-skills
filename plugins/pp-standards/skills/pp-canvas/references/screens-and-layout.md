@@ -186,6 +186,9 @@ Switch(
             Select(XX_btn_RefreshData)
         );
         UpdateContext({ctxShowLoading: false}),
+    // Unsaved-changes modal (Navigation); Select runs after this formula, so the modal closes first.
+    fxEnum.ModalActions.Leave,
+        Select(XX_btn_Leave),
     fxEnum.ModalActions.Cancel,
         false
 );
@@ -193,6 +196,7 @@ Self.Close()
 ```
 `ctxThing` is the record Submit built from the inputs and validated (`error-handling.md`, Validation).
 
+- Confirmations, including the unsaved-changes question, use the library `cmp_Modal`, never `Confirm()`. `Confirm()` is preview in canvas apps and draws the platform dialog, not our themed buttons ([Confirm function](https://learn.microsoft.com/power-platform/power-fx/reference/function-confirm)).
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
 - The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.
 - The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
@@ -219,10 +223,15 @@ Why: a spinner that never clears on the error path traps the user. Make sure `fa
 - `Navigate(scr_Target, ScreenTransition.None)`.
 - Pass screen context with the third argument: `Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})`. Use a `gbl` only when several screens need the value.
 - `Back()` only where the user can arrive from exactly one place.
-- Guard unsaved work:
 
-```powerfx
-If(ctxIsDirty,
-    UpdateContext({ctxShowExitConfirmationModal: true}),
-    Navigate(scr_Home, ScreenTransition.None))
-```
+### Guard unsaved work with `ctxIsDirty` and two hidden buttons
+- Every input's `OnChange` sets `UpdateContext({ctxIsDirty: true})`. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
+- Back and Cancel both run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`.
+- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`, `Outline`) and Leave (`fxEnum.ModalActions.Leave`, `Danger`).
+- `<Abbr>_btn_Leave` clears `ctxIsDirty` and navigates; it is the screen's only exit, so the target is written once. The modal's `Events` handles Leave with `Select(<Abbr>_btn_Leave)`.
+
+The formulas are in [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
+
+Why: without the flag being set the guard never fires and edits are lost without a warning; with the guard in hidden buttons, Back, Cancel and the modal share one copy of it.
+
+Bad: a dirty flag that is only ever cleared; Cancel navigating with no guard; a separate exit modal per screen when the confirmation modal can carry Stay / Leave.

@@ -76,7 +76,8 @@ One `LayoutDirection` on a container beats twenty branched children.
 | Need | Formula |
 |---|---|
 | Side by side on desktop, stacked on phone | `LayoutDirection: If(fxIsMobileLayout, LayoutDirection.Vertical, LayoutDirection.Horizontal)` |
-| A pane that goes full width on phone | `FillPortions: If(fxIsMobileLayout, 1, 0)` |
+| A pane in a row that stays horizontal: fixed width on desktop, fills the row on phone | `FillPortions: If(fxIsMobileLayout, 1, 0)` |
+| Children of a container whose `LayoutDirection` switches to vertical on phone | `FillPortions: If(fxIsMobileLayout, 0, 1)`, with a fixed `Height` and `AlignInContainer: AlignInContainer.Stretch`; `FillPortions` sizes along the layout direction, so `1` on phone splits the container's height |
 | Release a desktop minimum on phone | `LayoutMinWidth: If(fxIsMobileLayout, 0, fxAppDefaults.Layout.ListMinWidth)` |
 | Tighter gutters on phone | `LayoutGap: If(fxIsMobileLayout, fxTheme.Spacing.S, fxTheme.Spacing.L)` |
 | Full-width stacked buttons on phone | `LayoutAlignItems: If(fxIsMobileLayout, LayoutAlignItems.Stretch, LayoutAlignItems.Center)` |

@@ -8,13 +8,15 @@
 #   - Every GroupContainer sets LayoutMinWidth/LayoutMinHeight to 0 (the defaults push containers wider).
 #
 # Tree:
-#   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData
+#   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData,
+#                               XX_btn_NavigateDirty (opens the unsaved-changes modal), XX_btn_Leave (leaves the screen)
 #   XX_conv_Screen              root: fills the screen, does not scroll
 #     XX_cmp_MenuHeader         fixed header
 #     XX_conv_Content           owns the page scroll; capped at fxAppDefaults.Layout.MaxContainerWidth
 #       XX_cmp_SubPageHeader
 #       XX_conv_Section         fields: one library input per field (cmp_TextInput, cmp_Dropdown,
-#                               cmp_Datepicker; pp-canvas-components library-catalog.md), ErrorMessage by Key
+#                               cmp_Datepicker; pp-canvas-components library-catalog.md), ErrorMessage by Key,
+#                               OnChange: =UpdateContext({ctxIsDirty: true})
 #       XX_conh_Actions
 #   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal
 #   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last)
@@ -57,6 +59,28 @@ Screens:
                     =UpdateContext({ctxShowLoading: true});
                     fnCollectThings();
                     UpdateContext({ctxShowLoading: false})
+            # Back and Cancel select this when ctxIsDirty: asks Stay or Leave in the confirmation modal.
+            - XX_btn_NavigateDirty:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =UpdateContext({
+                        ctxShowConfirmationModal: true,
+                        ctxConfirmationModalDetails: {
+                            ModalTitle: fxAppDefaults.Strings.ConfirmationModalTitles.UnsavedChanges,
+                            ModalBody:  fxAppDefaults.Strings.ConfirmationModalBodies.UnsavedChanges,
+                            Buttons: Table(
+                                {Label: fxAppDefaults.Strings.Buttons.Stay,  EventParameter: fxEnum.ModalActions.Cancel, Style: XX_cmp_ConfirmationModal.ButtonTypes.Outline, DisplayMode: DisplayMode.Edit},
+                                {Label: fxAppDefaults.Strings.Buttons.Leave, EventParameter: fxEnum.ModalActions.Leave,  Style: XX_cmp_ConfirmationModal.ButtonTypes.Danger,  DisplayMode: DisplayMode.Edit})
+                        }
+                    })
+            # The only place this screen leaves to: Back and Cancel when nothing is unsaved, and the modal's Leave.
+            - XX_btn_Leave:
+                Control: ModernButton
+                Properties:
+                  OnSelect: |-
+                    =UpdateContext({ctxIsDirty: false});
+                    Navigate(scr_Home, ScreenTransition.None)
 
       - XX_conv_Screen:
           Control: GroupContainer
@@ -118,10 +142,11 @@ Screens:
                         AppTheme: =fxTheme
                         Title: =fxAppDefaults.Strings.ScreenTitles.Thing
                         LeftIcon: ="ArrowLeft"
-                        # Guard unsaved work: if ctxIsDirty, show a confirmation modal instead.
-                        LeftIconOnSelect: =Navigate(scr_Home, ScreenTransition.None)
+                        # Guard unsaved work: ask before leaving when ctxIsDirty.
+                        LeftIconOnSelect: =If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
+                        Height: =fxAppDefaults.Layout.SubPageHeaderHeight
 
                   - XX_conv_Section:
                       Control: GroupContainer
@@ -151,7 +176,9 @@ Screens:
                             Control: ModernText
                             Properties:
                               Text: =fxAppDefaults.Strings.SectionTitles.Details
+                              AccessibleLabel: =Self.Text
                               AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
                               AutoHeight: =true
                               Color: =fxTheme.Colors.Neutral200
                               Font: =fxTheme.Typography.FontFamily
@@ -161,7 +188,9 @@ Screens:
                             Control: ModernText
                             Properties:
                               Text: =ctxSelectedThing.Description
+                              AccessibleLabel: =Self.Text
                               AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =0
                               AutoHeight: =true
                               Color: =fxTheme.Colors.Neutral120
                               Font: =fxTheme.Typography.FontFamily
@@ -196,9 +225,10 @@ Screens:
                               AppTheme: =fxTheme
                               Text: =fxAppDefaults.Strings.Buttons.Cancel
                               ButtonType: =Self.ButtonTypes.PrimaryOutline
+                              FillPortions: =0
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
-                              OnSelect: =Navigate(scr_Home, ScreenTransition.None)
+                              OnSelect: =If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         - XX_cmp_SubmitButton:
                             Control: CanvasComponent
                             ComponentName: cmp_Button
@@ -207,6 +237,7 @@ Screens:
                               AppTheme: =fxTheme
                               Text: =fxAppDefaults.Strings.Buttons.Submit
                               ButtonType: =Self.ButtonTypes.PrimaryFilled
+                              FillPortions: =0
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
                               # Build the record from the inputs, validate it, then confirm. The modal's Confirm saves the same ctxThing.
@@ -274,6 +305,9 @@ Screens:
                                 Select(XX_btn_RefreshData)
                             );
                             UpdateContext({ctxShowLoading: false}),
+                        // Select runs XX_btn_Leave after this formula, so the modal closes first.
+                        fxEnum.ModalActions.Leave,
+                            Select(XX_btn_Leave),
                         fxEnum.ModalActions.Cancel,
                             false
                     );
@@ -289,6 +323,7 @@ Screens:
                 Control: ModernText
                 Properties:
                   Text: =ctxConfirmationModalDetails.ModalBody
+                  AccessibleLabel: =Self.Text
                   AutoHeight: =true
                   Color: =fxTheme.Colors.Neutral200
                   Font: =fxTheme.Typography.FontFamily

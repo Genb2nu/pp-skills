@@ -85,6 +85,7 @@ Screens:
                 Control: ModernText
                 Properties:
                   Text: =fxAppDefaults.App.Name
+                  AccessibleLabel: =Self.Text
                   Align: =Align.Center
                   AlignInContainer: =AlignInContainer.Stretch
                   AutoHeight: =true
@@ -119,6 +120,7 @@ Screens:
                 Properties:
                   Visible: =ctxRolesLoadFailed
                   Text: =fxAppDefaults.Strings.RolesLoadFailed
+                  AccessibleLabel: =Self.Text
                   Align: =Align.Center
                   AlignInContainer: =AlignInContainer.Stretch
                   AutoHeight: =true
@@ -143,6 +145,7 @@ Screens:
                 Control: ModernText
                 Properties:
                   Text: =$"{fxAppDefaults.App.OwnerPreText} {fxAppDefaults.App.Owner}"
+                  AccessibleLabel: =Self.Text
                   Align: =Align.Center
                   AlignInContainer: =AlignInContainer.Stretch
                   AutoHeight: =true
