@@ -85,6 +85,19 @@ Reviews: cap review rounds; stop when the findings stop changing. Settle an ambi
 
 Re-run evals after model updates and after Microsoft plugin updates.
 
+## Testing a change
+
+Test standards from a directory in a fresh session — never by installing. The plugin is installed only from `main`.
+
+1. Make a worktree for the change: `git worktree add -b <branch> ../snpp-<branch> main`.
+2. Make a test project folder outside the repo (copy `templates/project/`, fill in the placeholders, add a pilot brief and a findings log).
+3. Start a fresh session there with the plugin loaded from the worktree:
+   `claude --plugin-dir "<path to worktree>/plugins/pp-standards"`
+   Make sure an installed copy of `pp-standards` is not also enabled in that project.
+4. Fix rules in the worktree; run `/reload-plugins` in the test session to pick them up.
+5. Several test sessions may share one worktree, or use one worktree each when their changes must not affect each other. One session per test project folder.
+6. When the test passes, review the branch and merge it to `main`. Only `main` is installed.
+
 ## Before you open a PR
 
 - `claude plugin validate .` and `claude plugin validate plugins/<plugin>` pass.
