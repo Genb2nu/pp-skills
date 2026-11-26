@@ -19,7 +19,7 @@ When editing an existing app, keep its existing names and component versions unl
 - The only accepted colour literals are the `fxTheme` record itself, a component's default `AppTheme` record, the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon.
 - Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius`; font and size from `fxTheme.Typography`.
 - An HTML text control's `Size` multiplies by `fxTheme.Other.PxToPtConversionFactor`; pixel sizes inside HTML/CSS markup take no factor.
-- Use a semantic alias (`Link`, `ScreenBG`, `ModalBG`) where one exists; status ramps only for status.
+- Use a semantic alias (`Link`, `ScreenBG`, `ModalBG`) where one exists; status ramps only for status. A status shown in more than one place maps to its colours once, in `App.Formulas`.
 - Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
 
 ### Consuming a component — [references/component-contract.md](references/component-contract.md#consuming-a-component)
@@ -58,7 +58,8 @@ When editing an existing app, keep its existing names and component versions unl
 
 | Microsoft's canvas-apps skill says | Our rule |
 |---|---|
-| "Commit to a Palette: use `Color` constants or custom `RGBA()` values consistently" (`references/DesignGuide.md`); plan palettes as `RGBA(...)` values (`references/SharedPlanArtifact.md`) | No colour literals in screens or controls. The palette is `fxTheme.Colors`; reference tokens, e.g. `Fill: =fxTheme.Colors.Neutral00` |
+| "Commit to a Palette: use `Color` constants or custom `RGBA()` values consistently" (`references/DesignGuide.md`); plan palettes as `RGBA(...)` values (`references/SharedPlanArtifact.md`); "Use RGBA with alpha < 1 for overlays" (`references/DesignGuide.md`) | No colour literals in screens or controls. The palette is `fxTheme.Colors`; reference tokens, e.g. `Fill: =fxTheme.Colors.Neutral00`. Transparent overlays use `ModalBG` / `SpinnerBG`, or a new alpha token in `fxTheme` |
+| Status badges use `ModernBadge` with `Appearance` and `ThemeColor: =BadgeColor.<X>` (`references/ControlGuide.md`) | Badge colours come from the `fxTheme` status ramps (step `10` fill, `200` text); the badge itself is a pill container and label, as `pp-canvas-visuals` describes |
 | Transparent fill as `Fill: =RGBA(0,0,0,0)` (`references/ControlGuide.md`) | `Color.Transparent` |
 | "Vary Themes … try dark themes, colored backgrounds" per screen (`references/DesignGuide.md`) | The look comes from the app's `fxTheme`; never invent a screen-local palette |
 | In a container height formula, write padding and gap "as the literal numbers you set on this container" (`references/QAChecks.md`) | Padding and gap are `fxTheme.Spacing` tokens; repeat the same token in the height formula, e.g. `=fxTheme.Spacing.M * 2 + lbl_Title.Height` |

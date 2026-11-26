@@ -23,7 +23,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 | any visible button (outside a gallery row) | `cmp_Button` |
 | a button or select target inside a gallery row | a native button styled with `fxTheme` tokens — components can't go in a gallery |
 | a page-level message that stays until dismissed | `cmp_Alert` (transient feedback: `Notify`) |
-| a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Use the native control Microsoft's `canvas-app` skill recommends; any colour you set comes from the status ramps (`fxTheme.Colors.<Status>10/50/100/200`) |
+| a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Build a pill container and label as `pp-canvas-visuals` describes, coloured from the status ramps (step `10` fill, `200` text) through the status-to-colour map (theme reference, "Use status ramps only for status"); not `ModernBadge` with `ThemeColor` |
 | a confirmation or dialog | `cmp_Modal` |
 | a blocking "working…" overlay | `cmp_LoadingSpinner` |
 | single-line, multi-line or password text entry | `cmp_TextInput` |
@@ -95,7 +95,7 @@ Dialogs and confirmations. Place inside a full-screen container that is the last
 | `BodyContentHeight` | Input | Number | height of the screen control placed in the body |
 | `BodyContentX`, `BodyContentY`, `BodyContentWidth` | Output | Number | position the body control from these |
 
-`ModalBody` has no modal input: a screen text control in the body slot shows it (`X`/`Y`/`Width` from `BodyContentX`/`BodyContentY`/`BodyContentWidth`; pass its height to `BodyContentHeight`). The modal paints `fxTheme.Colors.ModalBG` behind itself; the wrapper container has no fill. Full pattern: `pp-canvas` → `templates/screen-skeleton.pa.yaml`.
+`ModalBody` has no modal input: a screen text control in the body slot shows it (`X`/`Y`/`Width` from `BodyContentX`/`BodyContentY`/`BodyContentWidth`; pass its height to `BodyContentHeight`). The modal paints `fxTheme.Colors.ModalBG` behind itself; the wrapper container has no fill. Full pattern: `pp-canvas` → `references/screens-and-layout.md` (*Modals*; *Navigation* for the Stay / Leave modal) and `templates/screen-skeleton.pa.yaml`.
 
 ```yaml
 Title: =ctxConfirmationModalDetails.ModalTitle
@@ -104,8 +104,9 @@ Events: |-
   =Switch(ButtonParam,
       fxEnum.ModalActions.Confirm,
           UpdateContext({ctxShowLoading: true});
-          fnSaveThing(ctxSelectedThing);
+          If(fnSave<Thing>(ctx<Thing>), UpdateContext({ctxIsDirty: false}); Select(XX_btn_RefreshData));
           UpdateContext({ctxShowLoading: false}),
+      fxEnum.ModalActions.Leave, Select(XX_btn_Leave),
       fxEnum.ModalActions.Cancel, false
   ); Self.Close()
 OnClose: |-
@@ -118,7 +119,7 @@ Blocking overlay while the screen loads or saves. One per screen, last child, fu
 | Property | Kind | Type | Notes |
 |---|---|---|---|
 | `BackgroundColor` | Input | Color | `fxTheme.Colors.SpinnerBG` |
-| `SpinnerImage` | Input | Image | app image or SVG |
+| `SpinnerImage` | Input | Image | `fxSpinnerImage` (the app's themed spinner SVG) |
 | `SpinnerSize` | Input | Number | px |
 
 Set `Visible: =ctxShowLoading`.
@@ -141,7 +142,7 @@ Shared properties on `cmp_TextInput`, `cmp_Dropdown`, `cmp_Datepicker`, `cmp_For
 | `ComponentHeight` | Output | Number | |
 
 ```powerfx
-ErrorMessage: =LookUp(ctxValidationErrors, Key = "{{PREFIX}}_name" && IsError).ErrorMessage
+ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage
 Height: =Self.ComponentHeight
 ```
 
@@ -242,7 +243,9 @@ Title bar with a back action for detail screens.
 |---|---|---|---|
 | `Title` | Input | Text | |
 | `LeftIcon`, `RightIcon` | Input | Text | built-in icon name or `fxSVG` member |
-| `LeftIconOnSelect`, `RightIconOnSelect` | Event | | usually `Back()` or a guarded navigate |
+| `LeftIconOnSelect`, `RightIconOnSelect` | Event | | back action: `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))` (`pp-canvas` → `references/screens-and-layout.md`, *Navigation*) |
+
+The library version has no height output: set the instance's `Height` from `fxAppDefaults.Layout.SubPageHeaderHeight`. If `describe_control` shows a height output, bind to that instead.
 
 ### `cmp_Tabs`
 Tab strip for switching content panels on one screen. Panel visibility tests `SelectedTab`.

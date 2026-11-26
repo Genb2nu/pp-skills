@@ -17,3 +17,4 @@
 - Templates follow Microsoft's container rules: `DropShadow: =DropShadow.None` on layout containers, explicit `FillPortions` on splash children.
 - CONTRIBUTING: the order for checking a rule before it goes in, removing rules, hook and review rules.
 - Decisions 0001–0006 (0004: skill size, granularity and rule format; 0005: generic theme token names; 0006: old material is a lead, not a source).
+- Components: a status shown in several places maps to its colours once (`fxStatusStyles` in `App.Formulas`); a project-specific status ramp stays in the project, never in the library defaults; badges are a pill container coloured from the status ramps, not `ModernBadge` `ThemeColor`; contract components accept a partial `ComponentStyle`; modal examples guard the save, clear `ctxIsDirty` and handle Leave.

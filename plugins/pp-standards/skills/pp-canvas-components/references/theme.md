@@ -164,7 +164,7 @@ Color: =ColorValue("#000000")
 BorderColor: =Color.LightGray
 ```
 
-### **MUST** The only accepted colour literals are the `fxTheme` record and component default theme records
+### **MUST** The only accepted colour literals are the `fxTheme` record, component default theme records and icon placeholder fills
 Two places need literal values to exist at all: the theme itself, and a component's default `AppTheme`, which must render in the library editor where no app theme exists. Two placeholder fills are also allowed: the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon; both are recoloured where used. Nowhere else — including a component's `ComponentStyle` default, an instance override or a gallery template.
 
 Good:
@@ -188,14 +188,14 @@ Good:
 ```powerfx
 PaddingTop: =fxTheme.Spacing.'2XL'
 LayoutGap: =fxTheme.Spacing.S
-Height: =fxTheme.Spacing.'2XL' * 2 + AB_lbl_Title.Height + fxTheme.Spacing.S + AB_lbl_Body.Height
+Height: =fxTheme.Spacing.'2XL' * 2 + XX_lbl_Title.Height + fxTheme.Spacing.S + XX_lbl_Body.Height
 ```
 
 Bad:
 ```powerfx
 PaddingTop: =24
 LayoutGap: =10
-Height: =24 + AB_lbl_Title.Height + 8 + AB_lbl_Body.Height + 24
+Height: =24 + XX_lbl_Title.Height + 8 + XX_lbl_Body.Height + 24
 ```
 
 ### Fonts, sizes and radii come from the theme
@@ -257,6 +257,19 @@ Color: =Switch(ThisItem.Status,
     fxTheme.Colors.Neutral200)
 ```
 
+When more than one control shows a status (a badge in every gallery row, a detail header), map status to colours once in `App.Formulas` and read the map everywhere (`pp-canvas` standing rule "one home per fact"). A new status is then one row, not an edit on every screen.
+
+```powerfx
+// App.Formulas
+fxStatusStyles = Table(
+    {Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200},
+    {Status: 'Status (Requests)'.Rejected, Fill: fxTheme.Colors.Error10,   Border: fxTheme.Colors.Error50,   Text: fxTheme.Colors.Error200}
+);
+// badge in a gallery row
+Fill:  =Coalesce(LookUp(fxStatusStyles, Status = ThisItem.Status).Fill, fxTheme.Colors.Neutral20)
+Color: =Coalesce(LookUp(fxStatusStyles, Status = ThisItem.Status).Text, fxTheme.Colors.Neutral200)
+```
+
 Bad:
 ```powerfx
 // a call-to-action button
@@ -284,6 +297,6 @@ Bad:
 Fill: =ColorValue("#FFF4CE")
 ```
 
-A new status colour gets a full status ramp, `<Status>10`, `50`, `100` and `200`, used in the same pairs as the other status ramps. Add it to every component enum that lists statuses in the same change.
+A new status colour gets a full status ramp, `<Status>10`, `50`, `100` and `200`, used in the same pairs as the other status ramps. First check whether an existing ramp fits (`Warning` for on hold, `Neutral` for inactive); add a new ramp only when none does. A project-specific ramp goes in the project's `fxTheme` and in the defaults of the project's own components, never in the library. Add the new status to the status-to-colour map (see "Use status ramps only for status"), and to the project's `fxEnum` if it is not a Dataverse choice.
 
-When a token is added or a value changes, update the library components' default `AppTheme` records in the same change. `fxSVG` icons hold only the `#000000` placeholder fill, so they never need updating.
+When a token is added to the standard theme or a standard value changes, update the library components' default `AppTheme` records in the same change. `fxSVG` icons hold only the `#000000` placeholder fill, so they never need updating.

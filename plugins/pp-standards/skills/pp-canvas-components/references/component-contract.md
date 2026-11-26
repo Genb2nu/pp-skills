@@ -196,7 +196,7 @@ AppTheme:
   Default: ={}        # renders blank in the library editor
 ```
 
-This default is the one place the theme is legitimately duplicated. When a token is added to `fxTheme`, add it to the library components' defaults too.
+This default is the one place the theme is legitimately duplicated. When a token is added to the standard theme, add it to the library components' defaults too; a project-only token goes only into the defaults of the project's own components.
 
 ### **MUST** Every component has a `ComponentStyle` input (Record) whose defaults derive from `Self.AppTheme`
 `ComponentStyle` lets a consumer restyle one instance without forking the component or adding ten inputs. Deriving every default from `Self.AppTheme` means a theme change restyles every instance.
@@ -272,7 +272,7 @@ Bad:
 Height: =240      # error message gets clipped
 ```
 
-The consumer then sets `Height: =Self.ComponentHeight` on the instance.
+The consumer then sets `Height: =Self.ComponentHeight` on the instance. A component whose width depends on its content (a badge that hugs its text) outputs `ComponentWidth` the same way; the instance sets `Width: =Self.ComponentWidth`.
 
 ### Expose every fixed set of input values as a plural enum output
 A typo in a typed string silently falls through to a default; a typo in `Self.ButtonTypes.Primry` is a formula error. Name the output after the input in plural (`ButtonType` → `ButtonTypes`) and default the input from it.
@@ -366,8 +366,9 @@ OnButtonSelect: |-
   =Switch(EventParameter,
       fxEnum.ModalActions.Confirm,
           UpdateContext({ctxShowLoading: true});
-          fnSaveThing(ctxSelectedThing);
+          If(fnSave<Thing>(ctx<Thing>), UpdateContext({ctxIsDirty: false}); Select(XX_btn_RefreshData));
           UpdateContext({ctxShowLoading: false}),
+      fxEnum.ModalActions.Leave, Select(XX_btn_Leave),
       fxEnum.ModalActions.Cancel, false
   ); Self.Close()
 ```
@@ -461,7 +462,7 @@ Good:
 ```powerfx
 // host
 IsMandatory: =true
-ErrorMessage: =LookUp(ctxValidationErrors, Key = "{{PREFIX}}_name" && IsError).ErrorMessage
+ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage
 ```
 
 Bad:
@@ -500,6 +501,7 @@ Good:
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
     Properties:
       BackgroundColor: =fxTheme.Colors.SpinnerBG
+      SpinnerImage: =fxSpinnerImage
       Visible: =ctxShowLoading
       Width: =Parent.Width
       Height: =Parent.Height
@@ -529,14 +531,21 @@ Height: =120
 ```
 
 ### Modal: wrapper container, `ctxShow<Name>Modal`, details record, last child
-The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables. `ModalBody` is shown by a screen text control in the modal's body slot (see [Output layout positions](#output-layout-positions-when-the-host-places-content-inside-the-component)); the modal paints `fxTheme.Colors.ModalBG` behind itself, so the wrapper container has no fill. Full pattern: `pp-canvas` → `templates/screen-skeleton.pa.yaml`.
+The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables. `ModalBody` is shown by a screen text control in the modal's body slot (see [Output layout positions](#output-layout-positions-when-the-host-places-content-inside-the-component)); the modal paints `fxTheme.Colors.ModalBG` behind itself, so the wrapper container has no fill. Full pattern: `pp-canvas` → `references/screens-and-layout.md` (*Modals*, and *Navigation* for Leave) and `templates/screen-skeleton.pa.yaml`.
 
 Good:
 ```yaml
 Title: =ctxConfirmationModalDetails.ModalTitle
 Buttons: =ctxConfirmationModalDetails.Buttons
 Events: |-
-  =Switch(ButtonParam, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false); Self.Close()
+  =Switch(ButtonParam,
+      fxEnum.ModalActions.Confirm,
+          UpdateContext({ctxShowLoading: true});
+          If(fnSave<Thing>(ctx<Thing>), UpdateContext({ctxIsDirty: false}); Select(XX_btn_RefreshData));
+          UpdateContext({ctxShowLoading: false}),
+      fxEnum.ModalActions.Leave, Select(XX_btn_Leave),
+      fxEnum.ModalActions.Cancel, false
+  ); Self.Close()
 OnClose: |-
   =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
 ```
@@ -585,10 +594,13 @@ ButtonType: ="Primary (Filled)"
 ```
 
 ### Override styling through `ComponentStyle` with theme tokens only
-Override per instance, not by adding properties or forking. Every value in the override is a `Self.AppTheme` token. Library components read every field of their style record, so start from the component's default record and change only the values you need.
+Override per instance, not by adding properties or forking. Every value in the override is a `Self.AppTheme` token. Components built to this contract accept a partial record (they `Coalesce` every field). Older library components may not; for those, start from the component's default record and change only the values you need.
 
 Good:
 ```powerfx
+// component built to this contract
+ComponentStyle: ={ Fill: Self.AppTheme.Colors.Primary100 }
+// older library component
 ComponentStyle: ={
     TextFont: Self.AppTheme.Typography.FontFamily,
     Fill: Self.AppTheme.Colors.Primary100,
