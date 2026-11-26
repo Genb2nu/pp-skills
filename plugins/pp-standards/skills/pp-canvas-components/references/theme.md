@@ -140,6 +140,8 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 
 `Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
 
+The theme has no border-width or control-size tokens: write `BorderThickness` and fixed control sizes (an icon's width, a button's width) as literals. Spacing tokens are for padding, gap and offsets only.
+
 ---
 
 ## Rules
@@ -281,5 +283,7 @@ Bad:
 // one screen
 Fill: =ColorValue("#FFF4CE")
 ```
+
+A new status colour gets a full status ramp, `<Status>10`, `50`, `100` and `200`, used in the same pairs as the other status ramps. Add it to every component enum that lists statuses in the same change.
 
 When a token is added or a value changes, update the library components' default `AppTheme` records in the same change. `fxSVG` icons hold only the `#000000` placeholder fill, so they never need updating.

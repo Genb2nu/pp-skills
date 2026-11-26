@@ -29,10 +29,10 @@ Why: the same component then works on any screen, in any app, and can move into 
 
 Good:
 ```yaml
-RD_cmp_StatusCard:
+XX_cmp_StatusCard:
   AppTheme: =fxTheme
   IsMobileLayout: =fxIsMobileLayout
-  Icon: =fnOverrideSVGColor(fxSVG.Check, fxTheme.Colors.Success100)
+  Icon: =fnOverrideSVGColor(fxSVG.Check, fxTheme.Colors.Success100)   # add Check to fxSVG if the app lacks it
   Items: =colRequestsByStatus
 ```
 
@@ -110,7 +110,7 @@ Mandatory:             # boolean without Is/Allow/Enable
 ```
 
 ### Prefix variables inside a component `var`
-Inside a component, variables set with `Set` or `UpdateContext` are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; using them inside a component suggests state the host can see.
+Inside a component, variables are created with `Set` (components don't support `UpdateContext` — see [Known limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations)); they are scoped to the component instance, so they are prefixed `var` (e.g. `varIsDismissed`). `gbl` and `ctx` are for screens and the app; using them inside a component suggests state the host can see.
 
 Good:
 ```powerfx
@@ -122,8 +122,8 @@ Bad:
 OnReset: =Set(gblIsDismissed, Self.DefaultDismissValue)
 ```
 
-### Give every component and every custom property a DisplayName and a real Description
-The description is the only documentation a consumer sees in Studio. "A custom property" means nobody wrote one. State units and what blank or `0` means, so nobody has to open the component.
+### Give every component and every custom property a real Description
+The description is the only documentation a consumer sees in Studio (the tooltip on the property). "A custom property" means nobody wrote one. State units and what blank or `0` means, so nobody has to open the component.
 
 Good:
 ```yaml
@@ -141,6 +141,8 @@ FileSize:
   Description: A custom property
   DataType: Number
 ```
+
+Studio also writes a `DisplayName`; the pa.yaml schema marks it deprecated, so keep it when it is there but don't rely on it.
 
 The component itself gets a one-sentence `Description` saying what it is for, and library components set `AllowCustomization: false` so consumers do not fork them and lose updates.
 
@@ -310,8 +312,8 @@ A modal body or form-field slot is filled by screen controls positioned over the
 Good:
 ```powerfx
 // screen control inside the modal body
-X: =AB_cmp_ConfirmationModal.BodyContentX
-Width: =AB_cmp_ConfirmationModal.BodyContentWidth
+X: =XX_cmp_ConfirmationModal.BodyContentX
+Width: =XX_cmp_ConfirmationModal.BodyContentWidth
 ```
 
 Bad:
@@ -358,12 +360,16 @@ OnButtonSelect:
         Description: EventParameter of the selected button
         DataType: Text
 ```
-```powerfx
-// host
-OnButtonSelect: =Switch(EventParameter,
-    fxEnum.ModalActions.Confirm, Select(AB_btn_Submit),
-    fxEnum.ModalActions.Cancel, false
-); Self.Close()
+```yaml
+# host
+OnButtonSelect: |-
+  =Switch(EventParameter,
+      fxEnum.ModalActions.Confirm,
+          UpdateContext({ctxShowLoading: true});
+          fnSaveThing(ctxSelectedThing);
+          UpdateContext({ctxShowLoading: false}),
+      fxEnum.ModalActions.Cancel, false
+  ); Self.Close()
 ```
 
 The library `cmp_Modal` predates this contract: it raises `Events` with the parameter `ButtonParam`. Consume it as written — `Events: =Switch(ButtonParam, fxEnum.ModalActions.Confirm, …, fxEnum.ModalActions.Cancel, false); Self.Close()`. New components use `On<Event>` with a parameter.
@@ -384,7 +390,7 @@ Good:
 Clear: =Set(varSearchText, Blank()); Reset(txt_SearchText)
 Focus: =SetFocus(txt_SearchText)
 // host
-OnSelect: =AB_cmp_Search.Clear()
+OnSelect: =XX_cmp_Search.Clear()
 ```
 
 Bad:
@@ -470,7 +476,7 @@ A component that patches a table or writes to the error log hides data access fr
 Good:
 ```powerfx
 // host
-OnChange: =UpdateContext({ctxSelectedDate: AB_cmp_DueDate.SelectedDate})
+OnChange: =UpdateContext({ctxSelectedDate: XX_cmp_DueDate.SelectedDate})
 ```
 
 Bad:
@@ -488,7 +494,7 @@ It must cover the whole screen and paint above everything; the screen brackets e
 
 Good:
 ```yaml
-- AB_cmp_LoadingSpinner:
+- XX_cmp_LoadingSpinner:
     Control: CanvasComponent
     ComponentName: cmp_LoadingSpinner
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
@@ -511,7 +517,7 @@ An alert stays on the page until dismissed and needs space in the layout, so it 
 Good:
 ```powerfx
 AlertType: =Self.AlertTypes.Warning
-BodyText: =fxAppDefaults.Strings.SubmissionWindowClosing
+BodyText: =fxAppDefaults.Strings.SubmissionWindowClosing   // a string the app adds to fxAppDefaults.Strings
 Height: =Self.ComponentHeight
 ```
 
@@ -523,14 +529,16 @@ Height: =120
 ```
 
 ### Modal: wrapper container, `ctxShow<Name>Modal`, details record, last child
-The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables.
+The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables. `ModalBody` is shown by a screen text control in the modal's body slot (see [Output layout positions](#output-layout-positions-when-the-host-places-content-inside-the-component)); the modal paints `fxTheme.Colors.ModalBG` behind itself, so the wrapper container has no fill. Full pattern: `pp-canvas` → `templates/screen-skeleton.pa.yaml`.
 
 Good:
-```powerfx
+```yaml
 Title: =ctxConfirmationModalDetails.ModalTitle
 Buttons: =ctxConfirmationModalDetails.Buttons
-Events: =Switch(ButtonParam, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false); Self.Close()
-OnClose: =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
+Events: |-
+  =Switch(ButtonParam, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false); Self.Close()
+OnClose: |-
+  =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
 ```
 
 Bad:
@@ -548,7 +556,7 @@ A pasted record is a second theme: the next colour change misses it and the inst
 
 Good:
 ```yaml
-- AB_cmp_Submit:
+- XX_cmp_Submit:
     Control: CanvasComponent
     ComponentName: cmp_Button
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
@@ -598,7 +606,7 @@ An imported component receives library updates; a copied one never does. Copy on
 
 Good:
 ```yaml
-- AB_cmp_Search:
+- XX_cmp_Search:
     Control: CanvasComponent
     ComponentName: cmp_SearchBar
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
@@ -626,11 +634,12 @@ Build one when:
 Do not build one when:
 - it is one native control with styling only — style the control with `fxTheme` tokens instead;
 - it needs a long list of app state to work — that is screen logic;
+- it must repeat inside a gallery or form row — components can't be placed there ([Known limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations)); style the gallery template with `fxTheme` tokens instead;
 - the library already has it — check [library-catalog.md](library-catalog.md) first; extend the library component instead of building a near-duplicate.
 
 Good:
 ```text
-A file card (icon, name, size, open action) appears in three galleries on two screens → cmp_FileCard.
+A file card (icon, name, size, open action) appears on the detail panels of two screens → cmp_FileCard.
 ```
 
 Bad:

@@ -4,8 +4,9 @@
 #   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
 #   - The component never saves data, calls flows or logs errors: it raises events.
 #   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
-#   - Variables set inside the component are var + PascalCase (scoped to the instance).
-#   - Control: values are unversioned; Studio adds the version when it saves.
+#   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
+#   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
+#   - Fixed sizes (icon size, button width) are literals; Spacing tokens are for padding, gap and offsets.
 ComponentDefinitions:
   cmp_Component:
     DefinitionType: CanvasComponent
@@ -116,12 +117,12 @@ ComponentDefinitions:
                   TextColor: Self.AppTheme.Colors.Neutral200
               },
               Icon: {
-                  Size: Self.AppTheme.Spacing.'3XL',
+                  Size: 32,
                   Color: Self.AppTheme.Colors.Primary100
               },
               Button: {
                   FontSize: Self.AppTheme.Typography.Size.Button,
-                  Width: Self.AppTheme.Spacing.'3XL' * 5,
+                  Width: 160,
                   Height: Self.AppTheme.Typography.Size.Button + Self.AppTheme.Spacing.M * 2,
                   BorderRadius: Self.AppTheme.BorderRadius.M,
                   Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
@@ -139,7 +140,7 @@ ComponentDefinitions:
         DisplayName: On Button Select
         Description: Raised when an action button is selected. EventParameter is that button's EventParameter; switch on fxEnum values.
         ReturnType: None
-        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, Select(XX_btn_Submit), fxEnum.ModalActions.Cancel, false)
+        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false)
         Parameters:
           - EventParameter:
               Description: EventParameter of the selected button, from the Buttons input.
@@ -220,7 +221,7 @@ ComponentDefinitions:
                       Properties:
                         Icon: =Icon.ChevronRight
                         Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
-                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')
+                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, 32)
                         Height: =Self.Width
                         OnSelect: =cmp_Component.OnSelect()
             - galh_Buttons:
@@ -238,7 +239,7 @@ ComponentDefinitions:
                     =If(
                         cmp_Component.IsMobileLayout,
                         Self.Width / Max(1, CountRows(cmp_Component.Buttons)),
-                        Coalesce(cmp_Component.ComponentStyle.Button.Width, cmp_Component.AppTheme.Spacing.'3XL' * 5)
+                        Coalesce(cmp_Component.ComponentStyle.Button.Width, 160)
                             + Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
                     )
                 Children:

@@ -2,7 +2,7 @@
 
 What the team's component library already provides. **Check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
 
-Every component below takes `AppTheme` (pass `fxTheme`) and `ComponentStyle` unless stated otherwise; those two are not repeated in the tables. Property names are listed exactly as the library defines them — use them as written.
+Every component below takes `AppTheme` (pass `fxTheme`) and `ComponentStyle` unless stated otherwise; those two are not repeated in the tables. The tables say which component to use and how our team wires it. Before setting properties on an instance, take the property list and the creation keywords (`Control`, `ComponentName`, `ComponentLibraryUniqueName`) from `describe_control`, as Microsoft's `canvas-app` skill describes; where it differs from a table here, `describe_control` wins — then update this catalog. `{{PREFIX}}_<componentlibraryname>` in the examples is a placeholder for that value, never a name to type.
 
 Some library components predate this contract (e.g. `Events`/`ButtonParam`, `LeftIconOnSelect`, Datepicker `SelectedDate` as Text, `cmp_LoadingSpinner` without `AppTheme`). Use them as written; new components follow the contract. A library version that still reads older colour token names needs those names in the project's `fxTheme` until it is updated to the standard theme names (see the theme reference).
 
@@ -20,8 +20,10 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 
 | You need… | Use |
 |---|---|
-| any button | `cmp_Button` |
+| any visible button (outside a gallery row) | `cmp_Button` |
+| a button or select target inside a gallery row | a native button styled with `fxTheme` tokens — components can't go in a gallery |
 | a page-level message that stays until dismissed | `cmp_Alert` (transient feedback: `Notify`) |
+| a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Use the native control Microsoft's `canvas-app` skill recommends; any colour you set comes from the status ramps (`fxTheme.Colors.<Status>10/50/100/200`) |
 | a confirmation or dialog | `cmp_Modal` |
 | a blocking "working…" overlay | `cmp_LoadingSpinner` |
 | single-line, multi-line or password text entry | `cmp_TextInput` |
@@ -89,18 +91,25 @@ Dialogs and confirmations. Place inside a full-screen container that is the last
 | `OnClose` | Event | | reset `ctxShow<Name>Modal` (and `ctxShowLoading`) |
 | `Close` | Action | | |
 | `EnableCloseIcon`, `EnableCloseFromSelectingOverlay` | Input | Boolean | set both `false` for a decision the user must make |
-| `ModalWidth` | Input | Number | `If(fxIsMobileLayout, Parent.Width, <max width from fxAppDefaults>)` |
+| `ModalWidth` | Input | Number | `If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)` |
 | `BodyContentHeight` | Input | Number | height of the screen control placed in the body |
 | `BodyContentX`, `BodyContentY`, `BodyContentWidth` | Output | Number | position the body control from these |
 
-```powerfx
+`ModalBody` has no modal input: a screen text control in the body slot shows it (`X`/`Y`/`Width` from `BodyContentX`/`BodyContentY`/`BodyContentWidth`; pass its height to `BodyContentHeight`). The modal paints `fxTheme.Colors.ModalBG` behind itself; the wrapper container has no fill. Full pattern: `pp-canvas` → `templates/screen-skeleton.pa.yaml`.
+
+```yaml
 Title: =ctxConfirmationModalDetails.ModalTitle
 Buttons: =ctxConfirmationModalDetails.Buttons
-Events: =Switch(ButtonParam,
-    fxEnum.ModalActions.Confirm, Select(AB_btn_Submit),
-    fxEnum.ModalActions.Cancel, false
-); Self.Close()
-OnClose: =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
+Events: |-
+  =Switch(ButtonParam,
+      fxEnum.ModalActions.Confirm,
+          UpdateContext({ctxShowLoading: true});
+          fnSaveThing(ctxSelectedThing);
+          UpdateContext({ctxShowLoading: false}),
+      fxEnum.ModalActions.Cancel, false
+  ); Self.Close()
+OnClose: |-
+  =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
 ```
 
 ### `cmp_LoadingSpinner`
@@ -178,7 +187,7 @@ Label, mandatory marker and error message around a screen control the library do
 | Property | Kind | Type | Notes |
 |---|---|---|---|
 | `FieldContentX`, `FieldContentY`, `FieldContentWidth` | Output | Number | position the wrapped control from these |
-| `OnComponentReset` | Event | | reset the wrapped control, e.g. `Reset(AB_cbo_Category)` |
+| `OnComponentReset` | Event | | reset the wrapped control, e.g. `Reset(XX_cbo_Category)` |
 
 ### `cmp_SearchBar`
 Search box with search/clear icon. Feed `SearchText` into a delegable gallery filter.
@@ -192,7 +201,7 @@ Search box with search/clear icon. Feed `SearchText` into a delegable gallery fi
 | `Clear`, `Focus` | Action | | |
 
 ```powerfx
-Items: =Filter({{APP}}_Requests, StartsWith(Title, AB_cmp_Search.SearchText))
+Items: =Filter({{APP}}_Requests, StartsWith(Title, XX_cmp_Search.SearchText))
 ```
 
 ### `cmp_SwitcherButton`
@@ -216,7 +225,7 @@ The app's main header and navigation menu. One per main screen.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
-| `MenuItems` | Input | Table | `fxMenuItems`: `MenuName`, `MenuIcon`, `TargetScreen`, `TargetLink` (plus `IsVisible` resolved in the formula) |
+| `MenuItems` | Input | Table | `fxCurrentUserMenuItems` (already filtered by `IsVisible`): `MenuName`, `MenuIcon`, `TargetScreen`, `TargetLink` |
 | `DisplayedMenuItem` | Input | Record | `gblSelectedMenu` |
 | `MaxExpandedHeight` | Input | Number | |
 | `SelectedMenu` | Output | Record | |
@@ -224,7 +233,7 @@ The app's main header and navigation menu. One per main screen.
 | `ComponentHeight` | Output | Number | |
 | `OnChange` | Event | | set `gblSelectedMenu`, then navigate or launch the link |
 
-The component does not filter by role; resolve visibility in `fxMenuItems`.
+The component does not filter by role; pass `fxCurrentUserMenuItems`.
 
 ### `cmp_SubPageHeader`
 Title bar with a back action for detail screens.
