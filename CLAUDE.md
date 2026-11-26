@@ -29,7 +29,7 @@ claude plugin validate plugins/pp-standards      # plugin + skills
 claude plugin eval plugins/pp-standards          # run eval suite (see evals/)
 ```
 
-Local install for testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@snpp`.
+Testing a skill: fresh session in a worktree, reading the skill directly — see `TESTING.md`. Never install to test; only `main` is installed.
 
 ## Writing skills
 

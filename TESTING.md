@@ -1,0 +1,91 @@
+# Testing a skill
+
+How a **fresh session** tests one of our skills. Testing happens in a git worktree of this repo; nothing is installed and no plugin is loaded. The plugin is installed only from `main`.
+
+Start: make a worktree, open a fresh session in it, and say e.g. **"Test pp-canvas following TESTING.md."** One skill per session.
+
+```bash
+git worktree add -b test-pp-canvas ../snpp-test-pp-canvas main
+cd ../snpp-test-pp-canvas && claude
+```
+
+---
+
+## You are the tester
+
+You judge the skill as an agent that has never seen it would. Rules for staying unbiased:
+
+- Read **only** the skill under test: its `SKILL.md`, the references and templates it links, and the core skill it says it builds on (`pp-canvas` for the canvas specialists). Read them the way an agent would: `SKILL.md` first, then a reference only when a task sends you there.
+- Do **not** read `decisions/`, `CHANGELOG.md`, git history, or notes outside the repo before your findings are written. They explain why the skill says what it says; the test is whether the skill stands on its own.
+- Do **not** fix anything while testing. Write findings; the user decides what gets fixed, in this worktree, after the report.
+
+## Where Microsoft's skills are
+
+Installed locally at `~/.claude/plugins/marketplaces/power-platform-skills/plugins/<plugin>/` (`skills/`, `references/`, `agents/`, `AGENTS.md`).
+
+| Our skill | Microsoft plugin to compare against |
+|---|---|
+| `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals` | `canvas-apps` |
+| `pp-flows` (planned) | `power-automate` |
+| `pp-dataverse` (planned) | `dataverse` (and `model-apps` for roles) |
+
+For anything about what the platform can do, check Microsoft Learn, not memory.
+
+---
+
+## The test, in four passes
+
+### Pass 1 — Reads well (desk check)
+- Frontmatter: only `name`, `description` (+ optional `license`, `compatibility`, `metadata`); `name` equals the folder.
+- The description says what the skill does and when to use it, with trigger words first, and names the Microsoft skill.
+- `SKILL.md` is under 500 lines, most important first; every reference and template it mentions exists and is linked directly.
+- No rule IDs, provenance lines, client/app/organisation names or real brand colours; placeholders are `{{PUBLISHER}} {{PREFIX}} {{ORG}} {{APP}}`.
+- Every rule is understandable without outside context: a one-line rule, a why, good/bad examples where useful.
+
+### Pass 2 — Consistent with itself
+- `SKILL.md` one-liners match the reference files; the reference files match the templates.
+- Every name a template or example uses (`fxAppDefaults.*`, `fxTheme.*`, `fxEnum.*`, functions, controls) is defined in the starter templates or clearly marked as the project's own.
+- Examples follow the skill's own rules (naming, no colour literals, strings from `fxAppDefaults`, error handling).
+
+### Pass 3 — No clash with Microsoft's skill
+Read the matching Microsoft plugin's `AGENTS.md`, its skill(s) and the references they route to for the same topics. For every point where the two say different things:
+- **Listed** in our "Where we differ from Microsoft" table → fine; check the cited Microsoft file and wording are still accurate.
+- **Not listed** → finding: an agent loading both will get two answers.
+- **Ours restates something Microsoft already covers** (capability, control mechanics, QA checks) → finding: delete ours or reduce it to a pointer.
+- **Ours claims something about what the platform can or can't do** → check Microsoft Learn; wrong or unverifiable → finding.
+
+### Pass 4 — Works when used
+Use the skill on the scenarios below, as an agent would: write the `.pa.yaml` / `App.Formulas` output it leads you to into `testing/workspace/<skill>/` (git-ignored). Then check the output against the skill's own rules.
+
+If the user has a blank canvas app open in Studio and asks for a live test, also connect with Microsoft's `canvas-apps` tools, push the output, compile it, and ask the user to save in Studio (a clean compile is not a save). Record what did not compile.
+
+| Skill | Scenarios |
+|---|---|
+| `pp-canvas` | 1. "Set up this app with our standards: app formulas, app settings, splash, home, non-authorized and maintenance screens." 2. "Add a request details screen with a few fields, validation and a Save button that asks for confirmation." 3. "Make the details screen work on a phone." 4. "What is our rule for offline mode?" (there is none — the skill must lead to saying so) |
+| `pp-canvas-components` | 1. "Build a reusable status badge component." 2. "Put the library's button and modal on a screen." 3. "Add a new colour for a 'paused' status." 4. "Should this card be a component?" (used once on one screen) |
+| `pp-canvas-visuals` | 1. "Add a donut chart of requests by status to a dashboard." 2. "Add a home icon to the header" (run `scripts/fluent_icon.py`). 3. "Show a progress bar for a 3-of-5 step form." 4. "Show a status badge on two screens" (must lead to a component) |
+
+---
+
+## The report
+
+Write `testing/results/<skill>-<yyyy-mm-dd>.md`:
+
+```markdown
+# <skill> — test <date>
+
+## Verdict
+Ready / Ready after fixes / Not ready — one sentence why.
+
+## Findings
+| # | Pass | Type | File:line | What is wrong | Why it matters | Exact fix |
+|---|---|---|---|---|---|---|
+
+Types: wrong (rule or example incorrect), unclear, inconsistent, clash (unlisted difference with Microsoft),
+duplicate (restates Microsoft), unverified (capability claim), gap (needed a rule, none exists), compile (did not compile).
+
+## What worked
+Rules that were clear and that the scenarios followed without trouble.
+```
+
+Every finding states what is wrong, why it matters and the exact fix. Order findings by impact. Stop after the report and show the user the verdict and the top findings.

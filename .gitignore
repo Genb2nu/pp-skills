@@ -4,3 +4,6 @@ Thumbs.db
 .idea/
 *.swp
 .claude/settings.local.json
+
+# Test scratch output (TESTING.md)
+testing/workspace/
