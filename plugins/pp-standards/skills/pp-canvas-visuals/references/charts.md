@@ -159,8 +159,8 @@ Good:
                     // chart geometry, not spacing tokens
                     HPad: 20 * Scale,
                     headerBottom: 70 * Scale,                       // below title and subtitle
-                    labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
-                    legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS)
+                    labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),
+                    legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75)
                 },
                 With(
                     // legend row pitch follows the legend text, so rows never touch
@@ -194,10 +194,18 @@ Bad:
 ### Scale theme sizes from a base size and floor every text size
 `Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
 
+Pick each size by its role and read the design's name for it; the names in the examples are the example vocabulary:
+
+| Text | Size | Scaled |
+|---|---|---|
+| title | the design's section-heading size (`HeadingMD` in the examples) | no |
+| subtitle | the design's caption size (`BodySM` in the examples) | no |
+| axis, label, legend and value text | the design's smallest size (`BodyXS`) | yes, floored at the smallest size × 0.75 |
+
 Good:
 ```powerfx
-labelSize:      Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
-legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
+labelSize:      Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),   // smallest size
+legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),
 ```
 
 Bad:
@@ -210,8 +218,8 @@ Titles sit next to the screen's own headings and must match them whatever the ch
 
 Good:
 ```powerfx
-titleSize: cmp_PieChart.AppTheme.Typography.Size.HeadingMD,
-subSize:   cmp_PieChart.AppTheme.Typography.Size.BodySM,
+titleSize: cmp_PieChart.AppTheme.Typography.Size.HeadingMD,   // section-heading size
+subSize:   cmp_PieChart.AppTheme.Typography.Size.BodySM,      // caption size
 ```
 
 Bad:

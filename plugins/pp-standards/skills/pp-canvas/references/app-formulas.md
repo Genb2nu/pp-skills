@@ -56,6 +56,7 @@ The standard formulas read things outside `App.Formulas`. "Set up the app with o
 
 Check each with Microsoft's canvas tools (`list_data_sources`, `get_data_source_schema`, `list_apis`, `list_controls`). Ask the user about every missing one. `scr_Splash` and `scr_NonAuthorized` are always built; other screens only when asked or in the design. Until it exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
+- no-access image not supplied yet: an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;
 - an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start it from the template; one it doesn't have: leave out its menu row and route.
 
@@ -106,6 +107,7 @@ fxAppDefaults = {
 ```
 
 - `DateFormat.FlowFormat` is always `yyyy-mm-dd`. Dates sent to a flow use it; a locale-formatted date breaks the flow.
+- Date pickers can't take a custom format such as `ShortDate`: give them the closest built-in format, and accept that a picker and a label may show a date slightly differently.
 - `Roles` holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
 - `Placeholders` (only when a feature needs it) holds tokens substituted into configurable text, e.g. `Substitute(fxConfig.'Word Limit Message', fxAppDefaults.Placeholders.WordCount, Text(tmpCount))`.
 - `App` holds what the design shows on the splash and no-access screens (name, logo; an owner credit only when the design shows one).
@@ -208,6 +210,7 @@ fxCurrentUserMenuItems = ShowColumns(Filter(fxMenuItems, IsVisible), MenuName, M
 - Every row's `TargetScreen` must exist: the template's `scr_FAQ` row is optional and is deleted when the app has no FAQ screen.
 - The navigation control (per the project's design) binds to `fxCurrentUserMenuItems` and never filters itself. `ShowColumns` passes exactly the columns that control's items input declares (`cmp_MenuHeader`'s `MenuItems` in a library project, `pp-canvas-components` → `library-catalog.md`).
 - Icons are recoloured with a theme token when the row is built (`fnOverrideSVGColor`); which token is the design's.
+- When the navigation shows which destination is selected, add a `MenuIconSelected` column (the same icon recoloured with the design's selected token, e.g. `fxTheme.Colors.Action`), or recolour inside the navigation component. When it shows text, add a `MenuLabel` column from `fxAppDefaults.Strings`. Add both to the `ShowColumns` list when the navigation control declares them.
 - Its `OnChange` sets `gblSelectedMenu`, then navigates or opens the link: `Set(gblSelectedMenu, Self.SelectedMenu); If(IsBlank(gblSelectedMenu.TargetLink), Navigate(gblSelectedMenu.TargetScreen, ScreenTransition.None), Launch(gblSelectedMenu.TargetLink))`.
 
 ---

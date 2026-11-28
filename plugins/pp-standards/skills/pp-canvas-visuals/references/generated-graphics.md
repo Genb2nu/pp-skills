@@ -133,8 +133,12 @@ Include the search text in the comment too (`& "|" & Substitute(AD_txt_Search.Va
 
 ## Status badges
 
-### A status badge is a container and label: step 10 fill, step 200 text of the same hue
+### A status badge is a container and label: the hue's light tint as fill, its darkest step as text
 A container and a label stay native and accessible, and take their colours from our status tokens. The shape comes from the design (default: a pill, as below).
+
+The text is the darkest step of the same hue the design gives (`200` in the example vocabulary), and it must reach 4.5:1 contrast on the fill. Check the pair; if no step of that hue reaches 4.5:1 on the fill, ask the design owner rather than picking a colour.
+
+The example below uses the example vocabulary (`Success10` fill, `Success200` text).
 
 Good:
 ```powerfx
@@ -159,7 +163,7 @@ Width: =160                          // clips longer text, leaves gaps around sh
 ```
 
 - Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
-- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to `AppTheme.Colors.<Status>10` for the fill and `<Status>200` for the text. Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
+- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
 - Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
 
 ---
@@ -254,7 +258,7 @@ RD_img_Spinner.Image: ='spinner.gif'          // fixed colour, not themeable
 RD_ico_Spinner.Rotation: =Mod(RD_tmr_Spin.Value / 5, 360)    // timer-driven rotation
 ```
 
-The splash shows the same `fxSpinnerImage` in an Image control, because no overlay is used there.
+The splash shows the same `fxSpinnerImage` in an Image control, because no overlay is used there. A spinner shown in an Image control (the splash, or a project's own overlay) has `AccessibleLabel: =fxAppDefaults.Strings.Loading` and `TabIndex: =-1`: it is not interactive. The accessibility checker reports its `TabIndex`; we accept that result (`SKILL.md`, "Where we differ").
 
 Spinner colours are theme tokens the design picks (default: the arc in the primary token, the faint ring in a neutral token), so the spinner follows the theme.
 

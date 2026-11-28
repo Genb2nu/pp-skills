@@ -19,16 +19,16 @@ When editing an existing app, keep its existing names and component versions unl
 - The only accepted colour literals are the `fxTheme` record itself, a component's default `AppTheme` record, the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon.
 - Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius` (the project's scale plus its semantic mapping: `Button`, `Card` … → a step); font and size from `fxTheme.Typography`.
 - The `Size` of classic controls (`Classic/Label`, `Classic/Button` …) and HTML text controls multiplies by `fxTheme.Other.PxToPtConversionFactor`; modern controls take the theme size as it is; pixel sizes inside HTML/CSS markup take no factor.
-- Use a semantic alias (`Link`, `ScreenBG`, `ModalBG`) where one exists; status ramps only for status. A status shown in more than one place maps to its colours once, in `App.Formulas`.
+- Use a semantic alias (`Link`, `ScreenBG`, `Action`, `Danger`, `ModalBG`) where one exists; status ramps only for status. Text on a status tint is the darkest step of that hue the design gives and must reach 4.5:1 contrast on the fill; if none does, ask the design owner. A status shown in more than one place maps to its colours once, in `App.Formulas`.
 - Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
 
 ### Consuming a component — [references/component-contract.md](references/component-contract.md#consuming-a-component)
 - **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
-- **MUST** An instance sets every input it relies on; an omitted input is blank, not the component's default (Microsoft's `references/ControlGuide.md`: required properties must be provided).
+- **MUST** An instance sets every input it relies on; an omitted input is blank, not the component's default (Microsoft's `references/ControlGuide.md`: required properties must be provided). Exception: leave `ComponentStyle` unset when the component reads it through `Coalesce` and you override nothing.
 - A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (default 640 × 640).
 - Follow the project's design: use the team component library only when the project uses it (project `AGENTS.md`; ask if it doesn't say). Then check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy. Library not in the app: ask the user; if it is unavailable, use standard controls marked `// TODO: replace with library cmp_<Name>` (catalog).
-- Library instances set every input `describe_control` lists as Required; older components get their default `ComponentStyle` record pasted from a Studio-inserted instance, never `={}`.
-- `compile_canvas` "unexpected error" with no control named: check for a library token missing from `fxTheme`, a `={}` record input, or a table input with different columns (`ShowColumns`) ([theme.md](references/theme.md)).
+- Library instances set every input `describe_control` lists as Required; older components get their default `ComponentStyle` record pasted from a Studio-inserted instance, never `={}` or `=Blank()`.
+- `compile_canvas` "unexpected error" with no control named: check for a library token missing from `fxTheme`, a `={}` or `=Blank()` record input, or a table input with different columns (`ShowColumns`) ([theme.md](references/theme.md)).
 - Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string.
 - **MUST** Components stay sealed: theme, style, layout, icons and data come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
@@ -66,7 +66,7 @@ When editing an existing app, keep its existing names and component versions unl
 | Microsoft's canvas-apps skill says | Our rule |
 |---|---|
 | "Commit to a Palette: use `Color` constants or custom `RGBA()` values consistently" (`references/DesignGuide.md`); plan palettes as `RGBA(...)` values (`references/SharedPlanArtifact.md`); "Use RGBA with alpha < 1 for overlays" (`references/DesignGuide.md`) | No colour literals in screens or controls. The palette is `fxTheme.Colors`; reference tokens, e.g. `Fill: =fxTheme.Colors.Neutral00`. Transparent overlays use `ModalBG` / `SpinnerBG`, or a new alpha token in `fxTheme` |
-| Status badges use `ModernBadge` with `Appearance` and `ThemeColor: =BadgeColor.<X>` (`references/ControlGuide.md`) | Badge colours come from the `fxTheme` status ramps (step `10` fill, `200` text); the badge itself is a container and label shaped per the design (default pill), as `pp-canvas-visuals` describes |
+| Status badges use `ModernBadge` with `Appearance` and `ThemeColor: =BadgeColor.<X>` (`references/ControlGuide.md`) | Badge colours come from the `fxTheme` status ramps (the light tint as fill; as text, the darkest step of the hue that reaches 4.5:1 on it, `200` in the example vocabulary); the badge itself is a container and label shaped per the design (default pill), as `pp-canvas-visuals` describes |
 | Transparent fill as `Fill: =RGBA(0,0,0,0)` (`references/ControlGuide.md`) | `Color.Transparent` |
 | "Vary Themes … try dark themes, colored backgrounds" per screen (`references/DesignGuide.md`) | The look comes from the app's `fxTheme`; never invent a screen-local palette |
 | In a container height formula, write padding and gap "as the literal numbers you set on this container" (`references/QAChecks.md`) | Padding and gap are `fxTheme.Spacing` tokens; repeat the same token in the height formula, e.g. `=fxTheme.Spacing.M * 2 + lbl_Title.Height` |

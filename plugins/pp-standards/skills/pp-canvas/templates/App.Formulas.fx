@@ -14,7 +14,9 @@ fxAppDefaults = {
         Name: "{{APP}}",
         Logo: "",                   // TODO: add the logo to Media and reference it here, e.g. 'main_icon'
         // DESIGN: add an owner credit (e.g. Owner: "{{PUBLISHER}}") only when the design shows one.
-        NonAuthorizedImage: ""      // TODO: the no-access image from Media, per the design (scr_NonAuthorized)
+        // TODO: replace with the no-access image from Media, per the design (scr_NonAuthorized).
+        // Until then a neutral icon, because "" shows nothing. DESIGN: the neutral token.
+        NonAuthorizedImage: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral60)
     },
     DateFormat: {
         ShortDate: "d mmm yyyy",    // DESIGN: the project's display date formats
@@ -142,6 +144,8 @@ fxEnum = {
 //-----Navigation-----//
 // A row has a TargetScreen or a TargetLink, not both. Visibility is an expression.
 // DESIGN: the icon colour token (Neutral200 here is a placeholder).
+// Optional columns: MenuIconSelected (the icon in the selected colour, when the navigation shows the selected
+// destination) and MenuLabel (text from fxAppDefaults.Strings); add them to ShowColumns below when used.
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home, MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_Home, TargetLink: "" },
@@ -172,6 +176,8 @@ fxTheme = {
         // Semantic aliases: keep each equal to the step it names
         ScreenBG: ColorValue("#F4F4F4"),   // Neutral10
         Link: ColorValue("#225588"),       // Primary100
+        Action: ColorValue("#225588"),     // Primary100: primary actions
+        Danger: ColorValue("#AA2222"),     // Error100: destructive actions (the design's destructive colour, else its error colour)
         ModalBG: RGBA(0, 0, 0, 0.4),
         SpinnerBG: RGBA(0, 0, 0, 0.1)
     },
@@ -194,7 +200,7 @@ fxTheme = {
         '2XS': 1 * fxDesignScale, XS: 2 * fxDesignScale, S: 4 * fxDesignScale, M: 6 * fxDesignScale,
         L: 8 * fxDesignScale, XL: 10 * fxDesignScale, '2XL': 12 * fxDesignScale, '3XL': 16 * fxDesignScale
     },
-    Other: { PxToPtConversionFactor: 0.75 }
+    Other: { PxToPtConversionFactor: 0.75, BorderWidth: 1 * fxDesignScale }   // DESIGN: border and divider width (default 1)
 };
 
 //-----SVG-----//

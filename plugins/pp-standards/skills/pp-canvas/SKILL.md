@@ -65,6 +65,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Saves are `fnSave<Thing>(…): Boolean`, `true` on success; the screen clears input and the dirty flag only on `true`.
 - Log through `fnPatchError` / `fnPatchErrorFromErrorsObject`: `fnPatchError` returns `true` when the log was written, and its caller notifies when it returns `false`; `fnPatchErrorFromErrorsObject` writes every row in one `Collect` and notifies if the write failed.
 - Flow calls: check the returned `error_message`; log on failure.
+- Sample data (no table yet): seed it in a named formula, load it once into a collection, and save to that collection with the same `IfError` idiom.
 - Submit builds the record from the inputs once, validates it with `fnValidate<Thing>` into `ctxValidationErrors` (Keys are `fxEnum.<Thing>Fields` members), and the save (from the confirmation modal's Confirm, when the design asks for a confirmation) uses that same record; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 
 ### Screens and layout — [references/screens-and-layout.md](references/screens-and-layout.md)
@@ -74,13 +75,16 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - **MUST** A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
 - **MUST** A persona switch for testing shows only when a test-environment config flag is on, changes only the app's role flags, and is logged.
 - The screen's `OnHidden` resets its modal flags.
-- Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons.
+- Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons. Initialize resets every input, so the next record never shows old edits.
+- An edit form is inputs inside a card container, with `fnValidate<Thing>` / `fnSave<Thing>`, not the `Form` control.
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children.
 - A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
 - Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
 - The modal instance is sized from its wrapper by name (`Width: =<Abbr>_con_<Name>Modal.Width`), never `Parent.Width`.
 - Confirmations use an in-app themed modal (the library `cmp_Modal` when the project uses the library, otherwise the project's own modal), never `Confirm()`.
-- Unsaved work: every input's `OnChange` sets `ctxIsDirty: true`; Back and Cancel run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; the modal offers Stay / Leave.
+- Unsaved work: every input's `OnChange` sets `ctxIsDirty: true`; Back, Cancel and the app navigation set `ctxLeaveTarget`, then run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; `<Abbr>_btn_Leave` navigates to `ctxLeaveTarget` (Initialize sets its default); the modal offers Stay / Leave.
+- Navigation that moves with the breakpoint (for example a bottom bar on phone, a side rail on tablet) is one navigation component with two instances, toggled by `fxIsMobileLayout`.
+- A tappable gallery row is a transparent button, the last child of the template, sized to the template, whose `Text` is the row's accessible name.
 
 ### Responsive — [references/responsive.md](references/responsive.md)
 - Set `fxDesignScale` to the layout the app was created with: `1` Tablet, `2` Phone (from the project's `AGENTS.md`).
@@ -115,6 +119,8 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 | A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
 
 ## Working with Microsoft's canvas tooling
+
+A standards setup (a new app, `App.Formulas`, the required screens) writes the YAML from our templates, and uses Microsoft's tools to describe controls (`describe_control`) and compile (`compile_canvas`). Microsoft's staged CREATE agents are used only for new feature screens, and only when wanted. Delete the default `Screen1`; the app starts at `scr_Splash`.
 
 Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, the project's components to use, and that every confirmation is an in-app modal, not `Confirm()`. State the project's screen structure from its design explicitly. Always: the modal `con_` containers and the loading spinner are screen-level siblings after the root. If the design has fixed chrome (a header that stays), one content container owns the scroll. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
 

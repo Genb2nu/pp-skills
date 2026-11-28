@@ -217,7 +217,7 @@ AppTheme:
         Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
         BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
         Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
-        Other: { PxToPtConversionFactor: 0.75 }
+        Other: { PxToPtConversionFactor: 0.75, BorderWidth: 2 }
     }
 ```
 
@@ -681,7 +681,7 @@ Bad:
 ```
 
 ### **MUST** Set every input an instance relies on — an omitted input is blank, not its default
-An input left out of a `.pa.yaml` instance is written back as an empty formula (`ShowLegend: =`), and `describe_control` lists custom inputs as `Required: true`; Microsoft's skill says required properties must be provided (`references/ControlGuide.md`, "Interpret property defaults and requirements"). Blank Booleans are false and blank numbers are 0, so legends, icons and options silently disappear. The component's default applies only on its own canvas. Set every input whose value matters on the instance, including ones whose default you want; inside the component, read `ComponentStyle` with `Coalesce`, so a blank style record is safe.
+An input left out of a `.pa.yaml` instance is written back as an empty formula (`ShowLegend: =`), and `describe_control` lists custom inputs as `Required: true`; Microsoft's skill says required properties must be provided (`references/ControlGuide.md`, "Interpret property defaults and requirements"). Blank Booleans are false and blank numbers are 0, so legends, icons and options silently disappear. The component's default applies only on its own canvas. Set every input whose value matters on the instance, including ones whose default you want. The one exception is `ComponentStyle` on a component that reads every field with `Coalesce`: leave it unset when you override nothing. Never pass `={}` or `=Blank()` to it; both crash `compile_canvas` with an error that names no control (`theme.md`).
 
 Good:
 ```yaml

@@ -29,6 +29,7 @@ Screens:
             PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
           Children:
             # DESIGN: image and size per the design. The image is in Media, never read from a table.
+            # Until it is supplied, fxAppDefaults.App.NonAuthorizedImage is a neutral fxSVG icon with a TODO ("" shows nothing).
             - NA_img_NonAuthorized:
                 Control: Image
                 Properties:

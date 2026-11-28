@@ -21,7 +21,7 @@ Theme: see decision 0005 (names from the project's palette, only the colours use
 
 Confirmation before submit is per design; when there is one, it is an in-app modal, never `Confirm()`.
 
-The project's `AGENTS.md` has a short *Design* section: it points to the project's design system and records only library yes/no, breakpoints if not the default, and Maintenance yes/no. The palette, radius, header and cards are read from the design system itself, not retyped.
+The project's `AGENTS.md` has a short *Design* section: it points to the project's design system and records only library yes/no, breakpoints if not the default, Maintenance yes/no, and optionally the status-to-colour mapping and the navigation per breakpoint (or leaves them to the design system; blank means ask). The palette, radius, header and cards are read from the design system itself, not retyped.
 
 Templates mark every look line with `# DESIGN:` (YAML) or `// DESIGN:` (Power Fx); unmarked lines are method.
 

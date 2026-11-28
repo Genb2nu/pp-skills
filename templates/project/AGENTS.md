@@ -43,7 +43,7 @@ Load both. **If a Microsoft skill and our standard disagree, our standard wins.*
 
 ## Design
 
-The app's look comes from the project's design system, never from the standards. Read the palette (names and values), radius scale and its mapping, header and navigation, cards, and the look of Splash and NonAuthorized from the design system itself. A blank entry means not decided: ask before building.
+The app's look comes from the project's design system, never from the standards. Read the palette (names and values), radius scale and its mapping, header and navigation, cards, and the look of Splash and NonAuthorized from the design system itself. A blank entry in this table means not decided: ask before building. (Placeholders in *This project* are different: fill them when a task needs them.)
 
 | | Value |
 |---|---|
@@ -51,6 +51,8 @@ The app's look comes from the project's design system, never from the standards.
 | Component library | `<yes or no>`: whether this project uses the team component library |
 | Breakpoints | `<SM, MD>`: only if not the default 540 / 1124 |
 | Maintenance screen | `<yes or no>` |
+| Status colours | optional: `<status: hue>` per status (e.g. Open: amber, Closed: green), or `design system` to leave it to the design system; blank = ask |
+| Navigation per breakpoint | optional: `<phone; tablet and wider>` (e.g. bottom tab bar; left side rail), or `design system` to leave it to the design system; blank = ask |
 
 ## Project-specific rules
 

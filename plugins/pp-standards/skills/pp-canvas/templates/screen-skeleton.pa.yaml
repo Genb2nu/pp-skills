@@ -17,14 +17,18 @@
 #     built to its design, keeping the same names, Visible/OnSelect/OnChange logic and ctx variables.
 #   - Library instances set every input describe_control lists as Required. Older library components need their
 #     default ComponentStyle record: paste it from an instance inserted in Studio (then sync), change only what
-#     you need, and never pass ={}.
+#     you need, and never pass ={} or =Blank() (both crash compile_canvas with no control named).
 #   - Component instances in auto-layout containers set LayoutMinWidth/LayoutMinHeight to 0 (default 640 x 640).
 #
 # Tree:
 #   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData,
 #                               XX_btn_NavigateDirty (opens the unsaved-changes modal), XX_btn_Leave (leaves the screen)
 #   XX_conv_Screen              root: fills the screen
-#     XX_<header>               DESIGN: header / navigation per the design (optional; library: cmp_MenuHeader)
+#     XX_<header>               DESIGN: header / navigation per the design (optional; library: cmp_MenuHeader).
+#                               Navigation that moves per breakpoint (bottom bar on phone, side rail on tablet):
+#                               XX_conh_Shell [XX_cmp_NavRail, XX_conv_Main] then XX_cmp_TabBar; one navigation
+#                               component, two instances, Visible: =!fxIsMobileLayout / =fxIsMobileLayout
+#                               (screens-and-layout.md).
 #     XX_conv_Content           with fixed chrome, owns the page scroll; DESIGN: optional width cap
 #       XX_<sub-page title>     DESIGN: title / back slot (library: cmp_SubPageHeader)
 #       XX_conv_Section         DESIGN: card look. Fields: one input per field (library: cmp_TextInput,
@@ -62,8 +66,11 @@ Screens:
                         ctxShowLoading: false,
                         ctxShowConfirmationModal: false,
                         ctxIsDirty: false,
-                        ctxValidationErrors: Blank()
+                        ctxValidationErrors: Blank(),
+                        ctxLeaveTarget: scr_Home   // TODO: this screen's default exit (Back and Cancel)
                     });
+                    // Inputs keep what was typed on the last visit: reset every one.
+                    // TODO: Reset(<each input>), e.g. Reset(XX_txt_Title); Reset(XX_dtp_DueDate);
                     Select(XX_btn_RefreshData)
             # The screen's only load logic. Call it after a save, a filter change or a retry.
             - XX_btn_RefreshData:
@@ -85,20 +92,20 @@ Screens:
                         ctxConfirmationModalDetails: {
                             ModalTitle: fxAppDefaults.Strings.ConfirmationModalTitles.UnsavedChanges,
                             ModalBody:  fxAppDefaults.Strings.ConfirmationModalBodies.UnsavedChanges,
-                            // DESIGN: button roles (default Stay outline, Leave danger); library cmp_Modal row shape
+                            // DESIGN: button roles (default Stay outline, Leave in fxTheme.Colors.Danger); library cmp_Modal row shape
                             Buttons: Table(
                                 {Label: fxAppDefaults.Strings.Buttons.Stay,  EventParameter: fxEnum.ModalActions.Cancel, Style: XX_cmp_ConfirmationModal.ButtonTypes.Outline, DisplayMode: DisplayMode.Edit},
                                 {Label: fxAppDefaults.Strings.Buttons.Leave, EventParameter: fxEnum.ModalActions.Leave,  Style: XX_cmp_ConfirmationModal.ButtonTypes.Danger,  DisplayMode: DisplayMode.Edit})
                         }
                     })
-            # The only place this screen leaves to: Back and Cancel when nothing is unsaved, and the modal's Leave.
+            # The only place this screen navigates away. Back, Cancel and the navigation set ctxLeaveTarget first.
             - XX_btn_Leave:
                 Control: ModernButton
                 Properties:
                   AccessibleLabel: ="Leave screen"
                   OnSelect: |-
                     =UpdateContext({ctxIsDirty: false});
-                    Navigate(scr_Home, ScreenTransition.None)   // TODO: this screen's exit target
+                    Navigate(ctxLeaveTarget, ScreenTransition.None)
 
       - XX_conv_Screen:
           Control: GroupContainer
@@ -114,7 +121,8 @@ Screens:
             LayoutAlignItems: =LayoutAlignItems.Center
           Children:
             # DESIGN: header / navigation slot (optional). Library variant below; otherwise the project's header.
-            # Keep: navigation from fxCurrentUserMenuItems and the navigate-or-launch OnChange.
+            # Keep: navigation from fxCurrentUserMenuItems, and the OnChange: a link opens; a screen goes through the
+            # unsaved-work guard with ctxLeaveTarget.
             - XX_cmp_MenuHeader:
                 Control: CanvasComponent
                 ComponentName: cmp_MenuHeader
@@ -132,7 +140,8 @@ Screens:
                     =Set(gblSelectedMenu, Self.SelectedMenu);
                     If(
                         IsBlank(gblSelectedMenu.TargetLink),
-                        Navigate(gblSelectedMenu.TargetScreen, ScreenTransition.None),
+                        UpdateContext({ctxLeaveTarget: gblSelectedMenu.TargetScreen});
+                        If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave)),
                         Launch(gblSelectedMenu.TargetLink)
                     )
                   AlignInContainer: =AlignInContainer.Stretch
@@ -174,7 +183,9 @@ Screens:
                         Title: =fxAppDefaults.Strings.ScreenTitles.Thing
                         LeftIcon: ="ArrowLeft"
                         # Guard unsaved work: ask before leaving when ctxIsDirty.
-                        LeftIconOnSelect: =If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
+                        LeftIconOnSelect: |-
+                          =UpdateContext({ctxLeaveTarget: scr_Home});   // TODO: this screen's default exit
+                          If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         AlignInContainer: =AlignInContainer.Stretch
                         LayoutMinWidth: =0
                         LayoutMinHeight: =0
@@ -196,7 +207,7 @@ Screens:
                         LayoutGap: =fxTheme.Spacing.S
                         Fill: =fxTheme.Colors.Neutral00
                         BorderColor: =fxTheme.Colors.Neutral40
-                        BorderThickness: =1
+                        BorderThickness: =fxTheme.Other.BorderWidth
                         PaddingTop: =fxTheme.Spacing.'2XL'
                         PaddingBottom: =fxTheme.Spacing.'2XL'
                         PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
@@ -254,7 +265,24 @@ Screens:
                         LayoutGap: =fxTheme.Spacing.S
                       Children:
                         # DESIGN: button slots. Library variant below; otherwise the project's buttons,
-                        # keeping Text and OnSelect.
+                        # keeping Text and OnSelect. Plain variant (no library), per button:
+                        #   - XX_btn_Submit:
+                        #       Control: ModernButton
+                        #       Properties:
+                        #         Text: =fxAppDefaults.Strings.Buttons.Submit
+                        #         AccessibleLabel: =Self.Text
+                        #         Appearance: =ButtonAppearance.Primary     # Cancel: ButtonAppearance.Outline
+                        #         BasePaletteColor: =fxTheme.Colors.Action
+                        #         Font: =fxTheme.Typography.FontFamily
+                        #         Size: =fxTheme.Typography.Size.Button
+                        #         RadiusTopLeft: =fxTheme.BorderRadius.Button   # the same for all four corners
+                        #         FillPortions: =0
+                        #         LayoutMinWidth: =0
+                        #         LayoutMinHeight: =0
+                        #         Width: =If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ButtonWidth)
+                        #         Height: =fxAppDefaults.Layout.TapTargetSize
+                        #         OnSelect: as on XX_cmp_SubmitButton below
+                        #       (add ButtonWidth and TapTargetSize, 44 * fxDesignScale, to fxAppDefaults.Layout)
                         - XX_cmp_CancelButton:
                             Control: CanvasComponent
                             ComponentName: cmp_Button
@@ -273,7 +301,9 @@ Screens:
                               FillPortions: =0
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
-                              OnSelect: =If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
+                              OnSelect: |-
+                                =UpdateContext({ctxLeaveTarget: scr_Home});   // TODO: this screen's default exit
+                                If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         - XX_cmp_SubmitButton:
                             Control: CanvasComponent
                             ComponentName: cmp_Button
@@ -336,6 +366,18 @@ Screens:
             # project's own in-app modal. Keep: sized from the wrapper by name, no close-by-overlay for decisions,
             # the Switch on fxEnum.ModalActions, save-then-reload. Never Confirm().
             # The modal paints fxTheme.Colors.ModalBG behind itself (its ComponentStyle default).
+            # Plain variant (no library): the wrapper gets Fill: =fxTheme.Colors.ModalBG and holds a centred panel:
+            #   - XX_conv_ModalPanel:              GroupContainer AutoLayout, vertical; DESIGN: fill, radius, padding
+            #       Width: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width - 2 * fxTheme.Spacing.L, fxAppDefaults.Layout.ModalMaxWidth)
+            #       Height: =Self.PaddingTop + XX_lbl_ModalTitle.Height + Self.LayoutGap + XX_lbl_ModalBody.Height
+            #               + Self.LayoutGap + XX_galh_ModalButtons.Height + Self.PaddingBottom
+            #       X: =(XX_con_ConfirmationModal.Width - Self.Width) / 2
+            #       Y: =(XX_con_ConfirmationModal.Height - Self.Height) / 2
+            #       Children: XX_lbl_ModalTitle (ctxConfirmationModalDetails.ModalTitle), XX_lbl_ModalBody (.ModalBody),
+            #         XX_galh_ModalButtons (Items: =ctxConfirmationModalDetails.Buttons, one ModernButton per row;
+            #         rows {Label, EventParameter, Style}, Style a value you add to fxEnum (e.g. ButtonStyles); the Danger style uses
+            #         fxTheme.Colors.Danger). The button's OnSelect closes the modal (ctxShowConfirmationModal: false),
+            #         then runs the same Switch on ThisItem.EventParameter as Events below.
             # Size the instance from the wrapper by name: Parent on a component instance inside
             # this ManualLayout container does not return the container's size (it rendered 500 x 200).
             - XX_cmp_ConfirmationModal:
@@ -397,6 +439,18 @@ Screens:
 
       # DESIGN: spinner overlay slot. Library variant below; otherwise the project's overlay.
       # Keep: Visible: =ctxShowLoading, full screen, last child, fxSpinnerImage, SpinnerBG.
+      # Plain variant (no library):
+      #   - XX_con_Loading:                    GroupContainer ManualLayout; Visible: =ctxShowLoading;
+      #       Fill: =fxTheme.Colors.SpinnerBG; X: =0; Y: =0; Width: =Parent.Width; Height: =Parent.Height
+      #       Children:
+      #         - XX_img_LoadingSpinner:       Image
+      #             Image: =fxSpinnerImage
+      #             AccessibleLabel: =fxAppDefaults.Strings.Loading
+      #             TabIndex: =-1
+      #             Width: =fxAppDefaults.Layout.SpinnerSize
+      #             Height: =Self.Width
+      #             X: =(XX_con_Loading.Width - Self.Width) / 2
+      #             Y: =(XX_con_Loading.Height - Self.Height) / 2
       # Takes no AppTheme; the overlay colour comes from the theme.
       - XX_cmp_LoadingSpinner:
           Control: CanvasComponent

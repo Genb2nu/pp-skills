@@ -125,6 +125,35 @@ fnSaveRequest(scpRequest: typeRequest): Boolean = {
 
 Bad: a bare `Patch` followed by `If(!IsEmpty(Errors(…)), …)`; an `fnSave<Thing>` that returns `Void`, so the screen cannot tell whether it worked.
 
+### Sample data: a seed named formula, loaded once into a collection, saved with the same idiom
+Until the real table exists (a prototype, a demo), the app works on sample data the same way it will work on the table, so swapping in the table later changes only the loader and the save's target.
+
+```powerfx
+// App.Formulas: the seed. TODO: replace with {{APP}}_Requests when the table exists.
+fxSampleRequests = Table(
+    { Id: 1, Title: "Sample request 1", Status: fxEnum.RequestStatuses.Open },
+    { Id: 2, Title: "Sample request 2", Status: fxEnum.RequestStatuses.Closed }
+);
+// Loads once, so edits made in this session are kept.
+fnCollectRequests(): Void = { If(IsEmpty(colRequests), ClearCollect(colRequests, fxSampleRequests)) };
+// The save idiom, with the collection as the target.
+fnSaveRequest(scpRequest: typeRequest): Boolean = {
+    IfError(
+        Patch(colRequests, LookUp(colRequests, Id = scpRequest.Id), { Title: scpRequest.Title, Status: scpRequest.Status }),
+        fnPatchErrorFromErrorsObject(
+            JSON(ForAll(AllErrors As tmpError, { Message: tmpError.Message, Function: "Save request", Error: Text(tmpError.Kind) }),
+                JSONFormat.IgnoreUnsupportedTypes));
+        Notify(fxAppDefaults.Strings.Notifications.ErrorOccurred, NotificationType.Error, fxAppDefaults.NotificationTimeOut);
+        false,
+        Notify(fxAppDefaults.Strings.Notifications.RequestSubmitted, NotificationType.Success, fxAppDefaults.NotificationTimeOut);
+        true
+    )
+};
+```
+- Screens read the collection, never the seed, so they don't change when the table arrives.
+- Log failures as for a real save (one row per error, `Function` naming the action); a successful sample save logs nothing.
+- List the sample data as a `// TODO:` placeholder in your reply.
+
 ---
 
 ## Calling flows

@@ -27,7 +27,7 @@ fxTheme = {
     BorderRadius: { S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale },
     Spacing:      { '2XS': 1 * fxDesignScale, XS: 2 * fxDesignScale, S: 4 * fxDesignScale, M: 6 * fxDesignScale,
                     L: 8 * fxDesignScale, XL: 10 * fxDesignScale, '2XL': 12 * fxDesignScale, '3XL': 16 * fxDesignScale },
-    Other:        { PxToPtConversionFactor: 0.75 }
+    Other:        { PxToPtConversionFactor: 0.75, BorderWidth: 1 * fxDesignScale }
 };
 ```
 
@@ -42,8 +42,8 @@ Five groups, always these names (`Colors`, `Typography`, `BorderRadius`, `Spacin
 ### Build the colours from the project's palette
 1. Read the palette in the project's design system (`AGENTS.md` → *Design*).
 2. Name each token **as the design names it**, in `fxTheme` form: a step the design calls "Ocean 100" is `Ocean100`, "Stone 10" is `Stone10`. Never rename the design's colours to the example vocabulary.
-3. Load **only the colours the app uses**. In a project that uses the team library, the tokens the library reads count as used.
-4. Add the semantic aliases (`ScreenBG`, `Link`, `ModalBG`, `SpinnerBG` …) and point each at the design's step for that purpose.
+3. Load **only the colours the app uses**. In a project that uses the team library, the tokens the library reads count as used. A step named by an alias counts as used.
+4. Add the semantic aliases (`ScreenBG`, `Link`, `Action`, `Danger`, `ModalBG`, `SpinnerBG` …) and point each at the design's step for that purpose.
 5. No palette in the design and no answer when you ask: a throwaway prototype may use the example vocabulary below, marked as a placeholder.
 
 Why: each project has its own design system. A palette copied from the standard or from another project gives every app the same look and drifts from the project's real design.
@@ -87,7 +87,9 @@ Status steps work in pairs (example vocabulary; use the design's steps for the s
 | `10` | banner or badge background |
 | `50` | border and icon on that background |
 | `100` | the status colour itself (filled button, icon on white) |
-| `200` | text on a `10` background — this pairing passes contrast |
+| `200` | text on a `10` background |
+
+Text on a tint (badge or banner text on the `10` fill) is the darkest step of the same hue the design gives (`200` in the example vocabulary), and it must reach 4.5:1 contrast on the fill. If no step of that hue does, ask the design owner; never ship a pair that fails.
 
 ### **MUST** One `fxTheme` per app, passed straight to every component
 The app has one theme record. In a project that uses the team library, it also contains every token the library's `AppTheme` expects, alongside the project's own tokens. Every instance gets `AppTheme: =fxTheme`. Never build a second theme record or a projection of `fxTheme` for the library: two records drift apart on the next colour change.
@@ -110,7 +112,7 @@ AppTheme: =fxLibraryTheme
 
 If `compile_canvas` fails with an "unexpected error" that names no control, check these before anything else, and fix the real cause; never add a second theme:
 - a token the library's `AppTheme` expects is missing from `fxTheme` (read the expected shape from an instance inserted in Studio, then sync) — add it to `fxTheme`;
-- an empty record `={}` passed to a record input such as `ComponentStyle` — pass the fields you override, or the component's default record for an older library component, or leave the input unset on a component that reads `ComponentStyle` with `Coalesce`;
+- an empty record `={}` or `=Blank()` passed to a record input such as `ComponentStyle` — pass the fields you override, or the component's default record for an older library component, or leave the input unset on a component that reads `ComponentStyle` with `Coalesce`;
 - a table with different columns passed to a table input — pass exactly the declared columns with `ShowColumns` (as `fxCurrentUserMenuItems` does for `cmp_MenuHeader`).
 
 ### Semantic aliases
@@ -121,6 +123,8 @@ Aliases name a purpose and point at a ramp value. Prefer the alias where one exi
 |---|---|
 | `ScreenBG` | screen background |
 | `Link` | hyperlinks |
+| `Action` | primary actions (filled buttons, selected navigation) |
+| `Danger` | destructive actions (Leave without saving, Delete): the design's destructive colour, or else its error status colour |
 | `Email` | email addresses |
 | `Caption` | captions and small emphasis |
 | `ModalBG` | the semi-transparent overlay behind a modal |
@@ -172,13 +176,15 @@ RadiusTopLeft: =fxTheme.BorderRadius.Card
 
 Bad: `RadiusTopLeft: =fxTheme.BorderRadius.L` on every card, so a design change to the card radius means finding every card.
 
+A pill (a badge the design calls "full" or "pill") is not a scale step: set the radius to `Self.Height / 2` at the control, with no token.
+
 In a library project, keep the scale steps the library reads.
 
 ---
 
 ## Spacing
 
-Example scale (placeholder values and uses; the project's design sets both):
+Example scale (placeholder values and uses; the project's design sets both). If the design gives spacing values without names, name them `XS`, `S`, `M`, `L`, `XL`, `'2XL'` from the smallest up (add `'3XL'` and so on for more values).
 
 | Token | Value (× `fxDesignScale`) | Use |
 |---|---|---|
@@ -189,7 +195,7 @@ Example scale (placeholder values and uses; the project's design sets both):
 | `L` | 8 | between fields |
 | `XL` | 10 | between groups; button padding |
 | `'2XL'` | 12 | section and modal padding |
-| `'3XL'` | 16 | page padding; the default icon size (`pp-canvas-visuals`) |
+| `'3XL'` | 16 | page padding; the step that holds the default icon size, 16 (`pp-canvas-visuals`) |
 
 Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2XL'`.
 
@@ -197,9 +203,9 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 
 ## Other
 
-`Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
+`Other` holds cross-cutting constants that are not colour, type, radius or spacing: `PxToPtConversionFactor` and `BorderWidth`.
 
-The theme has no border-width or control-size tokens. `BorderThickness` is a literal (default `1`; the design may set another). Inside a component, a fixed size (an icon's width, a button's width) is a `ComponentStyle` default derived from a `Self.AppTheme` token (`Icon.Size: Self.AppTheme.Spacing.'3XL'`, `Button.Width: Self.AppTheme.Spacing.'3XL' * 5`), never a literal: a sealed component cannot read `fxDesignScale`, but the `fxTheme` the host passes already carries it (`component-contract.md`). At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the icon size, the design's spacing token (default `fxTheme.Spacing.'3XL'`, `pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
+`BorderWidth` is the border and divider width: default `1 * fxDesignScale`, or the design's value. Write `BorderThickness: =fxTheme.Other.BorderWidth` (inside a component, `Self.AppTheme.Other.BorderWidth`; a divider rectangle's height is the same token), never a literal. The theme has no control-size tokens. Inside a component, a fixed size (an icon's width, a button's width) is a `ComponentStyle` default derived from a `Self.AppTheme` token (`Icon.Size: Self.AppTheme.Spacing.'3XL'`, `Button.Width: Self.AppTheme.Spacing.'3XL' * 5`), never a literal: a sealed component cannot read `fxDesignScale`, but the `fxTheme` the host passes already carries it (`component-contract.md`). At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the icon size, the spacing token that holds the design's icon size (default 16 × `fxDesignScale`, `'3XL'` in the example scale; `pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
 
 ---
 
@@ -305,7 +311,7 @@ HtmlText: =$"<span style='color:#0F6CBD'>{ThisItem.Url}</span>"
 ```
 
 ### Use status ramps only for status
-If a button is green because green looks nice, the user reads it as "success". Use the primary or secondary ramp for emphasis, or add a token.
+If a button is green because green looks nice, the user reads it as "success". Use the `Action` alias (the design's primary-action colour) for emphasis, or add a token. A destructive action uses the `Danger` alias, even when it points at the error status colour, so the purpose stays readable.
 
 Good:
 ```powerfx

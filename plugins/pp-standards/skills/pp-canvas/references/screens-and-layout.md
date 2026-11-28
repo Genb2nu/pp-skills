@@ -8,7 +8,7 @@
 - Containers, not coordinates
 - Modals
 - Loading state
-- Navigation
+- Navigation (unsaved work, tappable gallery rows)
 
 ---
 
@@ -111,6 +111,8 @@ The roles flow is the project's own utility flow (flow standards: `pp-flows`, pl
 | Output | `error_message` | text | blank on success; the failure message otherwise |
 | Output | `user_roles` | text | JSON array of `{ "name": <role name>, "roleid": <GUID> }`, one per security role the user has |
 
+Pass the user ID as the flow declares its input: `fxUser.User` for a GUID input, `Text(fxUser.User)` for a text input.
+
 Why the hidden button:
 - Per Microsoft's canvas-apps skill (`references/PowerFxGuide.md`), never `Navigate` from the start screen's `OnVisible`. `OnVisible` calls `Select`; the `Navigate` lives in the button's `OnSelect`.
 - A button can be run again; Retry is `Select(SS_btn_Initialize)`.
@@ -133,6 +135,8 @@ Rules:
 
 ### Screens load data through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons
 Put them in a hidden `<Abbr>_conv_HiddenControls` container. `OnVisible` is `Select(<Abbr>_btn_Initialize)`; anything that reloads data (after a save, a filter change, a retry) calls `Select(<Abbr>_btn_RefreshData)`.
+
+`<Abbr>_btn_Initialize` resets the screen's context variables and `Reset`s every input (`Reset(RD_txt_Title); Reset(RD_dtp_DueDate); …`). Inputs keep what was typed on the last visit, so without the reset the next record opens showing the previous record's edits.
 
 Why: one place for the screen's load logic, callable again from anywhere on the screen, instead of the same `ClearCollect` copied into several `OnSelect`s.
 
@@ -165,8 +169,22 @@ scr_Thing
 - If the design caps the content width, the cap is `fxAppDefaults.Layout.MaxContainerWidth`.
 - Padding, gap and radius come from `fxTheme.Spacing` / `fxTheme.BorderRadius`, never a literal.
 - `FillPortions: 1` on a transparent `shp_Spacer` is the standard spacer.
+- An edit form is one input per field inside a card container, validated with `fnValidate<Thing>` and saved with `fnSave<Thing>` (`error-handling.md`), not the `Form` control.
 
 Why: absolute coordinates do not reflow, and every responsive rule depends on containers.
+
+### Navigation that moves with the breakpoint: one component, two instances, toggled by `fxIsMobileLayout`
+When the design puts navigation in different places per breakpoint (for example a bottom tab bar on phone and a side rail on tablet), build the navigation once as a component and place two instances, each shown on its own breakpoint:
+```text
+<Abbr>_conv_Screen               root, vertical
+├── <Abbr>_conh_Shell            horizontal, FillPortions: 1
+│   ├── <Abbr>_cmp_NavRail       Visible: !fxIsMobileLayout; fixed width (FillPortions: 0)
+│   └── <Abbr>_conv_Main         FillPortions: 1: header (per the design), then <Abbr>_conv_Content
+└── <Abbr>_cmp_TabBar            Visible: fxIsMobileLayout; fixed height (FillPortions: 0)
+```
+Both instances get the same inputs (`MenuItems: =fxCurrentUserMenuItems`, this screen's selected item, `IsMobileLayout: =fxIsMobileLayout`) and the same navigate handler (with the unsaved-work guard on screens with inputs, *Navigation*). A hidden instance takes no space in auto-layout.
+
+Why: one component keeps the destinations, icons and selected state in one place; two instances let each sit in its own place in the tree without moving controls at run time.
 
 ### A container whose `Height` is computed from its children never stretches them on the cross axis
 `Stretch` (`LayoutAlignItems.Stretch` on the container, or `AlignInContainer.Stretch` on a child) makes a child of a horizontal row as tall as the row. If the row's `Height` reads that child, the height feeds itself: the editor grows the row without end and Preview collapses it. Use `Start` or `Center` for those children, and stretch only a child whose height is not in the formula (an accent bar). This narrows Microsoft's "Stretch every child" default (`QAChecks.md` Check 7b; see *Where we differ* in `SKILL.md`).
@@ -302,14 +320,40 @@ Why: a spinner that never clears on the error path traps the user. Make sure `fa
 - Pass screen context with the third argument: `Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})`. Use a `gbl` only when several screens need the value.
 - `Back()` only where the user can arrive from exactly one place.
 
-### Guard unsaved work with `ctxIsDirty` and two hidden buttons
+### Guard unsaved work with `ctxIsDirty`, `ctxLeaveTarget` and two hidden buttons
 - Every input's `OnChange` sets `UpdateContext({ctxIsDirty: true})`. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
-- Back and Cancel both run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`.
-- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`) and Leave (`fxEnum.ModalActions.Leave`), styled per the design's button roles (default: Stay outline, Leave danger).
-- `<Abbr>_btn_Leave` clears `ctxIsDirty` and navigates; it is the screen's only exit, so the target is written once. The modal's `Events` handles Leave with `Select(<Abbr>_btn_Leave)`.
+- `<Abbr>_btn_Initialize` sets `ctxLeaveTarget` to the screen's default exit (where Back and Cancel go).
+- Every way out first sets `ctxLeaveTarget`, then runs `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`: Back and Cancel set the default exit, the app navigation sets the chosen destination (`UpdateContext({ctxLeaveTarget: gblSelectedMenu.TargetScreen})`). A navigation row with a `TargetLink` opens the link and does not leave the screen.
+- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`) and Leave (`fxEnum.ModalActions.Leave`), styled per the design's button roles (default: Stay outline, Leave in `fxTheme.Colors.Danger`).
+- `<Abbr>_btn_Leave` clears `ctxIsDirty` and runs `Navigate(ctxLeaveTarget, ScreenTransition.None)`; it is the only place the screen navigates away. The modal's `Events` handles Leave with `Select(<Abbr>_btn_Leave)`.
 
 The formulas are in [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
 
 Why: without the flag being set the guard never fires and edits are lost without a warning; with the guard in hidden buttons, Back, Cancel and the modal share one copy of it.
 
-Bad: a dirty flag that is only ever cleared; Cancel navigating with no guard; a separate exit modal per screen when the confirmation modal can carry Stay / Leave.
+Bad: a dirty flag that is only ever cleared; Cancel navigating with no guard; app navigation that navigates directly and skips the guard; a separate exit modal per screen when the confirmation modal can carry Stay / Leave.
+
+### A tappable gallery row is a transparent button over the row
+Make the last child of the gallery template a button sized to the template (`X: =0`, `Y: =0`, `Width: =Parent.TemplateWidth`, `Height: =Parent.TemplateHeight`), drawn transparent, that owns `OnSelect`. Its `Text` is the row's accessible name, built from `fxAppDefaults.Strings` and the row (a `Classic/Button` reads its name from `Text`; transparent text, fill and border colours, in every state, hide it). Keep a visible focus border from a theme token, and `TabIndex: =0`.
+
+```yaml
+- RL_btn_OpenRequest:                 # last child of the template
+    Control: Classic/Button
+    Properties:
+      Text: =fxAppDefaults.Strings.AccessibleLabels.OpenRequest & " " & ThisItem.Title
+      TabIndex: =0
+      OnSelect: =Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})
+      X: =0
+      Y: =0
+      Width: =Parent.TemplateWidth
+      Height: =Parent.TemplateHeight
+      Color: =Color.Transparent           # the same for HoverColor and PressedColor
+      Fill: =Color.Transparent            # the same for HoverFill and PressedFill
+      BorderColor: =Color.Transparent     # the same for HoverBorderColor and PressedBorderColor
+      FocusedBorderColor: =fxTheme.Colors.Action
+      BorderThickness: =0
+```
+
+Why: the whole row is one tap target with one name for screen readers, and the row's own labels and badges stay decorative. As the last child it sits on top of them.
+
+Bad: `OnSelect` on the gallery or on each label, so the row has no accessible name and parts of it don't respond; a visible button per row when the design shows none.
