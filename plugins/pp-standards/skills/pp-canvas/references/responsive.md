@@ -135,6 +135,27 @@ Bad:
       LayoutMinWidth: =0     # LayoutMinHeight left at 640: the bottom of the chart is cut off
 ```
 
+### No bare numbers in size and position formulas: write the value they depend on
+A width, height, offset or minimum reads from what it depends on: the container or parent (`Parent.Width`, `Parent.PaddingLeft`), a component instance (`HS_cmp_DataTile.Height`), or a named layout value (`fxAppDefaults.Layout.<Name>`, `fxTheme.Spacing.<Token>`). The number itself lives once, where the named value is defined (`fxAppDefaults.Layout`, a component's `ComponentStyle` default). A count such as `* 2` for two sides of a padding is fine.
+
+Why: `Parent.Width - 312` is unreadable — nobody can tell that 312 is the tile's width — and it silently breaks when the tile, the theme or `fxDesignScale` changes. `Parent.Width - HS_cmp_DataTile.Width` explains itself and follows every change.
+
+Good:
+```powerfx
+Width:  =Parent.Width - HS_cmp_DataTile.Width - Parent.LayoutGap
+Height: =Parent.Height - Parent.PaddingTop - Parent.PaddingBottom
+Width:  =If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ListMinWidth)
+Height: =HS_cmp_MenuHeader.Height + fxTheme.Spacing.'2XL' * 2
+```
+
+Bad:
+```powerfx
+Width:  =Parent.Width - 312              // what is 312?
+Height: =Parent.Height - 24
+Width:  =If(fxIsMobileLayout, Parent.Width, 368)
+Height: =96 + 24
+```
+
 ### No `X`/`Y` in a responsive screen, except on full-screen overlays
 Absolute coordinates do not reflow. Overlays (a `con_` manual container or the loading spinner) sit at `X: 0`, `Y: 0` and fill the screen.
 

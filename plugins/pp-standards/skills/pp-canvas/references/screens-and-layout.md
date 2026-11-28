@@ -148,6 +148,7 @@ scr_Thing
 - The header stays fixed; the content container owns the page scroll. An inner region (a bounded gallery) may scroll on its own.
 - Overlays (modal `con_` containers, the loading spinner) are screen-level siblings after the root. This differs from Microsoft's single-root rule on purpose (see *Where we differ* in `SKILL.md`); say so in every brief to Microsoft's builders.
 - Every container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (`responsive.md`).
+- A fixed-size child of an auto-layout container sets `FillPortions: =0`, as Microsoft's `references/LayoutGuide.md` requires; this includes a container child (an icon circle, a badge, a swatch), which otherwise stretches to share the row.
 - Starter file: [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
 - Content is capped at `fxAppDefaults.Layout.MaxContainerWidth` so it centres on wide monitors.
 - Padding, gap and radius come from `fxTheme.Spacing` / `fxTheme.BorderRadius`, never a literal.
@@ -183,6 +184,8 @@ Bad:
 ```
 
 In a vertical container the cross axis is the width, so `Stretch` there is safe and is still the default.
+
+Don't branch `AlignInContainer` on `fxIsMobileLayout` for a child whose height the container reads (`If(fxIsMobileLayout, AlignInContainer.Stretch, AlignInContainer.Start)`): it looks compliant, but the child still collapses. Use `AlignInContainer.Start` and give the phone case its width through `Width` (`If(fxIsMobileLayout, Parent.Width, …)`).
 
 ---
 

@@ -1,13 +1,16 @@
 // App.Formulas starter. Paste into App > Formulas.
 // Replace {{APP}}, {{ORG}}, {{PREFIX}}, {{PUBLISHER}}, then work through every `// TODO:`.
 // Keep the //-----Banner-----// sections and their order.
+// This file is a menu, not a set to copy whole: keep only what this app uses and add entries as features need them.
+// Entries marked "Feature:" are examples; delete each one that no feature in this app uses.
+// Before pasting, check the dependencies exist (app-formulas.md, "Check the dependencies first").
 
 //-----Configs-----//
 // Developer constants: text, formats, timeouts, layout numbers. Business settings go in fxConfig.
 fxAppDefaults = {
     App: {
         Name: "{{APP}}",
-        Logo: 'main_icon',          // TODO: app logo image (Media)
+        Logo: "",                   // TODO: add the logo to Media and reference it here, e.g. 'main_icon'
         Owner: "{{PUBLISHER}}",
         OwnerPreText: "Product of"
     },
@@ -21,14 +24,17 @@ fxAppDefaults = {
     },
     // Every pixel value is a Tablet-layout base value times fxDesignScale.
     Layout: {
-        BadgeHeight: 20 * fxDesignScale,
         MaxContainerWidth: 720 * fxDesignScale,
+        MenuMaxExpandedHeight: 320 * fxDesignScale,     // cmp_MenuHeader MaxExpandedHeight
+        ModalMaxWidth: 320 * fxDesignScale,
+        SpinnerSize: 48 * fxDesignScale,                // cmp_LoadingSpinner and the splash spinner
+        SubPageHeaderHeight: 48 * fxDesignScale,
+        Splash: { LogoSize: 120 * fxDesignScale },
+        // Feature: examples; keep only the ones a feature in this app uses.
+        BadgeHeight: 20 * fxDesignScale,
         ListMinWidth: 368 * fxDesignScale,
         MaxDetailContainerWidth: 344 * fxDesignScale,
-        ModalMaxWidth: 320 * fxDesignScale,
-        SubPageHeaderHeight: 48 * fxDesignScale,
-        MaxSummaryHeight: If(fxAppScreenSize = fxEnum.ScreenSizes.Desktop, 62.5, 166.5) * fxDesignScale,
-        Splash: { LogoSize: 120 * fxDesignScale, SpinnerSize: 48 * fxDesignScale }
+        MaxSummaryHeight: If(fxAppScreenSize = fxEnum.ScreenSizes.Desktop, 62.5, 166.5) * fxDesignScale
     },
     NotificationTimeOut: 5000,
     Roles: {
@@ -36,6 +42,7 @@ fxAppDefaults = {
         Admin: "{{ORG}}_{{APP}} Admin",
         Approver: "{{ORG}}_{{APP}} Approver"
     },
+    // Feature: only when a configurable text substitutes a value (here a word-count limit message).
     Placeholders: {
         WordCount: "{WordCount}"
     },
@@ -94,6 +101,8 @@ fxConfig = LookUp(
     Key = fxAppDefaults.EnvironmentVariables.ConfigKey
 );
 // TODO: derive parsed config values here once, e.g. fxConfigApproverEmails = Split(fxConfig.'Approver Emails', ";");
+// A standard column missing from this environment's table: derive it here once, tell the user, and read the derived name, e.g.
+// fxIsMaintenanceMode = false;   // TODO: add Maintenance Mode (Yes/No) to {{APP}}_Configs, then read fxConfig.'Maintenance Mode'
 
 //-----User Information-----//
 fxUser = LookUp(Users, 'Azure AD Object ID' = User().EntraObjectId);
@@ -135,7 +144,8 @@ fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.FAQ,  MenuIcon: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_FAQ,  TargetLink: "" }
 );
-fxCurrentUserMenuItems = Filter(fxMenuItems, IsVisible);
+// Only the columns cmp_MenuHeader's MenuItems declares (library-catalog.md): pass a table input exactly its columns.
+fxCurrentUserMenuItems = ShowColumns(Filter(fxMenuItems, IsVisible), MenuName, MenuIcon, TargetScreen, TargetLink);
 
 //-----Themes-----//
 // Sample palette. Swap the values for the brand; keep every group and token name.
@@ -220,6 +230,7 @@ fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
 
 //-----Regex-----//
 // Power Fx string escaping applies before the regex engine sees the pattern.
+// Feature: Word is an example (word counting); keep only the patterns this app uses.
 fxRegex = {
     Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*"
 };

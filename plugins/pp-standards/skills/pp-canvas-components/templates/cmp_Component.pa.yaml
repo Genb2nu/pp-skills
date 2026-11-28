@@ -9,14 +9,17 @@
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Fixed sizes (icon size, button width) are ComponentStyle defaults derived from Self.AppTheme tokens, never literals:
 #     the fxTheme the host passes already carries fxDesignScale.
-#   - Text controls get AccessibleLabel: =Self.Text. Classic controls multiply Size by PxToPtConversionFactor; modern controls do not.
+#   - Text controls get AccessibleLabel: =Self.Text where describe_control lists AccessibleLabel; Classic/Button does not
+#     (setting it fails the compile), so its Text is the label. Classic controls multiply Size by PxToPtConversionFactor;
+#     modern controls do not.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 ComponentDefinitions:
   cmp_Component:
     DefinitionType: CanvasComponent
     Description: Card with a title, an open icon and a row of action buttons. TODO - say what it is for in one sentence.
     AccessAppScope: false
-    AllowCustomization: false
+    # AllowCustomization is left out: it takes effect only on library components (an app component ignores it
+    # and warns). When the component moves to the library, set it per requirement (component-contract.md).
     CustomProperties:
       AppTheme:
         PropertyKind: Input
@@ -252,7 +255,6 @@ ComponentDefinitions:
                       Control: Classic/Button
                       Properties:
                         Text: =ThisItem.Label
-                        AccessibleLabel: =Self.Text
                         OnSelect: =cmp_Component.OnButtonSelect(ThisItem.EventParameter)
                         X: =0
                         Y: =0

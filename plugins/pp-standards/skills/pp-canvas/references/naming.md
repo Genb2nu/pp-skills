@@ -93,6 +93,8 @@ ForAll(colApprovals As tmpApproval, …)
 ```
 Bad: `With({a: …})`, `ForAll(colApprovals As x, …)`
 
+Exception: chart and SVG geometry uses short, commented names (`vbW`, `Scale`, `Data`), as `pp-canvas-visuals` → `references/charts.md` shows; a formula of nested geometry layers is unreadable with `tmp` on every name.
+
 ### A collection or context variable that belongs to one screen may carry its abbreviation
 Use it when two screens hold a similar value: `colADRequestsByStatus`, `ctxADTotalRequests`.
 

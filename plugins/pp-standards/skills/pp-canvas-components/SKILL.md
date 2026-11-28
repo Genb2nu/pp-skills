@@ -14,7 +14,7 @@ When editing an existing app, keep its existing names and component versions unl
 ## Must-follow rules
 
 ### Theme — [references/theme.md](references/theme.md)
-- **MUST** One `fxTheme` record in `App.Formulas` holds every colour, font, font size, radius and spacing value.
+- **MUST** One `fxTheme` record in `App.Formulas` holds every colour, font, font size, radius and spacing value. It holds every token the library's `AppTheme` expects and may carry extra project tokens; never a second theme record for the library.
 - **MUST** No colour literals (`RGBA`, `ColorValue`, hex, `Color.<Name>`) in screen or control properties; colours come from `fxTheme.Colors`. Only `Color.Transparent` is allowed.
 - The only accepted colour literals are the `fxTheme` record itself, a component's default `AppTheme` record, the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon.
 - Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius`; font and size from `fxTheme.Typography`.
@@ -26,7 +26,9 @@ When editing an existing app, keep its existing names and component versions unl
 - **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
 - **MUST** An instance sets every input it relies on; an omitted input is blank, not the component's default (Microsoft's `references/ControlGuide.md`: required properties must be provided).
 - A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (default 640 × 640).
-- Check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy. Library not in the app: ask the user; if it is unavailable, use standard controls marked `// TODO: replace with library cmp_<Name>` (catalog).
+- Follow the project's design: use the team component library only when the project uses it (project `AGENTS.md`; ask if it doesn't say). Then check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy. Library not in the app: ask the user; if it is unavailable, use standard controls marked `// TODO: replace with library cmp_<Name>` (catalog).
+- Library instances set every input `describe_control` lists as Required; older components get their default `ComponentStyle` record pasted from a Studio-inserted instance, never `={}`.
+- `compile_canvas` "unexpected error" with no control named: check for a library token missing from `fxTheme`, a `={}` record input, or a table input with different columns (`ShowColumns`) ([theme.md](references/theme.md)).
 - Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string.
 - **MUST** Components stay sealed: theme, style, layout, icons and data come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
@@ -40,6 +42,7 @@ When editing an existing app, keep its existing names and component versions unl
 - Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*` (`Show*` only for an input that shows or hides one part); enum outputs plural nouns; internal computed tables `*_Internal`, built only from inputs and read only inside the component through `Self`, never from another output by component name.
 - A `Table` input's default is literal rows; theme values are applied inside the component.
 - Every component and every custom property has a real Description (units, blank/0 meaning).
+- `AllowCustomization` is set per requirement, on library components only; app components leave it out.
 - `ComponentHeight` output whenever height depends on content; it and any "has data" output come from `CountRows` of the input, never a gallery's `AllItems` (Microsoft's `references/CreateGalleryLayout.md`).
 - Fixed sizes inside a component (icon size, button width, tap area) derive from `Self.AppTheme` tokens, never literals.
 - Events carry parameters when one event serves many items; actions (`Close`, `Clear`, `Focus`) for what the host triggers.
@@ -67,6 +70,6 @@ When editing an existing app, keep its existing names and component versions unl
 | Transparent fill as `Fill: =RGBA(0,0,0,0)` (`references/ControlGuide.md`) | `Color.Transparent` |
 | "Vary Themes … try dark themes, colored backgrounds" per screen (`references/DesignGuide.md`) | The look comes from the app's `fxTheme`; never invent a screen-local palette |
 | In a container height formula, write padding and gap "as the literal numbers you set on this container" (`references/QAChecks.md`) | Padding and gap are `fxTheme.Spacing` tokens; repeat the same token in the height formula, e.g. `=fxTheme.Spacing.M * 2 + lbl_Title.Height` |
-| Use `ModernButton`, `ModernTabList` for in-screen tabs and a row of `ModernButton`s for cross-screen navigation; don't rebuild `ModernTabList` from primitives (`references/ControlGuide.md`, `references/DesignGuide.md`) | Visible buttons, in-screen tabs and app navigation come from the component library (`cmp_Button`, `cmp_Tabs`, `cmp_MenuHeader`) so every app looks the same. Native controls where the catalog has no component, and inside gallery rows, where components can't go |
+| Use `ModernButton`, `ModernTabList` for in-screen tabs and a row of `ModernButton`s for cross-screen navigation; don't rebuild `ModernTabList` from primitives (`references/ControlGuide.md`, `references/DesignGuide.md`) | In a project that uses the component library, visible buttons, in-screen tabs and app navigation come from it (`cmp_Button`, `cmp_Tabs`, `cmp_MenuHeader`) so those apps look the same. Native controls where the catalog has no component, and inside gallery rows, where components can't go |
 
 When you pass styling to Microsoft's builder agents, give them `fxTheme` token references, not RGBA values or pixel literals.

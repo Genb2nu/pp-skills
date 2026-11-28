@@ -1,13 +1,19 @@
 # Screen starter for a feature screen.
 #   - Rename scr_Thing, then replace XX with the screen's abbreviation (naming.md) and add it
 #     to the //-----Screen Abbreviations-----// block in App.Formulas.
-#   - Replace Thing / Things in ctxSelectedThing, ctxThing, fnValidateThing, fnSaveThing, fnCollectThings.
+#   - Replace Thing / Things in ctxSelectedThing, ctxThing, fnValidateThing, fnSaveThing, fnCollectThings, fxEnum.MenuNames.Thing.
 #   - ComponentLibraryUniqueName: TODO: the component library's unique name in Dataverse.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Any formula containing ": " (records, // comments) is a |- block, or the YAML does not parse.
 #   - Every GroupContainer sets LayoutMinWidth/LayoutMinHeight to 0 (the defaults push containers wider).
 #   - The hidden buttons carry an AccessibleLabel naming their job, or the accessibility checker flags them.
 #     They are never shown, so these labels are not user-facing text from fxAppDefaults.
+#   - The cmp_ instances are the team component library. Use them only when the project uses the library;
+#     a project with its own design builds the header, buttons, modal and spinner to that design.
+#   - Library instances set every input describe_control lists as Required. Older library components need their
+#     default ComponentStyle record: paste it from an instance inserted in Studio (then sync), change only what
+#     you need, and never pass ={}.
+#   - Component instances in auto-layout containers set LayoutMinWidth/LayoutMinHeight to 0 (default 640 x 640).
 #
 # Tree:
 #   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData,
@@ -107,8 +113,13 @@ Screens:
                 ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                 Properties:
                   AppTheme: =fxTheme
+                  ComponentStyle: |-
+                    =// TODO: paste cmp_MenuHeader's default ComponentStyle record (Studio-inserted instance, then sync)
                   MenuItems: =fxCurrentUserMenuItems
-                  DisplayedMenuItem: =gblSelectedMenu
+                  DisplayedMenuItem: |-
+                    =// This screen's menu item. Blank (an empty circle) means the user's role doesn't include this screen.
+                    LookUp(fxCurrentUserMenuItems, MenuName = fxEnum.MenuNames.Thing)   // TODO: this screen's fxEnum.MenuNames member
+                  MaxExpandedHeight: =fxAppDefaults.Layout.MenuMaxExpandedHeight
                   OnChange: |-
                     =Set(gblSelectedMenu, Self.SelectedMenu);
                     If(
@@ -117,6 +128,8 @@ Screens:
                         Launch(gblSelectedMenu.TargetLink)
                     )
                   AlignInContainer: =AlignInContainer.Stretch
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
                   FillPortions: =0
                   Height: =Self.ComponentHeight
 
@@ -151,6 +164,8 @@ Screens:
                         # Guard unsaved work: ask before leaving when ctxIsDirty.
                         LeftIconOnSelect: =If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         AlignInContainer: =AlignInContainer.Stretch
+                        LayoutMinWidth: =0
+                        LayoutMinHeight: =0
                         FillPortions: =0
                         Height: =fxAppDefaults.Layout.SubPageHeaderHeight
 
@@ -229,8 +244,15 @@ Screens:
                             ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                             Properties:
                               AppTheme: =fxTheme
+                              ComponentStyle: |-
+                                =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
                               Text: =fxAppDefaults.Strings.Buttons.Cancel
                               ButtonType: =Self.ButtonTypes.PrimaryOutline
+                              DisplayMode: =DisplayMode.Edit
+                              Icon: =""
+                              IconPlacement: =""
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
                               FillPortions: =0
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
@@ -241,8 +263,15 @@ Screens:
                             ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                             Properties:
                               AppTheme: =fxTheme
+                              ComponentStyle: |-
+                                =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
                               Text: =fxAppDefaults.Strings.Buttons.Submit
                               ButtonType: =Self.ButtonTypes.PrimaryFilled
+                              DisplayMode: =DisplayMode.Edit
+                              Icon: =""
+                              IconPlacement: =""
+                              LayoutMinWidth: =0
+                              LayoutMinHeight: =0
                               FillPortions: =0
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
@@ -293,6 +322,10 @@ Screens:
                 ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                 Properties:
                   AppTheme: =fxTheme
+                  ComponentStyle: |-
+                    =// TODO: paste cmp_Modal's default ComponentStyle record (Studio-inserted instance, then sync)
+                  ButtonTypeStyles: |-
+                    =// TODO: paste cmp_Modal's default ButtonTypeStyles table (Studio-inserted instance, then sync)
                   Title: =ctxConfirmationModalDetails.ModalTitle
                   Subtitle: =""
                   Buttons: =ctxConfirmationModalDetails.Buttons
@@ -348,6 +381,7 @@ Screens:
           Properties:
             BackgroundColor: =fxTheme.Colors.SpinnerBG
             SpinnerImage: =fxSpinnerImage
+            SpinnerSize: =fxAppDefaults.Layout.SpinnerSize
             Visible: =ctxShowLoading
             X: =0
             Y: =0

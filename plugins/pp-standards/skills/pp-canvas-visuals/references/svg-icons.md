@@ -249,9 +249,9 @@ Microsoft's canvas layout policy asks for 44px in each interactive dimension for
 
 Good:
 ```powerfx
-// RD_img_Home: icon drawn at '3XL', tap area 44px (x fxDesignScale)
+// RD_img_Home: icon drawn at '3XL', tap area from the project's Layout value (TapTargetSize: 44 * fxDesignScale)
 Image:          =fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200)
-Width:          =44 * fxDesignScale
+Width:          =fxAppDefaults.Layout.TapTargetSize
 Height:         =Self.Width
 PaddingTop:     =(Self.Width - fxTheme.Spacing.'3XL') / 2     // same for all four sides
 AccessibleLabel: =fxAppDefaults.Strings.AccessibleLabels.Home  // the project's own string

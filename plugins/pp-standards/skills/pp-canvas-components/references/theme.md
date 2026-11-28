@@ -71,7 +71,29 @@ Status steps work in pairs:
 | `100` | the status colour itself (filled button, icon on white) |
 | `200` | text on a `10` background — this pairing passes contrast |
 
-Library components read ramp tokens by name, so the app's `fxTheme` must contain every token name the library reads, or those components render blank. The standard names above are the target for the component library. A library version that still reads older token names needs those names in the project's own `fxTheme` until the library is updated — keep them in the project, never in this standard.
+### **MUST** One `fxTheme` per app, passed straight to every component
+The app has one theme record. It contains every token the component library's `AppTheme` expects, and may carry extra project tokens beyond those (accent ramps, a project status ramp). Every instance gets `AppTheme: =fxTheme`. Never build a second theme record or a projection of `fxTheme` for the library: two records drift apart on the next colour change.
+
+Why: library components read tokens by name, so a token the library expects but `fxTheme` lacks renders blank. Extra tokens do no harm. The standard names above are the target for the library; a library version that still reads older token names needs those names added to the project's `fxTheme` until the library is updated — keep them in the project, never in this standard.
+
+Good:
+```powerfx
+// App.Formulas: every library token, plus the project's own
+fxTheme = { Colors: { Primary100: …, Neutral00: …, Teal100: … /* project token */ }, … };
+// every instance
+AppTheme: =fxTheme
+```
+
+Bad:
+```powerfx
+fxLibraryTheme = { Colors: { Primary100: fxTheme.Colors.Primary100, … }, … };   // a second theme
+AppTheme: =fxLibraryTheme
+```
+
+If `compile_canvas` fails with an "unexpected error" that names no control, check these before anything else, and fix the real cause; never add a second theme:
+- a token the library's `AppTheme` expects is missing from `fxTheme` (read the expected shape from an instance inserted in Studio, then sync) — add it to `fxTheme`;
+- an empty record `={}` passed to a record input such as `ComponentStyle` — pass the fields you override, or the component's default record for an older library component, or leave the input unset on a component that reads `ComponentStyle` with `Coalesce`;
+- a table with different columns passed to a table input — pass exactly the declared columns with `ShowColumns` (as `fxCurrentUserMenuItems` does for `cmp_MenuHeader`).
 
 ### Semantic aliases
 

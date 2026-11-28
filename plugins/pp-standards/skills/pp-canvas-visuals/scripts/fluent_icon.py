@@ -18,6 +18,7 @@ Standard library only. Icons: https://github.com/microsoft/fluentui-system-icons
 """
 import argparse
 import re
+import socket
 import sys
 import urllib.error
 import urllib.request
@@ -45,8 +46,19 @@ def folder_candidates(w):
 
 
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=20) as r:
-        return r.read().decode("utf-8")
+    """Download url, retrying once on a timeout or network error (404s are not retried)."""
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                return r.read().decode("utf-8")
+        except urllib.error.HTTPError:
+            raise
+        except (urllib.error.URLError, socket.timeout, TimeoutError) as e:
+            if attempt == 2:
+                sys.exit(
+                    f"Download failed twice ({e}):\n  {url}\n"
+                    "Download the icon by hand instead (svg-icons.md, \"By hand\")."
+                )
 
 
 def convert(svg):

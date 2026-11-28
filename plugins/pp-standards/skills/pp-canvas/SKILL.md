@@ -19,7 +19,7 @@ When editing an existing app, keep its existing names and patterns unless asked 
 2. **One home per fact.** If a value appears in two places, make it a named formula.
 3. **Every failure is recorded** in the error log table, and the user is told.
 4. **One screen set for every device.** Responsive by default.
-5. **Reuse the component library before building a control from scratch.**
+5. **Follow the project's design.** Use the team component library only when the project uses it (project `AGENTS.md`); then reuse it before building a control from scratch.
 
 ## Must-follow rules
 
@@ -32,12 +32,14 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - Screen controls `<Abbr>_<type>_<PascalName>` (`RD_btn_Submit`); controls inside components `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`), because control names are unique across the whole app.
 - Canonical type prefixes: `conv` `conh` `con` `lbl` `btn` `ico` `img` `htm` `shp` `galv` `galh` `galf` `txt` `dd` `cbo` `dtp` `chk` `tgl` `rdo` `sld` `tmr` `frm` `cmp`.
 - No default names (`Text1`, `Container2`).
-- Variables `gbl` / `ctx` / `col` + PascalCase; inside a component `var`; `With`/`As` names `tmp`.
+- Variables `gbl` / `ctx` / `col` + PascalCase; inside a component `var`; `With`/`As` names `tmp` (chart and SVG geometry: short commented names).
 - Named formulas `fx`, functions `fn` with a declared return type, parameters `scp`, types `type`.
 - Components `cmp_PascalCase`.
 
 ### App.Formulas and app setup — [references/app-formulas.md](references/app-formulas.md)
 - **MUST** No `App.OnStart`. Use named formulas, functions and the splash screen.
+- The `App.Formulas` template and reference are a menu: load only what this app uses, and add entries as features need them.
+- Before setting up an app, list its dependencies (config table and columns, roles flow, Errors table, logo, splash and home screens), check which exist, ask the user for the missing ones, and keep the app compiling with `// TODO:` placeholders.
 - **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`.
 - Business settings come from `fxConfig` (the config table row for this environment).
 - `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.
@@ -77,6 +79,7 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - **MUST** Release every desktop `LayoutMinWidth` on phone, including the default minimums of containers and modern controls.
 - A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (its default minimum is 640 × 640).
 - Branch at the property that differs (`If(fxIsMobileLayout, …)`), as high in the tree as possible.
+- No bare numbers in size and position formulas: write the value they depend on (`Parent.Width - cmp_DataTile.Width`, `fxAppDefaults.Layout.<Name>`), never `Parent.Width - 312`.
 
 ## When you are… read…
 
@@ -104,7 +107,7 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 
 Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, the library components to use, and that every confirmation is `cmp_Modal`, not `Confirm()`. State the screen structure explicitly: the root does not scroll, `<Abbr>_conv_Content` under the fixed header owns the scroll, and the modal `con_` containers and the loading spinner are screen-level siblings after the root. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
 
-Before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, ask the user to import the component library in Studio. Only if the user says it is unavailable, build with standard controls: put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in, give each a width budget (`Width: =If(fxIsMobileLayout, Parent.Width, <fxAppDefaults.Layout value>)`, Microsoft's `QACHK-ACTION-LABEL-FIT`), and list the stand-ins in your reply.
+In a project that uses the team component library, before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. A project with its own design builds these to that design. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, ask the user to import the component library in Studio. Only if the user says it is unavailable, build with standard controls: put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in, give each a width budget (`Width: =If(fxIsMobileLayout, Parent.Width, <fxAppDefaults.Layout value>)`, Microsoft's `QACHK-ACTION-LABEL-FIT`), and list the stand-ins in your reply.
 
 ## Where we differ from Microsoft's canvas-app skill
 

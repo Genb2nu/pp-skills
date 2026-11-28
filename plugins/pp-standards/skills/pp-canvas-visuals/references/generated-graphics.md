@@ -169,7 +169,7 @@ Nothing more is needed, and it stays native.
 Good:
 ```powerfx
 RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
-RD_shp_Divider.Height: =2
+RD_shp_Divider.Height: =fxAppDefaults.Layout.DividerHeight   // the project's own Layout value, e.g. 2 * fxDesignScale
 ```
 
 Bad:
@@ -283,7 +283,7 @@ Good:
 // RD_htm_StatusBadgeWidthCalc — inside the badge's parent, transparent text
 AutoHeight: =true
 Color:      =Color.Transparent
-Width:      =500                  // wider than any text height, never visible
+Width:      =Parent.Width         // wider than any line of text; never visible
 Font:       =RD_lbl_StatusBadge.Font
 Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor
 // the div inherits font and size from the control; CSS needs a number for the weight

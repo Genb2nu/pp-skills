@@ -3,6 +3,9 @@
 # screen's OnVisible; OnVisible selects the hidden SS_btn_Initialize instead.
 # Retry from anywhere with Select(SS_btn_Initialize).
 # Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
+# Library instances set every input describe_control lists as Required. If the project does not use the
+# team component library, build the Retry button to the project's design instead.
+# The hidden SS_btn_Initialize carries an AccessibleLabel naming its job, or the accessibility checker flags it.
 # Studio drops these # comments; notes that must stay with the app are // comments inside the formulas.
 Screens:
   scr_Splash:
@@ -24,6 +27,7 @@ Screens:
             - SS_btn_Initialize:
                 Control: ModernButton
                 Properties:
+                  AccessibleLabel: ="Initialize app"
                   OnSelect: |-
                     =// Roles load first. If the roles call fails or times out, log it, stay on the
                     // splash and show the error with Retry; never route to scr_NonAuthorized
@@ -102,7 +106,7 @@ Screens:
                   AccessibleLabel: =fxAppDefaults.Strings.Loading
                   Visible: =!ctxRolesLoadFailed
                   FillPortions: =0
-                  Width: =fxAppDefaults.Layout.Splash.SpinnerSize
+                  Width: =fxAppDefaults.Layout.SpinnerSize
                   Height: =Self.Width
             # Shown only when the roles call failed; Retry runs the start-up again.
             - SS_lbl_RolesLoadFailed:
@@ -125,8 +129,17 @@ Screens:
                 Properties:
                   Visible: =ctxRolesLoadFailed
                   AppTheme: =fxTheme
+                  # Older library component: ComponentStyle is required. Paste its default record from an
+                  # instance inserted in Studio (then sync) and change only what you need; never ={}.
+                  ComponentStyle: |-
+                    =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
                   Text: =fxAppDefaults.Strings.Buttons.Retry
                   ButtonType: =Self.ButtonTypes.PrimaryFilled
+                  DisplayMode: =DisplayMode.Edit
+                  Icon: =""
+                  IconPlacement: =""
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
                   FillPortions: =0
                   Width: =Self.CalculatedButtonWidth
                   Height: =Self.CalculatedButtonHeight

@@ -445,3 +445,5 @@ Width:  =550
 Height: =700
 LayoutMinWidth: =0       // LayoutMinHeight left at 640
 ```
+
+Reviewers see the chart component first on the Components tab, at its own default size and its default `AppTheme` (Phone-layout values). Check every chart there with its default inputs; if axis labels overlap, enlarge the component's own default `Width` and `Height` until they don't. Instances still size from their card.

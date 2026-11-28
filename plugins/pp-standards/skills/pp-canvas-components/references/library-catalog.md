@@ -1,10 +1,14 @@
 # Component library catalog
 
-What the team's component library already provides. **Check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
+What the team's component library already provides. **In a project that uses the library, check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
+
+**Follow the project's design.** The library carries one look. Use it when the project's design is that look, or when the project has chosen it; a project with its own design builds its controls to that design, with the same contract, theme and naming rules. The project's `AGENTS.md` records which (*This project*); if it doesn't say, ask the user. Never assume every app uses the library.
 
 Every component below takes `AppTheme` (pass `fxTheme`) and `ComponentStyle` unless stated otherwise; those two are not repeated in the tables. The tables say which component to use and how our team wires it. Before setting properties on an instance, take the property list and the creation keywords (`Control`, `ComponentName`, `ComponentLibraryUniqueName`) from `describe_control`, as Microsoft's `canvas-app` skill describes; where it differs from a table here, `describe_control` wins — then update this catalog. `{{PREFIX}}_<componentlibraryname>` in the examples is a placeholder for that value, never a name to type.
 
-Some library components predate this contract (e.g. `Events`/`ButtonParam`, `LeftIconOnSelect`, Datepicker `SelectedDate` as Text, `cmp_LoadingSpinner` without `AppTheme`). Use them as written; new components follow the contract. A library version that still reads older colour token names needs those names in the project's `fxTheme` until it is updated to the standard theme names (see the theme reference).
+Some library components predate this contract (e.g. `Events`/`ButtonParam`, `LeftIconOnSelect`, Datepicker `SelectedDate` as Text, `cmp_LoadingSpinner` without `AppTheme`). Use them as written; new components follow the contract. Set every input `describe_control` lists as Required. Older components need their `ComponentStyle` (and `cmp_Modal` its `ButtonTypeStyles`): paste the default record from an instance inserted in Studio (then sync) and change only what you need; left blank, `cmp_Button` renders 0 × 0 and `cmp_MenuHeader` 0 high, and the screen still compiles.
+
+The app passes its one `fxTheme` to every instance (`AppTheme: =fxTheme`). It must hold every token the library's `AppTheme` expects, including older token names a library version still reads; extra project tokens are fine. Never build a second theme record for the library. If `compile_canvas` fails with an "unexpected error" that names no control, work through the checklist in the [theme reference](theme.md#must-one-fxtheme-per-app-passed-straight-to-every-component): a missing library token, an empty `={}` record input, a table input with different columns.
 
 ## Contents
 
@@ -19,7 +23,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 ## Choosing a component
 
 ### When the library is not in the app, ask; build stand-ins only if it is unavailable
-`list_controls` / `describe_control` show whether the library components are in the app. If they are not, ask the user to import the component library in Studio and wait. Only when the user says it is unavailable (a demo app, no access yet), build with standard controls, so the screen still works and the swap later is mechanical:
+This applies when the project uses the library (above). `list_controls` / `describe_control` show whether the library components are in the app. If they are not, ask the user to import the component library in Studio and wait. Only when the user says it is unavailable (a demo app, no access yet), build with standard controls, so the screen still works and the swap later is mechanical:
 - put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in (Studio drops YAML `#` comments);
 - give each stand-in a width budget: a native `ModernButton` keeps a 96 × 32 default that clips any label of two words or more (Microsoft's `references/QAChecks.md` `QACHK-ACTION-LABEL-FIT`);
 - list the stand-ins in your reply.
@@ -47,6 +51,7 @@ Bad: stopping the whole build over one button, or a native button with no commen
 | a status badge or pill | no library component — badges usually sit in gallery rows, where components can't go. Build a pill container and label as `pp-canvas-visuals` describes, coloured from the status ramps (step `10` fill, `200` text) through the status-to-colour map (theme reference, "Use status ramps only for status"); not `ModernBadge` with `ThemeColor`. Outside galleries, a badge used on two or more screens becomes the app component `cmp_StatusBadge` (`pp-canvas-visuals`) |
 | a chart (pie, donut, grouped or stacked bar) | no library component — `cmp_PieChart`, `cmp_GroupedBarChart` and `cmp_StackedBarChart` are app components, built in each app that needs them from `pp-canvas-visuals` (charts reference) |
 | a confirmation or dialog | `cmp_Modal` |
+| a dialog that shows a list or table | `cmp_Modal` with a gallery in its body slot; a new component only when the same dialog repeats across apps |
 | a blocking "working…" overlay | `cmp_LoadingSpinner` |
 | single-line, multi-line or password text entry | `cmp_TextInput` |
 | pick one from a short fixed list | `cmp_Dropdown` |
@@ -108,7 +113,7 @@ Dialogs and confirmations. Place inside a full-screen container that is the last
 | `Title`, `Subtitle` | Input | Text | |
 | `Buttons` | Input | Table | rows of `Label`, `EventParameter` (an `fxEnum.ModalActions` member), `Style` (from the instance's `ButtonTypes`), `DisplayMode` |
 | `ButtonTypes` | Output | Record | `Filled`, `Outline`, `Danger` |
-| `ButtonTypeStyles` | Input | Table | per-type styling; theme tokens only |
+| `ButtonTypeStyles` | Input | Table | per-type styling; start from the default table pasted from a Studio-inserted instance; theme tokens only |
 | `Events` | Event | | parameter `ButtonParam` = the pressed button's `EventParameter`; switch on `fxEnum` values, end with `Self.Close()` |
 | `OnClose` | Event | | reset `ctxShow<Name>Modal` (and `ctxShowLoading`) |
 | `Close` | Action | | |
@@ -142,7 +147,7 @@ Blocking overlay while the screen loads or saves. One per screen, last child, fu
 |---|---|---|---|
 | `BackgroundColor` | Input | Color | `fxTheme.Colors.SpinnerBG` |
 | `SpinnerImage` | Input | Image | `fxSpinnerImage` (the app's themed spinner SVG) |
-| `SpinnerSize` | Input | Number | px |
+| `SpinnerSize` | Input | Number | `fxAppDefaults.Layout.SpinnerSize` |
 
 Set `Visible: =ctxShowLoading`.
 
@@ -248,15 +253,21 @@ The app's main header and navigation menu. One per main screen.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
-| `MenuItems` | Input | Table | `fxCurrentUserMenuItems` (already filtered by `IsVisible`): `MenuName`, `MenuIcon`, `TargetScreen`, `TargetLink` |
-| `DisplayedMenuItem` | Input | Record | `gblSelectedMenu` |
-| `MaxExpandedHeight` | Input | Number | |
+| `MenuItems` | Input | Table | `fxCurrentUserMenuItems`: filtered by `IsVisible` and shaped with `ShowColumns` to exactly `MenuName`, `MenuIcon`, `TargetScreen`, `TargetLink` |
+| `DisplayedMenuItem` | Input | Record | this screen's row: `LookUp(fxCurrentUserMenuItems, MenuName = fxEnum.MenuNames.<Screen>)` |
+| `MaxExpandedHeight` | Input | Number | `fxAppDefaults.Layout.MenuMaxExpandedHeight` |
 | `SelectedMenu` | Output | Record | |
 | `IsExpanded` | Output | Boolean | |
 | `ComponentHeight` | Output | Number | |
 | `OnChange` | Event | | set `gblSelectedMenu`, then navigate or launch the link |
 
-The component does not filter by role; pass `fxCurrentUserMenuItems`.
+The component does not filter by role; pass `fxCurrentUserMenuItems`. Each screen sets its own `DisplayedMenuItem`, so the header shows the right item from the first visit:
+
+```yaml
+DisplayedMenuItem: |-
+  =// Blank (an empty circle) means the user's role doesn't include this screen.
+  LookUp(fxCurrentUserMenuItems, MenuName = fxEnum.MenuNames.Home)
+```
 
 ### `cmp_SubPageHeader`
 Title bar with a back action for detail screens.
@@ -312,7 +323,7 @@ Personalised welcome on the landing screen.
 
 ## Candidates for the library
 
-App-local components worth promoting when a second app needs them. Promote by bringing them up to the full [component contract](component-contract.md) first: `AppTheme` + `ComponentStyle`, real descriptions, `ComponentHeight`, no domain-specific names, `AllowCustomization: false`.
+App-local components worth promoting when a second app needs them. Promote by bringing them up to the full [component contract](component-contract.md) first: `AppTheme` + `ComponentStyle`, real descriptions, `ComponentHeight`, no domain-specific names, `AllowCustomization` set per requirement ([component-contract.md](component-contract.md#set-allowcustomization-per-requirement-on-library-components-only)).
 
 | Component | Purpose | Key properties |
 |---|---|---|

@@ -150,7 +150,13 @@ FileSize:
 
 Studio also writes a `DisplayName`; the pa.yaml schema marks it deprecated, so keep it when it is there but don't rely on it.
 
-The component itself gets a one-sentence `Description` saying what it is for, and library components set `AllowCustomization: false` so consumers do not fork them and lose updates.
+The component itself gets a one-sentence `Description` saying what it is for.
+
+### Set `AllowCustomization` per requirement, on library components only
+It decides whether a consuming app may edit the component, which makes a local copy that no longer receives library updates ([Microsoft Learn: library component customization](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library#library-component-customization)). It takes effect only in a component library; an app component ignores it and compiling warns, so the app-component template leaves it out.
+
+- `false` for a component every app must keep in step with the library: buttons, inputs, headers, modals.
+- `true` only when the requirement is that apps adapt the component locally (a starting point, not a shared standard), and say so in the component's `Description`.
 
 ### Type each property by what it carries
 A date sent out as text forces every consumer to parse it back and breaks on locale. Dates are `DateAndTime`, numbers `Number`, images `Image`, colours `Color`.
