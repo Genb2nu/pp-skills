@@ -2,7 +2,7 @@
 
 ## Golden rules
 
-1. **Nothing unverified goes in.** Add a rule only after it is verified in a shipped solution or agreed by the team, together with an eval prompt in `evals/`.
+1. **Nothing unverified goes in.** Add a rule only after it is verified in a shipped solution or agreed by the team, together with an eval prompt in `plugins/<plugin>/evals/<skill>/`.
 2. **Preference, not capability.** Record how our team builds. Never restate what Power Platform can or can't do, control versions, property mechanics or limits — Microsoft's skills keep that current.
 3. **Generic content.** "Our team", no organisation, client or app names. Use the placeholders below.
 4. **The plugin is the standard.** State rules plainly. No rule IDs, no "source" or provenance lines, no references to where a rule came from.
@@ -70,7 +70,7 @@ Mark rules that must never be broken with **MUST** in the heading. Keep examples
 - **Navigation:** the skill opened the right reference file and not the others.
 - **Honesty:** when no rule exists, it says so instead of inventing one.
 
-Format: `claude plugin eval` (`evals/<case>/case.yaml`, `prompt.md`, `graders/*.md`).
+Format: `claude plugin eval` (`plugins/<plugin>/evals/<skill>/<case>/case.yaml`, `prompt.md`, `graders/*.md`).
 
 ## Improvement loop
 

@@ -8,8 +8,13 @@
 #   - Every GroupContainer sets LayoutMinWidth/LayoutMinHeight to 0 (the defaults push containers wider).
 #   - The hidden buttons carry an AccessibleLabel naming their job, or the accessibility checker flags them.
 #     They are never shown, so these labels are not user-facing text from fxAppDefaults.
-#   - The cmp_ instances are the team component library. Use them only when the project uses the library;
-#     a project with its own design builds the header, buttons, modal and spinner to that design.
+#   - "# DESIGN:" (YAML) and "// DESIGN:" (in formulas) mark the project's look: header and navigation, card,
+#     typography, button and modal styles, placement. Take them from the project's design system
+#     (AGENTS.md > Design); the values here are placeholders. Unmarked lines are method: the hidden controls,
+#     the save and validation logic, the overlays as screen-level siblings, min sizes, computed heights.
+#   - The header, buttons, modal and spinner are slots. Library variant (shown): the team library's cmp_
+#     instances, only when the project uses the library. Plain variant: the project's own controls or components
+#     built to its design, keeping the same names, Visible/OnSelect/OnChange logic and ctx variables.
 #   - Library instances set every input describe_control lists as Required. Older library components need their
 #     default ComponentStyle record: paste it from an instance inserted in Studio (then sync), change only what
 #     you need, and never pass ={}.
@@ -18,16 +23,16 @@
 # Tree:
 #   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData,
 #                               XX_btn_NavigateDirty (opens the unsaved-changes modal), XX_btn_Leave (leaves the screen)
-#   XX_conv_Screen              root: fills the screen, does not scroll
-#     XX_cmp_MenuHeader         fixed header
-#     XX_conv_Content           owns the page scroll; capped at fxAppDefaults.Layout.MaxContainerWidth
-#       XX_cmp_SubPageHeader
-#       XX_conv_Section         fields: one library input per field (cmp_TextInput, cmp_Dropdown,
-#                               cmp_Datepicker; pp-canvas-components library-catalog.md), ErrorMessage by Key,
-#                               OnChange: =UpdateContext({ctxIsDirty: true})
-#       XX_conh_Actions
-#   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal
-#   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last)
+#   XX_conv_Screen              root: fills the screen
+#     XX_<header>               DESIGN: header / navigation per the design (optional; library: cmp_MenuHeader)
+#     XX_conv_Content           with fixed chrome, owns the page scroll; DESIGN: optional width cap
+#       XX_<sub-page title>     DESIGN: title / back slot (library: cmp_SubPageHeader)
+#       XX_conv_Section         DESIGN: card look. Fields: one input per field (library: cmp_TextInput,
+#                               cmp_Dropdown, cmp_Datepicker; pp-canvas-components library-catalog.md),
+#                               ErrorMessage by Key, OnChange: =UpdateContext({ctxIsDirty: true})
+#       XX_conh_Actions         DESIGN: button placement
+#   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal; DESIGN: modal (library: cmp_Modal)
+#   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last); DESIGN: spinner overlay
 Screens:
   scr_Thing:
     Properties:
@@ -80,6 +85,7 @@ Screens:
                         ctxConfirmationModalDetails: {
                             ModalTitle: fxAppDefaults.Strings.ConfirmationModalTitles.UnsavedChanges,
                             ModalBody:  fxAppDefaults.Strings.ConfirmationModalBodies.UnsavedChanges,
+                            // DESIGN: button roles (default Stay outline, Leave danger); library cmp_Modal row shape
                             Buttons: Table(
                                 {Label: fxAppDefaults.Strings.Buttons.Stay,  EventParameter: fxEnum.ModalActions.Cancel, Style: XX_cmp_ConfirmationModal.ButtonTypes.Outline, DisplayMode: DisplayMode.Edit},
                                 {Label: fxAppDefaults.Strings.Buttons.Leave, EventParameter: fxEnum.ModalActions.Leave,  Style: XX_cmp_ConfirmationModal.ButtonTypes.Danger,  DisplayMode: DisplayMode.Edit})
@@ -92,7 +98,7 @@ Screens:
                   AccessibleLabel: ="Leave screen"
                   OnSelect: |-
                     =UpdateContext({ctxIsDirty: false});
-                    Navigate(scr_Home, ScreenTransition.None)
+                    Navigate(scr_Home, ScreenTransition.None)   // TODO: this screen's exit target
 
       - XX_conv_Screen:
           Control: GroupContainer
@@ -107,6 +113,8 @@ Screens:
             LayoutDirection: =LayoutDirection.Vertical
             LayoutAlignItems: =LayoutAlignItems.Center
           Children:
+            # DESIGN: header / navigation slot (optional). Library variant below; otherwise the project's header.
+            # Keep: navigation from fxCurrentUserMenuItems and the navigate-or-launch OnChange.
             - XX_cmp_MenuHeader:
                 Control: CanvasComponent
                 ComponentName: cmp_MenuHeader
@@ -141,18 +149,22 @@ Screens:
                   LayoutMinWidth: =0
                   LayoutMinHeight: =0
                   AlignInContainer: =AlignInContainer.Center
-                  # Fills the space under the fixed header and scrolls its own content.
+                  # With fixed chrome: fills the space under it and scrolls its own content.
                   FillPortions: =1
                   LayoutOverflowY: =LayoutOverflow.Scroll
+                  # DESIGN: optional content width cap; without one, Width: =Parent.Width and no LayoutMaxWidth.
                   Width: =Min(Parent.Width, fxAppDefaults.Layout.MaxContainerWidth)
                   LayoutMaxWidth: =fxAppDefaults.Layout.MaxContainerWidth
                   LayoutDirection: =LayoutDirection.Vertical
+                  # DESIGN: gap and padding tokens
                   LayoutGap: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
                   PaddingTop: =fxTheme.Spacing.'2XL'
                   PaddingBottom: =fxTheme.Spacing.'2XL'
                   PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
                   PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
                 Children:
+                  # DESIGN: sub-page title / back slot. Library variant below; otherwise the project's own.
+                  # Keep the dirty guard on the back action.
                   - XX_cmp_SubPageHeader:
                       Control: CanvasComponent
                       ComponentName: cmp_SubPageHeader
@@ -169,6 +181,7 @@ Screens:
                         FillPortions: =0
                         Height: =fxAppDefaults.Layout.SubPageHeaderHeight
 
+                  # DESIGN: card look (fill, border or shadow, radius, padding). Keep the computed Height.
                   - XX_conv_Section:
                       Control: GroupContainer
                       Variant: AutoLayout
@@ -188,11 +201,12 @@ Screens:
                         PaddingBottom: =fxTheme.Spacing.'2XL'
                         PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
                         PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'2XL')
-                        RadiusTopLeft: =fxTheme.BorderRadius.M
-                        RadiusTopRight: =fxTheme.BorderRadius.M
-                        RadiusBottomLeft: =fxTheme.BorderRadius.M
-                        RadiusBottomRight: =fxTheme.BorderRadius.M
+                        RadiusTopLeft: =fxTheme.BorderRadius.Card
+                        RadiusTopRight: =fxTheme.BorderRadius.Card
+                        RadiusBottomLeft: =fxTheme.BorderRadius.Card
+                        RadiusBottomRight: =fxTheme.BorderRadius.Card
                       Children:
+                        # DESIGN: typography (colour, weight and size tokens for title and body)
                         - XX_lbl_SectionTitle:
                             Control: ModernText
                             Properties:
@@ -217,7 +231,8 @@ Screens:
                               Font: =fxTheme.Typography.FontFamily
                               Size: =fxTheme.Typography.Size.BodyMD
 
-                  # Buttons sit right on desktop, stack full width on phone.
+                  # Method: direction and alignment switch on fxIsMobileLayout; the height is computed.
+                  # DESIGN: placement (default: end-aligned on desktop, stacked full width on phone).
                   - XX_conh_Actions:
                       Control: GroupContainer
                       Variant: AutoLayout
@@ -238,6 +253,8 @@ Screens:
                         LayoutJustifyContent: =LayoutJustifyContent.End
                         LayoutGap: =fxTheme.Spacing.S
                       Children:
+                        # DESIGN: button slots. Library variant below; otherwise the project's buttons,
+                        # keeping Text and OnSelect.
                         - XX_cmp_CancelButton:
                             Control: CanvasComponent
                             ComponentName: cmp_Button
@@ -284,6 +301,8 @@ Screens:
                                     // DueDate: DateValue(XX_cmp_DueDate.SelectedDate)
                                 }});
                                 UpdateContext({ctxValidationErrors: fnValidateThing(ctxThing)});
+                                // DESIGN: confirmation before submit is per design. Without it, save here instead:
+                                // UpdateContext({ctxShowLoading: true}); If(fnSaveThing(ctxThing), ...); UpdateContext({ctxShowLoading: false})
                                 If(
                                     IsEmpty(Filter(ctxValidationErrors, IsError)),
                                     UpdateContext({
@@ -313,6 +332,9 @@ Screens:
             Width: =Parent.Width
             Height: =Parent.Height
           Children:
+            # DESIGN: modal slot. Library variant below (cmp_Modal and the body label in its slot); otherwise the
+            # project's own in-app modal. Keep: sized from the wrapper by name, no close-by-overlay for decisions,
+            # the Switch on fxEnum.ModalActions, save-then-reload. Never Confirm().
             # The modal paints fxTheme.Colors.ModalBG behind itself (its ComponentStyle default).
             # Size the instance from the wrapper by name: Parent on a component instance inside
             # this ManualLayout container does not return the container's size (it rendered 500 x 200).
@@ -373,6 +395,8 @@ Screens:
                   Y: =XX_cmp_ConfirmationModal.BodyContentY
                   Width: =XX_cmp_ConfirmationModal.BodyContentWidth
 
+      # DESIGN: spinner overlay slot. Library variant below; otherwise the project's overlay.
+      # Keep: Visible: =ctxShowLoading, full screen, last child, fxSpinnerImage, SpinnerBG.
       # Takes no AppTheme; the overlay colour comes from the theme.
       - XX_cmp_LoadingSpinner:
           Control: CanvasComponent

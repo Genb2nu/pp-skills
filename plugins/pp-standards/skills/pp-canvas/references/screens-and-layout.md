@@ -14,27 +14,39 @@
 
 ## The standard screen set
 
-### Every app has `scr_Splash`, `scr_Home`, `scr_NonAuthorized` and `scr_Maintenance`
+### **MUST** Every app has `scr_Splash` and `scr_NonAuthorized`; `scr_Maintenance` only when the project has it
 
-| Screen | Purpose |
-|---|---|
-| `scr_Splash` | start screen: loads roles, decides where the user goes |
-| `scr_Home` | landing screen after the splash |
-| `scr_NonAuthorized` | the user has no role for this app |
-| `scr_Maintenance` | the app is switched off by a config flag |
-| `scr_FAQ` | optional; questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
-| `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | feature screens |
+| Screen | Included | Purpose |
+|---|---|---|
+| `scr_Splash` | every app | start screen: loads roles, decides where the user goes |
+| `scr_NonAuthorized` | every app | the user has no role for this app |
+| `scr_Home` | every app (the landing screen; the design may name it otherwise) | landing screen after the splash |
+| `scr_Maintenance` | per project (`AGENTS.md` → *Design*) | the app is switched off by a config flag |
+| `scr_FAQ` | only when asked or in the design | questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
+| `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | as the design needs | feature screens |
 
-Why: every app needs somewhere to send users who have no access or who arrive during maintenance; without these screens they land on a half-working home screen.
+Why: every app needs somewhere to send users who have no access; without it they land on a half-working home screen. A project with a maintenance mode also needs somewhere to send users during maintenance.
 
-`scr_NonAuthorized` and `scr_Maintenance` show a title and a message from `fxAppDefaults.Strings` (`ScreenTitles.NonAuthorized` / `NonAuthorizedMessage`, `ScreenTitles.Maintenance` / `MaintenanceMessage`). They have no menu header and load no data: the menu leads to screens the user cannot use.
+What these screens look like (layout, image, typography) comes from the project's design. Their behaviour is the standard.
+
+### **MUST** `scr_NonAuthorized` reads no data source
+The user has no access, so any data call fails or shows an error. The screen shows:
+- a title and a message hard-coded in the app: `fxAppDefaults.Strings` (`ScreenTitles.NonAuthorized` / `NonAuthorizedMessage`), never a config table or any other table;
+- an image from Media (in `fxAppDefaults.App`), per the design;
+- no navigation to screens the user cannot use.
+
+Starter: [../templates/scr_NonAuthorized.pa.yaml](../templates/scr_NonAuthorized.pa.yaml).
+
+Bad: the no-access message read from `fxConfig`; a gallery or `LookUp` on the screen; the app's navigation menu on it.
+
+`scr_Maintenance`, when the project has it, shows a title and a message from `fxAppDefaults.Strings` (`ScreenTitles.Maintenance` / `MaintenanceMessage`), loads no data and offers no navigation to screens the user cannot use.
 
 ---
 
 ## Persona switching for testing
 
 ### **MUST** A persona switch is shown only in test environments, changes only the app's role flags, and is logged
-Testers may switch the app to another role's view (a button on `scr_Home` opening a modal that sets which roles the app acts as) only when:
+Testers may switch the app to another role's view (a control placed where the design puts test tools, by default a button on the landing screen, opening a modal that sets which roles the app acts as) only when:
 - the control is visible only when a config flag is on, e.g. `Visible: =fxConfig.'Environment is UAT'`, and that flag is off in production;
 - it changes only the app's own role flags (`fxIsUser<Role>`); it never grants Dataverse roles or privileges, so the server still enforces the tester's real access;
 - every switch is logged to the error log table with `fnPatchError` (`scpFunction: "Switch persona"`, the chosen roles in `scpAdditionalDetails`), so test results can be traced to the persona used.
@@ -48,14 +60,14 @@ Bad: a persona switch always visible; one hidden only by a comment; one that cal
 ## The splash screen bootstrap
 
 ### The splash screen runs start-up from a hidden `SS_btn_Initialize` button
-Roles load first; then routing checks maintenance before roles: maintenance → home (has a role) → non-authorized.
+Roles load first; then routing checks maintenance (when the project has it) before roles: maintenance → home (has a role) → non-authorized.
 
 Outline only — the valid `.pa.yaml` is [../templates/scr_Splash.pa.yaml](../templates/scr_Splash.pa.yaml):
 ```text
 scr_Splash                         OnVisible: Select(SS_btn_Initialize)
 ├── SS_conv_HiddenControls         Visible: false
 │   └── SS_btn_Initialize          OnSelect: the formula below
-└── SS_conv_SplashContent          logo, app name, themed SVG spinner, owner text
+└── SS_conv_SplashContent          content per the design (default: logo, app name, themed SVG spinner)
     ├── SS_lbl_RolesLoadFailed     Visible: ctxRolesLoadFailed
     └── SS_cmp_RetryButton         Visible: ctxRolesLoadFailed; OnSelect: Select(SS_btn_Initialize)
 ```
@@ -83,6 +95,7 @@ IfError(
 If(
     !ctxRolesLoadFailed,
     If(
+        // only when the project has scr_Maintenance; otherwise leave this line out
         fxConfig.'Maintenance Mode' && !fxIsUserAdmin, Navigate(scr_Maintenance, ScreenTransition.None),
         fxIsUserAdmin || fxIsUserApprover,             Navigate(scr_Home, ScreenTransition.None),
         Navigate(scr_NonAuthorized, ScreenTransition.None)
@@ -110,9 +123,9 @@ Why: without the roles the app cannot know whether the user has access. Sending 
 Bad: navigating on both branches of the roles check, so a timeout lands on `scr_NonAuthorized`.
 
 Rules:
-- Routing checks maintenance before roles, so admins can still get in while the app is down for everyone else.
+- When the project has maintenance mode, routing checks it before roles, so admins can still get in while the app is down for everyone else.
 - The user is never left on a spinner: on failure the spinner hides and the message and Retry show.
-- Splash content (logo, name, owner text) reads `fxAppDefaults.App`.
+- Splash content (default: logo and name) reads `fxAppDefaults.App`; what it shows and how it is laid out comes from the design.
 
 ---
 
@@ -134,23 +147,22 @@ Bad: the same load formula pasted into `OnVisible`, a refresh icon and a save bu
 
 Containers: `conv` vertical, `conh` horizontal, `con` manual (overlays only).
 
-The standard nest:
+The nest inside the root is the project's screen structure (its design). The fixed parts are the hidden controls first, the root, and the overlays last:
 ```text
 scr_Thing
-└── <Abbr>_conv_Screen            root: fills the screen, does not scroll
-    ├── <Abbr>_cmp_MenuHeader     fixed header
-    └── <Abbr>_conv_Content       fills the rest, scrolls (LayoutOverflowY: Scroll)
-        │                         LayoutMaxWidth: fxAppDefaults.Layout.MaxContainerWidth
-        ├── <Abbr>_cmp_SubPageHeader
-        ├── <Abbr>_conv_<Section>
-        └── <Abbr>_conh_Actions
+├── <Abbr>_conv_HiddenControls    hidden init buttons (Screen initialisation)
+├── <Abbr>_conv_Screen            root: fills the screen
+│   ├── <header / navigation>     per the design (optional)
+│   └── <Abbr>_conv_Content       sections and actions, per the design
+├── <Abbr>_con_<Name>Modal        overlay
+└── <loading overlay>             overlay, always last
 ```
-- The header stays fixed; the content container owns the page scroll. An inner region (a bounded gallery) may scroll on its own.
+- When the design has fixed chrome (a header or navigation that stays), one content container owns the page scroll. An inner region (a bounded gallery) may scroll on its own.
 - Overlays (modal `con_` containers, the loading spinner) are screen-level siblings after the root. This differs from Microsoft's single-root rule on purpose (see *Where we differ* in `SKILL.md`); say so in every brief to Microsoft's builders.
 - Every container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (`responsive.md`).
 - A fixed-size child of an auto-layout container sets `FillPortions: =0`, as Microsoft's `references/LayoutGuide.md` requires; this includes a container child (an icon circle, a badge, a swatch), which otherwise stretches to share the row.
 - Starter file: [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).
-- Content is capped at `fxAppDefaults.Layout.MaxContainerWidth` so it centres on wide monitors.
+- If the design caps the content width, the cap is `fxAppDefaults.Layout.MaxContainerWidth`.
 - Padding, gap and radius come from `fxTheme.Spacing` / `fxTheme.BorderRadius`, never a literal.
 - `FillPortions: 1` on a transparent `shp_Spacer` is the standard spacer.
 
@@ -204,7 +216,7 @@ UpdateContext({
     }
 })
 ```
-The button rows use the library modal's shape (`Label`, `EventParameter`, `Style`, `DisplayMode`); set `DisplayMode: DisplayMode.Edit` or the button is drawn as disabled. `Style` comes from the modal instance's `ButtonTypes` output, never a typed string. The modal instance takes `Buttons: =ctxConfirmationModalDetails.Buttons`. The library modal raises `Events` with the parameter `ButtonParam` (the selected row's `EventParameter`); the screen matches it against `fxEnum.ModalActions`:
+This example uses the library `cmp_Modal`; a project's own modal declares its own row shape, with `EventParameter` from `fxEnum.ModalActions`. With the library modal the rows use its shape (`Label`, `EventParameter`, `Style`, `DisplayMode`); set `DisplayMode: DisplayMode.Edit` or the button is drawn as disabled. `Style` comes from the modal instance's `ButtonTypes` output, never a typed string. The modal instance takes `Buttons: =ctxConfirmationModalDetails.Buttons`. The library modal raises `Events` with the parameter `ButtonParam` (the selected row's `EventParameter`); the screen matches it against `fxEnum.ModalActions`:
 
 ```powerfx
 Switch(
@@ -228,7 +240,7 @@ Self.Close()
 ```
 `ctxThing` is the record Submit built from the inputs and validated (`error-handling.md`, Validation).
 
-- Confirmations, including the unsaved-changes question, use the library `cmp_Modal`, never `Confirm()`. `Confirm()` is preview in canvas apps and draws the platform dialog, not our themed buttons ([Confirm function](https://learn.microsoft.com/power-platform/power-fx/reference/function-confirm)).
+- Confirmations, including the unsaved-changes question, use an in-app themed modal (the library `cmp_Modal` when the project uses the library, otherwise the project's own modal), never `Confirm()`. Whether a submit asks for confirmation at all is per design. `Confirm()` is preview in canvas apps and draws the platform dialog, not our themed buttons ([Confirm function](https://learn.microsoft.com/power-platform/power-fx/reference/function-confirm)).
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
 - The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.
 - The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
@@ -277,7 +289,7 @@ UpdateContext({ctxShowLoading: true});
 fnSaveApproval(…);
 UpdateContext({ctxShowLoading: false})
 ```
-The loading spinner component sits in an overlay with `Visible: =ctxShowLoading`.
+The loading spinner (the library `cmp_LoadingSpinner` or the project's own overlay) sits in an overlay with `Visible: =ctxShowLoading`.
 
 Why: a spinner that never clears on the error path traps the user. Make sure `false` is set on every path.
 
@@ -293,7 +305,7 @@ Why: a spinner that never clears on the error path traps the user. Make sure `fa
 ### Guard unsaved work with `ctxIsDirty` and two hidden buttons
 - Every input's `OnChange` sets `UpdateContext({ctxIsDirty: true})`. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
 - Back and Cancel both run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`.
-- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`, `Outline`) and Leave (`fxEnum.ModalActions.Leave`, `Danger`).
+- `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`) and Leave (`fxEnum.ModalActions.Leave`), styled per the design's button roles (default: Stay outline, Leave danger).
 - `<Abbr>_btn_Leave` clears `ctxIsDirty` and navigates; it is the screen's only exit, so the target is written once. The modal's `Events` handles Leave with `Select(<Abbr>_btn_Leave)`.
 
 The formulas are in [../templates/screen-skeleton.pa.yaml](../templates/screen-skeleton.pa.yaml).

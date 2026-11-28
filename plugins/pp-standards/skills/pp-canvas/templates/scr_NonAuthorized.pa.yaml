@@ -1,0 +1,66 @@
+# No-access screen starter: required in every app. The splash routes here when the user has no role.
+# It reads no data source: the user has no access, so any data call fails. Its wording is hard-coded in the app
+# (fxAppDefaults.Strings, never a config table) and its image comes from Media (fxAppDefaults.App.NonAuthorizedImage).
+# No navigation menu: it would lead to screens the user cannot use.
+# Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
+# "# DESIGN:" marks the project's look: layout, image size, typography tokens come from the project's design system
+# (AGENTS.md > Design); the values here are placeholders. Unmarked lines are method.
+# Studio drops these # comments; notes that must stay with the app are // comments inside the formulas.
+Screens:
+  scr_NonAuthorized:
+    Properties:
+      Fill: =fxTheme.Colors.ScreenBG
+    Children:
+      # DESIGN: layout (default: centred column of image, title, message). Keep auto-layout, full screen.
+      - NA_conv_Content:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
+            Width: =Parent.Width
+            Height: =Parent.Height
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutJustifyContent: =LayoutJustifyContent.Center
+            LayoutGap: =fxTheme.Spacing.'2XL'
+            PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+            PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
+          Children:
+            # DESIGN: image and size per the design. The image is in Media, never read from a table.
+            - NA_img_NonAuthorized:
+                Control: Image
+                Properties:
+                  Image: =fxAppDefaults.App.NonAuthorizedImage
+                  AccessibleLabel: =""
+                  TabIndex: =-1
+                  FillPortions: =0
+                  Width: =fxAppDefaults.Layout.Splash.LogoSize
+                  Height: =Self.Width
+            # DESIGN: typography (colour, weight, size tokens)
+            - NA_lbl_Title:
+                Control: ModernText
+                Properties:
+                  Text: =fxAppDefaults.Strings.ScreenTitles.NonAuthorized
+                  AccessibleLabel: =Self.Text
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  FillPortions: =0
+                  Color: =fxTheme.Colors.Neutral200
+                  Font: =fxTheme.Typography.FontFamily
+                  FontWeight: =FontWeight.Semibold
+                  Size: =fxTheme.Typography.Size.HeadingXL
+            - NA_lbl_Message:
+                Control: ModernText
+                Properties:
+                  Text: =fxAppDefaults.Strings.NonAuthorizedMessage
+                  AccessibleLabel: =Self.Text
+                  Align: =Align.Center
+                  AlignInContainer: =AlignInContainer.Stretch
+                  AutoHeight: =true
+                  FillPortions: =0
+                  Color: =fxTheme.Colors.Neutral120
+                  Font: =fxTheme.Typography.FontFamily
+                  Size: =fxTheme.Typography.Size.BodyMD

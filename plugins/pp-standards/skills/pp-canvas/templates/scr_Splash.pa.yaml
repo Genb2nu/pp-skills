@@ -7,11 +7,14 @@
 # team component library, build the Retry button to the project's design instead.
 # The hidden SS_btn_Initialize carries an AccessibleLabel naming its job, or the accessibility checker flags it.
 # Studio drops these # comments; notes that must stay with the app are // comments inside the formulas.
+# "# DESIGN:" marks the project's look: what the splash shows, its layout, tokens and button come from the
+# project's design system (AGENTS.md > Design); the values here are placeholders. Unmarked lines are method:
+# the hidden SS_btn_Initialize, the roles-first routing, the roles-failed message and Retry.
 Screens:
   scr_Splash:
     Properties:
       Fill: =fxTheme.Colors.ScreenBG
-      LoadingSpinnerColor: =fxTheme.Colors.Primary100
+      LoadingSpinnerColor: =fxTheme.Colors.Primary100   # DESIGN: token
       OnVisible: =Select(SS_btn_Initialize)
     Children:
       - SS_conv_HiddenControls:
@@ -32,6 +35,7 @@ Screens:
                     =// Roles load first. If the roles call fails or times out, log it, stay on the
                     // splash and show the error with Retry; never route to scr_NonAuthorized
                     // without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
+                    // Leave out the maintenance line when the project has no scr_Maintenance.
                     // OnVisible only selects this button: never Navigate from the start screen's OnVisible.
                     UpdateContext({ctxRolesLoadFailed: false});
                     IfError(
@@ -59,6 +63,7 @@ Screens:
                             Navigate(scr_NonAuthorized, ScreenTransition.None)
                         )
                     )
+      # DESIGN: splash layout and content (default: centred logo, app name, spinner). Keep auto-layout, full screen.
       - SS_conv_SplashContent:
           Control: GroupContainer
           Variant: AutoLayout
@@ -77,6 +82,7 @@ Screens:
             PaddingLeft: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
             PaddingRight: =If(fxIsMobileLayout, fxTheme.Spacing.L, fxTheme.Spacing.'3XL')
           Children:
+            # DESIGN: include and size per the design
             - SS_img_AppLogo:
                 Control: Image
                 Properties:
@@ -85,6 +91,7 @@ Screens:
                   FillPortions: =0
                   Width: =fxAppDefaults.Layout.Splash.LogoSize
                   Height: =Self.Width
+            # DESIGN: typography (colour, weight, size tokens)
             - SS_lbl_AppName:
                 Control: ModernText
                 Properties:
@@ -122,6 +129,8 @@ Screens:
                   Color: =fxTheme.Colors.Neutral200
                   Font: =fxTheme.Typography.FontFamily
                   Size: =fxTheme.Typography.Size.BodyMD
+            # DESIGN: button slot. Library project: cmp_Button as below. Otherwise the project's button,
+            # keeping Visible, Text and OnSelect.
             - SS_cmp_RetryButton:
                 Control: CanvasComponent
                 ComponentName: cmp_Button
@@ -144,15 +153,3 @@ Screens:
                   Width: =Self.CalculatedButtonWidth
                   Height: =Self.CalculatedButtonHeight
                   OnSelect: =Select(SS_btn_Initialize)
-            - SS_lbl_Owner:
-                Control: ModernText
-                Properties:
-                  Text: =$"{fxAppDefaults.App.OwnerPreText} {fxAppDefaults.App.Owner}"
-                  AccessibleLabel: =Self.Text
-                  Align: =Align.Center
-                  AlignInContainer: =AlignInContainer.Stretch
-                  AutoHeight: =true
-                  FillPortions: =0
-                  Color: =fxTheme.Colors.Neutral120
-                  Font: =fxTheme.Typography.FontFamily
-                  Size: =fxTheme.Typography.Size.Caption

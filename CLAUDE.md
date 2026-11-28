@@ -19,14 +19,14 @@ Design brief and decisions: `decisions/`. Roadmap: `README.md`.
 - `templates/project/` — copied into each client project (`AGENTS.md` with the bridge map, `CLAUDE.md` = `@AGENTS.md`, `.claude/settings.json`).
 - `templates/plugin/` — blank skeleton for a new plugin.
 - `decisions/` — why each rule exists. For people; not loaded by AI.
-- `evals/` — test prompts per skill.
+- `plugins/<plugin>/evals/<skill>/` — test prompts per skill (where `claude plugin eval` looks).
 
 ## Commands
 
 ```bash
 claude plugin validate .                         # marketplace manifest
 claude plugin validate plugins/pp-standards      # plugin + skills
-claude plugin eval plugins/pp-standards          # run eval suite (see evals/)
+claude plugin eval plugins/pp-standards          # run eval suite (plugins/pp-standards/evals/)
 ```
 
 Testing a skill: fresh session in a worktree, reading the skill directly — see `TESTING.md`. Never install to test; only `main` is installed.

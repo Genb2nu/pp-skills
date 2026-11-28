@@ -1,5 +1,7 @@
 # Component library catalog
 
+Read this only when the project uses the team component library (`AGENTS.md` → *Design* → Component library `yes`).
+
 What the team's component library already provides. **In a project that uses the library, check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
 
 **Follow the project's design.** The library carries one look. Use it when the project's design is that look, or when the project has chosen it; a project with its own design builds its controls to that design, with the same contract, theme and naming rules. The project's `AGENTS.md` records which (*This project*); if it doesn't say, ask the user. Never assume every app uses the library.
@@ -16,7 +18,6 @@ The app passes its one `fxTheme` to every instance (`AppTheme: =fxTheme`). It mu
 - [Actions and feedback](#actions-and-feedback): Button, Alert, Modal, LoadingSpinner
 - [Inputs](#inputs): TextInput, Dropdown, Datepicker, FormField, SearchBar, SwitcherButton
 - [Navigation and structure](#navigation-and-structure): MenuHeader, SubPageHeader, Tabs, Stepper, Accordion, Greetings
-- [Candidates for the library](#candidates-for-the-library)
 
 ---
 
@@ -71,7 +72,7 @@ Bad: stopping the whole build over one button, or a native button with no commen
 ## Actions and feedback
 
 ### `cmp_Button`
-Every button in the app. Variants come from `ButtonTypes`, so all buttons share one look.
+Every visible button in a library project. Variants come from `ButtonTypes`, so all buttons share one look.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
@@ -249,7 +250,7 @@ Use `cmp_SwitcherButton` for new work; the older `cmp_Switcher` does not take `A
 ## Navigation and structure
 
 ### `cmp_MenuHeader`
-The app's main header and navigation menu. One per main screen.
+The app's main header and navigation menu. When the design uses the library header: one per main screen.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
@@ -291,7 +292,7 @@ Tab strip for switching content panels on one screen. Panel visibility tests `Se
 | `OnChange` | Event | | |
 
 ### `cmp_Stepper`
-Progress through a multi-step process. Use for every wizard so steps look the same across apps.
+Progress through a multi-step process. In a library project, wizards use `cmp_Stepper`.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
@@ -320,15 +321,5 @@ Personalised welcome on the landing screen.
 | `ComponentHeight` | Output | Number | |
 
 ---
-
-## Candidates for the library
-
-App-local components worth promoting when a second app needs them. Promote by bringing them up to the full [component contract](component-contract.md) first: `AppTheme` + `ComponentStyle`, real descriptions, `ComponentHeight`, no domain-specific names, `AllowCustomization` set per requirement ([component-contract.md](component-contract.md#set-allowcustomization-per-requirement-on-library-components-only)).
-
-| Component | Purpose | Key properties |
-|---|---|---|
-| `cmp_Attachment` | file card: type icon from extension, name, size, download | `FileName`, `FileSize` (bytes; `0` hides), `FileUrl`, `ComponentHeight` |
-| `cmp_DataTile` | KPI tile with header and value | `HeaderText`, `DataValue`, `RectangleColor` (pass a theme token), `ComponentHeight` |
-| `cmp_DataTileWithIcon` | KPI tile with a circled icon | as `cmp_DataTile` plus `Icon`, `IconSizePercentage`, `CircleColor`, `CircleSizePercentage`, `IsIconVisible` |
 
 Charts and other data visualisation: see the `pp-canvas-visuals` skill.

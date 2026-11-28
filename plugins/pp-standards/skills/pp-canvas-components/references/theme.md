@@ -2,12 +2,13 @@
 
 Every colour, font, font size, corner radius and spacing value in a canvas app comes from one named formula, `fxTheme`, in `App.Formulas`. Screens reference it directly; components receive it as `AppTheme`.
 
-**The structure and rules below are the standard. Token names and values in the examples are illustrative; use the app's `fxTheme`.** Swap the hex values and type sizes for the brand of the engagement; keep the shape.
+**The structure and rules below are the standard. The token names, values, fonts and sizes come from the project's design system, never from this file.** The names in the examples (`Primary100`, `Neutral00`, `Success10` …) are the example vocabulary: use it only for a project with no design system, and, in a project that uses the team library, for the tokens the library reads. Never copy a palette from this standard or from another project.
 
 ## Contents
 
 - [Structure](#structure)
 - [Colours](#colours)
+  - [Build the colours from the project's palette](#build-the-colours-from-the-projects-palette)
 - [Typography](#typography)
 - [Border radius](#border-radius)
 - [Spacing](#spacing)
@@ -32,25 +33,42 @@ fxTheme = {
 
 Sizes, spacing and radius are Tablet-layout base values × `fxDesignScale` (1 Tablet layout, 2 Phone layout; `pp-canvas` → `references/responsive.md`).
 
-Five groups, always these names. Library components read these paths, so an app's `fxTheme` must keep them.
+Five groups, always these names (`Colors`, `Typography`, `BorderRadius`, `Spacing`, `Other`). Library components read these paths, so an app's `fxTheme` must keep them. The values in the record above are placeholders.
 
 ---
 
 ## Colours
 
-### Tonal ramps
+### Build the colours from the project's palette
+1. Read the palette in the project's design system (`AGENTS.md` → *Design*).
+2. Name each token **as the design names it**, in `fxTheme` form: a step the design calls "Ocean 100" is `Ocean100`, "Stone 10" is `Stone10`. Never rename the design's colours to the example vocabulary.
+3. Load **only the colours the app uses**. In a project that uses the team library, the tokens the library reads count as used.
+4. Add the semantic aliases (`ScreenBG`, `Link`, `ModalBG`, `SpinnerBG` …) and point each at the design's step for that purpose.
+5. No palette in the design and no answer when you ask: a throwaway prototype may use the example vocabulary below, marked as a placeholder.
 
-Each hue is a ramp from `10` (lightest) to `100` (the base value). Brand hues also have a `Dark` ramp, `Dark10` (darkest) to `Dark90`, for pressed states and dark surfaces.
+Why: each project has its own design system. A palette copied from the standard or from another project gives every app the same look and drifts from the project's real design.
 
+Good (a made-up design system that names its colours "Ocean", "Stone" and "Red"):
 ```powerfx
 Colors: {
-    Primary10:  ColorValue("#DFECF6"),  /* … */  Primary100: ColorValue("#0F6CBD"),
-    PrimaryDark10: ColorValue("#020B13"), /* … */ PrimaryDark90: ColorValue("#0E61AA"),
-    Secondary10: ColorValue("#EBE8F6"), /* … */  Secondary100: ColorValue("#6B4FBB"),
-    SecondaryDark10: /* … */                     SecondaryDark90: /* … */
-    …
+    Ocean100: ColorValue("#225588"),
+    Stone00: ColorValue("#FFFFFF"), Stone10: ColorValue("#F4F4F4"), Stone40: ColorValue("#D0D0D0"), Stone90: ColorValue("#333333"),
+    Red10: ColorValue("#FBEAEA"), Red100: ColorValue("#AA2222"),
+    // Semantic aliases: keep each equal to the step it names
+    ScreenBG: ColorValue("#F4F4F4"),   // Stone10
+    Link: ColorValue("#225588"),       // Ocean100
+    ModalBG: RGBA(0, 0, 0, 0.4),
+    SpinnerBG: RGBA(0, 0, 0, 0.1)
 }
 ```
+
+Bad:
+```powerfx
+Colors: { Primary10: …, Primary20: …, /* … every step of the example ramps … */ }   // the standard's vocabulary copied, with steps the app never uses
+```
+
+### Example vocabulary
+The standard's examples, a project with no design system, and the team library use these names. Each hue is a ramp from `10` (lightest) to `100` (the base value); brand hues also have a `Dark` ramp, `Dark10` (darkest) to `Dark90`, for pressed states and dark surfaces. A project's design system may use other names and steps.
 
 | Ramp | Steps | Use |
 |---|---|---|
@@ -60,9 +78,9 @@ Colors: {
 | `Success`, `Warning`, `Error`, `Info` | 10, 50, 100, 200 | status only |
 | Accent hues (e.g. `Teal`, `Rose`) | as needed | charts and categorical data |
 
-Typical neutral steps: `Neutral00` cards and surfaces, `Neutral10` page background, `Neutral30` dividers, `Neutral40` borders, `Neutral60` disabled fill, `Neutral120` secondary text, `Neutral200` body text.
+Which step plays which role (surfaces, page background, borders, text) is the design's; record the main ones as semantic aliases.
 
-Status steps work in pairs:
+Status steps work in pairs (example vocabulary; use the design's steps for the same roles):
 
 | Step | Use |
 |---|---|
@@ -72,14 +90,14 @@ Status steps work in pairs:
 | `200` | text on a `10` background — this pairing passes contrast |
 
 ### **MUST** One `fxTheme` per app, passed straight to every component
-The app has one theme record. It contains every token the component library's `AppTheme` expects, and may carry extra project tokens beyond those (accent ramps, a project status ramp). Every instance gets `AppTheme: =fxTheme`. Never build a second theme record or a projection of `fxTheme` for the library: two records drift apart on the next colour change.
+The app has one theme record. In a project that uses the team library, it also contains every token the library's `AppTheme` expects, alongside the project's own tokens. Every instance gets `AppTheme: =fxTheme`. Never build a second theme record or a projection of `fxTheme` for the library: two records drift apart on the next colour change.
 
-Why: library components read tokens by name, so a token the library expects but `fxTheme` lacks renders blank. Extra tokens do no harm. The standard names above are the target for the library; a library version that still reads older token names needs those names added to the project's `fxTheme` until the library is updated — keep them in the project, never in this standard.
+Why: library components read tokens by name, so a token the library expects but `fxTheme` lacks renders blank. Extra tokens do no harm. The example vocabulary is the target for the library; a library version that still reads older token names needs those names added to the project's `fxTheme` until the library is updated — keep them in the project, never in this standard.
 
 Good:
 ```powerfx
-// App.Formulas: every library token, plus the project's own
-fxTheme = { Colors: { Primary100: …, Neutral00: …, Teal100: … /* project token */ }, … };
+// App.Formulas (library project): the tokens the library reads, plus the project's own
+fxTheme = { Colors: { Primary100: …, Neutral00: …, Ocean100: … /* project token */ }, … };
 // every instance
 AppTheme: =fxTheme
 ```
@@ -114,6 +132,8 @@ Aliases name a purpose and point at a ramp value. Prefer the alias where one exi
 
 ## Typography
 
+Font and sizes are the design's; the values below are placeholders and the names are the example vocabulary.
+
 ```powerfx
 Typography: {
     FontFamily: Font.'Segoe UI',
@@ -125,7 +145,7 @@ Typography: {
 }
 ```
 
-`Body*` and `Heading*` share values at each step but stay separate so they can diverge without a sweep. Use the semantically correct one: `HeadingMD` on a heading even though it equals `BodyMD`. Weight is set on the control (`FontWeight.Semibold` for headings), not in the theme.
+`Body*` and `Heading*` share values at each step but stay separate so they can diverge without a sweep. Use the semantically correct one: `HeadingMD` on a heading even though it equals `BodyMD`. Weight is set on the control, not in the theme; which weight headings use is the design's.
 
 ### Px to pt conversion
 
@@ -135,16 +155,30 @@ Typography: {
 
 ## Border radius
 
-| Token | Value (× `fxDesignScale`) | Use |
-|---|---|---|
-| `S` | 2 | inputs, small chips |
-| `M` | 4 | buttons, cards |
-| `L` | 8 | modals, alerts, large panels |
-| `XL` | 12 | pills, avatars |
+`BorderRadius` holds the project's radius scale (for example `S`, `M`, `L`, `XL`) plus its semantic mapping: one token per element type the design names (`Button`, `Component`, `Card` …), each equal to the scale step the design assigns, like a colour alias. Screens and components read the semantic token, so changing which step cards use is one edit.
+
+Good (placeholder values, × `fxDesignScale`):
+```powerfx
+BorderRadius: {
+    S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale,
+    // Semantic mapping: keep each equal to the step it names
+    Button: 4 * fxDesignScale,      // M
+    Component: 4 * fxDesignScale,   // M
+    Card: 8 * fxDesignScale         // L
+}
+// a card
+RadiusTopLeft: =fxTheme.BorderRadius.Card
+```
+
+Bad: `RadiusTopLeft: =fxTheme.BorderRadius.L` on every card, so a design change to the card radius means finding every card.
+
+In a library project, keep the scale steps the library reads.
 
 ---
 
 ## Spacing
+
+Example scale (placeholder values and uses; the project's design sets both):
 
 | Token | Value (× `fxDesignScale`) | Use |
 |---|---|---|
@@ -155,7 +189,7 @@ Typography: {
 | `L` | 8 | between fields |
 | `XL` | 10 | between groups; button padding |
 | `'2XL'` | 12 | section and modal padding |
-| `'3XL'` | 16 | page padding; the standard icon size (`pp-canvas-visuals`) |
+| `'3XL'` | 16 | page padding; the default icon size (`pp-canvas-visuals`) |
 
 Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2XL'`.
 
@@ -165,7 +199,7 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 
 `Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
 
-The theme has no border-width or control-size tokens. `BorderThickness` is a literal. Inside a component, a fixed size (an icon's width, a button's width) is a `ComponentStyle` default derived from a `Self.AppTheme` token (`Icon.Size: Self.AppTheme.Spacing.'3XL'`, `Button.Width: Self.AppTheme.Spacing.'3XL' * 5`), never a literal: a sealed component cannot read `fxDesignScale`, but the `fxTheme` the host passes already carries it (`component-contract.md`). At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the standard icon size, `fxTheme.Spacing.'3XL'` (`pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
+The theme has no border-width or control-size tokens. `BorderThickness` is a literal (default `1`; the design may set another). Inside a component, a fixed size (an icon's width, a button's width) is a `ComponentStyle` default derived from a `Self.AppTheme` token (`Icon.Size: Self.AppTheme.Spacing.'3XL'`, `Button.Width: Self.AppTheme.Spacing.'3XL' * 5`), never a literal: a sealed component cannot read `fxDesignScale`, but the `fxTheme` the host passes already carries it (`component-contract.md`). At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the icon size, the design's spacing token (default `fxTheme.Spacing.'3XL'`, `pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
 
 ---
 

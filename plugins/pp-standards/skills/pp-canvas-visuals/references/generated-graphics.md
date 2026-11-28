@@ -33,7 +33,9 @@ Do not lay out graphics as absolutely positioned `<div>`s in an HTML text contro
 ### A progress bar is an SVG with a label, a track and a clamped fill
 Generated SVG gives a rounded, theme-coloured bar with its label at any row height. Clamping stops a bad count drawing past the track.
 
-This is for values in tables and dashboards. Progress through the steps of a form or wizard is the library's `cmp_Stepper` (see `pp-canvas-components`), not an SVG bar.
+This is for values in tables and dashboards. Progress through the steps of a form or wizard is a stepper (the library's `cmp_Stepper` in a library project, see `pp-canvas-components`; otherwise the project's), not an SVG bar.
+
+The clamp, the `viewBox` and the structure are the standard. The colour tokens, `barH`, the corner radius (`rx`) and the label position are `// DESIGN:` defaults: take them from the project's design.
 
 Good:
 ```powerfx
@@ -43,13 +45,14 @@ Good:
         {
             vbW: Self.Width,
             vbH: Self.Height,
+            // DESIGN: track, label and fill tokens (defaults shown)
             TrackClr: fnColorToHex(fxTheme.Colors.Neutral20),
             LblClr:   fnColorToHex(fxTheme.Colors.Neutral140),
             FillClr:  fnColorToHex(If(ThisItem.IsComplete, fxTheme.Colors.Success100, fxTheme.Colors.Primary100)),
             frac:     Min(Max(ThisItem.Done / Max(ThisItem.Total, 1), 0), 1),
             fnt:       Substitute(fxTheme.Typography.FontFamily & "", "'", ""),   // no quotes inside the attribute: see charts.md
             labelSize: fxTheme.Typography.Size.BodyMD,   // pixels inside SVG markup: no factor
-            // chart geometry, not spacing tokens
+            // chart geometry, not spacing tokens; DESIGN: bar height (default 16)
             barH: 16, gap: 10
         },
         With(
@@ -81,7 +84,7 @@ AD_shp_Fill.Width: =AD_shp_Track.Width * ThisItem.Done / ThisItem.Total     // d
 ```
 
 - Width 0 draws nothing on the fill side; the track alone is the empty state.
-- Fill colour switches to the success token when the item is complete; otherwise the primary token.
+- By default the fill colour switches to the success token when the item is complete, otherwise the primary token; the design may choose others.
 - Compare rows against the same scale. For "share of the largest row" use `frac: ThisItem.Value / Max(Max(colStats, Value), 1)`.
 
 ### Do not show 100% until the work is actually complete
@@ -130,8 +133,8 @@ Include the search text in the comment too (`& "|" & Substitute(AD_txt_Search.Va
 
 ## Status badges
 
-### A status badge is a pill container: step 10 fill, step 200 text of the same hue
-A container and a label stay native and accessible, and take their colours from our status tokens.
+### A status badge is a container and label: step 10 fill, step 200 text of the same hue
+A container and a label stay native and accessible, and take their colours from our status tokens. The shape comes from the design (default: a pill, as below).
 
 Good:
 ```powerfx
@@ -139,7 +142,7 @@ Good:
 Fill:         =If(ctxIsQuotaMet, fxTheme.Colors.Success10, fxTheme.Colors.Error10)
 BorderColor:  =Self.Fill
 Height:       =fxAppDefaults.Layout.BadgeHeight
-RadiusTopLeft: =Self.Height / 2      // same for all four corners
+RadiusTopLeft: =Self.Height / 2      // DESIGN: default pill; same for all four corners
 PaddingLeft:  =fxTheme.Spacing.M
 PaddingRight: =fxTheme.Spacing.M
 Width:        =RD_htm_StatusBadgeWidthCalc.Height + Self.PaddingLeft + Self.PaddingRight
@@ -253,7 +256,7 @@ RD_ico_Spinner.Rotation: =Mod(RD_tmr_Spin.Value / 5, 360)    // timer-driven rot
 
 The splash shows the same `fxSpinnerImage` in an Image control, because no overlay is used there.
 
-Keep the arc in the primary token and the faint ring in a neutral token, so the spinner follows the theme.
+Spinner colours are theme tokens the design picks (default: the arc in the primary token, the faint ring in a neutral token), so the spinner follows the theme.
 
 ---
 

@@ -13,6 +13,9 @@
 #     (setting it fails the compile), so its Text is the label. Classic controls multiply Size by PxToPtConversionFactor;
 #     modern controls do not.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
+#   - "# DESIGN:" (YAML) and "// DESIGN:" (in formulas) mark the project's look: the default theme values and the
+#     card and button look come from the project's design system; the values here are placeholders.
+#     Unmarked lines are method (the contract, Coalesce reads, computed heights, events).
 ComponentDefinitions:
   cmp_Component:
     DefinitionType: CanvasComponent
@@ -28,46 +31,14 @@ ComponentDefinitions:
         DataType: Record
         Default: |-
           =//Replace with fxTheme (defined in App.Formulas)
-          // Full copy of fxTheme from App.Formulas.fx, so the component renders in the library editor.
+          // DESIGN: paste the project's fxTheme here at Phone scale (the library's tokens for a library component),
+          // so the component renders in the library editor. The colours below are a made-up example, not a palette to copy.
           // Keep it in step with fxTheme when tokens are added or changed.
           {
               Colors: {
-                  Primary10: ColorValue("#DFECF6"), Primary20: ColorValue("#C9DEF0"), Primary30: ColorValue("#B3D1EA"), Primary40: ColorValue("#9DC3E4"), Primary50: ColorValue("#87B6DE"),
-                  Primary60: ColorValue("#71A8D8"), Primary70: ColorValue("#5B9AD2"), Primary80: ColorValue("#458DCC"), Primary90: ColorValue("#2F7FC6"), Primary100: ColorValue("#0F6CBD"),
-                  PrimaryDark10: ColorValue("#020B13"), PrimaryDark20: ColorValue("#031626"), PrimaryDark30: ColorValue("#042039"), PrimaryDark40: ColorValue("#062B4C"), PrimaryDark50: ColorValue("#08365E"),
-                  PrimaryDark60: ColorValue("#094171"), PrimaryDark70: ColorValue("#0A4C84"), PrimaryDark80: ColorValue("#0C5697"), PrimaryDark90: ColorValue("#0E61AA"),
-          
-                  Secondary10: ColorValue("#EBE8F6"), Secondary20: ColorValue("#DED8F0"), Secondary30: ColorValue("#D0C7EA"), Secondary40: ColorValue("#C3B7E3"), Secondary50: ColorValue("#B5A7DD"),
-                  Secondary60: ColorValue("#A797D7"), Secondary70: ColorValue("#9A87D0"), Secondary80: ColorValue("#8C76CA"), Secondary90: ColorValue("#7F66C4"), Secondary100: ColorValue("#6B4FBB"),
-                  SecondaryDark10: ColorValue("#0B0813"), SecondaryDark20: ColorValue("#151025"), SecondaryDark30: ColorValue("#201838"), SecondaryDark40: ColorValue("#2B204B"), SecondaryDark50: ColorValue("#36285E"),
-                  SecondaryDark60: ColorValue("#402F70"), SecondaryDark70: ColorValue("#4B3783"), SecondaryDark80: ColorValue("#563F96"), SecondaryDark90: ColorValue("#6047A8"),
-          
-                  // Neutral00 surfaces, 10 page background, 30 dividers, 40 borders, 60 disabled fill, 120 secondary text, 200 body text
-                  Neutral00: ColorValue("#FFFFFF"), Neutral10: ColorValue("#F7F8FA"), Neutral20: ColorValue("#EFF1F4"), Neutral30: ColorValue("#E4E7EB"), Neutral40: ColorValue("#D6DADF"),
-                  Neutral50: ColorValue("#C5CAD1"), Neutral60: ColorValue("#B3B9C1"), Neutral70: ColorValue("#A0A7B1"), Neutral80: ColorValue("#8E95A0"), Neutral90: ColorValue("#7C8490"),
-                  Neutral100: ColorValue("#6A727F"), Neutral110: ColorValue("#5B6370"), Neutral120: ColorValue("#4D5562"), Neutral130: ColorValue("#414854"), Neutral140: ColorValue("#363C47"),
-                  Neutral150: ColorValue("#2C313A"), Neutral160: ColorValue("#23272F"), Neutral170: ColorValue("#1B1F25"), Neutral180: ColorValue("#14171C"), Neutral190: ColorValue("#0C0E12"),
-                  Neutral200: ColorValue("#000000"),
-          
-                  // Status only. 10 background, 50 border/icon on 10, 100 the status colour, 200 text on 10.
-                  Success10: ColorValue("#EAF2EA"), Success50: ColorValue("#8CB88E"), Success100: ColorValue("#2E7D32"), Success200: ColorValue("#19451C"),
-                  Warning10: ColorValue("#F9F1E6"), Warning50: ColorValue("#E0B473"), Warning100: ColorValue("#C77700"), Warning200: ColorValue("#6D4100"),
-                  Error10: ColorValue("#F9EAEA"), Error50: ColorValue("#E08989"), Error100: ColorValue("#C62828"), Error200: ColorValue("#6D1616"),
-                  Info10: ColorValue("#E8F1FA"), Info50: ColorValue("#81B2E1"), Info100: ColorValue("#1A73C9"), Info200: ColorValue("#0E3F6F"),
-          
-                  // Accent hues: charts and categorical data
-                  Teal10: ColorValue("#DFF0EF"), Teal20: ColorValue("#C9E5E3"), Teal30: ColorValue("#B3DAD8"), Teal40: ColorValue("#9DCFCD"), Teal50: ColorValue("#87C4C2"),
-                  Teal60: ColorValue("#71BAB6"), Teal70: ColorValue("#5BAFAB"), Teal80: ColorValue("#45A4A0"), Teal90: ColorValue("#2F9994"), Teal100: ColorValue("#0F8A84"),
-                  Rose10: ColorValue("#F7E4EB"), Rose20: ColorValue("#F1D1DE"), Rose30: ColorValue("#ECBED0"), Rose40: ColorValue("#E6ABC3"), Rose50: ColorValue("#E098B5"),
-                  Rose60: ColorValue("#DB84A7"), Rose70: ColorValue("#D5719A"), Rose80: ColorValue("#D05E8C"), Rose90: ColorValue("#CA4B7F"), Rose100: ColorValue("#C2306B"),
-          
-                  // Semantic aliases: keep each equal to the ramp value it names
-                  ScreenBG: ColorValue("#F7F8FA"),   // Neutral10
-                  Link: ColorValue("#0F6CBD"),       // Primary100
-                  Email: ColorValue("#0F6CBD"),      // Primary100
-                  Caption: ColorValue("#6B4FBB"),    // Secondary100
-                  ModalBG: RGBA(0, 0, 0, 0.4),
-                  SpinnerBG: RGBA(0, 0, 0, 0.1)
+                  Primary100: ColorValue("#225588"), PrimaryDark70: ColorValue("#163A5C"),
+                  Neutral00: ColorValue("#FFFFFF"), Neutral40: ColorValue("#D0D0D0"), Neutral60: ColorValue("#AAAAAA"),
+                  Neutral120: ColorValue("#555555"), Neutral200: ColorValue("#222222")
               },
               Typography: {
                   FontFamily: Font.'Segoe UI',
@@ -107,7 +78,8 @@ ComponentDefinitions:
         Description: Object holding custom values for component styling. Override per instance with Self.AppTheme tokens only; start from this default record.
         DataType: Record
         Default: |-
-          ={
+          =// DESIGN: card and button look (tokens for fill, border, radius, text); the structure is the contract.
+          {
               TextFont: Self.AppTheme.Typography.FontFamily,
               Fill: Self.AppTheme.Colors.Neutral00,
               BorderColor: Self.AppTheme.Colors.Neutral40,
@@ -191,7 +163,7 @@ ComponentDefinitions:
             LayoutGap: =Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
             Fill: =Coalesce(cmp_Component.ComponentStyle.Fill, cmp_Component.AppTheme.Colors.Neutral00)
             BorderColor: =Coalesce(cmp_Component.ComponentStyle.BorderColor, cmp_Component.AppTheme.Colors.Neutral40)
-            BorderThickness: =1
+            BorderThickness: =1   # DESIGN: border width (default 1), or 0 with a shadow when the design's cards use one
             PaddingTop: =Coalesce(cmp_Component.ComponentStyle.Padding.Top, cmp_Component.AppTheme.Spacing.L)
             PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, cmp_Component.AppTheme.Spacing.L)
             PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)

@@ -69,8 +69,8 @@ Good: `Save`, `Reload`, `ClipboardCheckmark`, `PersonStar`
 
 Bad: `Save_White`, `ReloadBlue`, `Publish_Disabled`
 
-### Use one icon set: Fluent UI System Icons, 20px regular
-Icons from one set share stroke weight and padding, so they line up in menus and buttons. Paste the 20px regular SVG with `viewBox='0 0 20 20'` (use a larger size only when the 20px icon does not exist) and keep a single placeholder fill (`fill='#000000'`) on the root `<svg>`; the real colour is applied where the icon is used.
+### Use one icon set per app: the design's (default: Fluent UI System Icons, 20px regular)
+Icons from one set share stroke weight and padding, so they line up in menus and buttons. Keep one `viewBox` size and a single placeholder fill per icon. With the default set, paste the 20px regular SVG with `viewBox='0 0 20 20'` (use a larger size only when the 20px icon does not exist) and keep a single placeholder fill (`fill='#000000'`) on the root `<svg>`; the real colour is applied where the icon is used.
 
 Good:
 ```powerfx
@@ -82,7 +82,7 @@ Bad:
 "<svg … viewBox='0 0 24 24'><path fill='#1A5FB4' d='…'/><path fill='#C0C0C0' d='…'/></svg>"   // other set, colours baked in
 ```
 
-### Get icons from the Fluent repository and convert them with our script
+### With the default set, get icons from the Fluent repository and convert them with our script
 **First check `fxSVG`.** The starter `App.Formulas` already has `Home`, `Help` and `Dismiss`. Add a member only for an icon that is not there; a second member with the same name does not compile, and a second name for the same icon splits its uses.
 
 **Find** the icon by meaning in the catalog: [icons_regular.md](https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md) (MIT licence). Each icon folder's `metadata.json` lists its sizes, styles and search keywords.
@@ -229,7 +229,7 @@ A fixed pixel number per screen drifts; a square box stops the image distorting.
 
 Good:
 ```powerfx
-// on a screen: the standard icon size (scales with fxDesignScale)
+// on a screen: the design's icon size (default fxTheme.Spacing.'3XL'; scales with fxDesignScale)
 RD_img_HeaderIcon.Width: =fxTheme.Spacing.'3XL'
 // inside a component
 img_DataTileIcon.Width:  =Coalesce(cmp_DataTile.ComponentStyle.Icon.Size, cmp_DataTile.AppTheme.Spacing.'3XL')   // token default, as in the component template
@@ -245,7 +245,7 @@ img_DataTileIcon.Height: =40
 ```
 
 ### A tappable icon keeps its image size but gets a tap area of at least 44px
-Microsoft's canvas layout policy asks for 44px in each interactive dimension for icon-only buttons (`references/LayoutPolicies.md`, "TouchTarget44"); we comply. The drawing stays at the standard icon size, and the control that takes `OnSelect` is at least `44 * fxDesignScale` square (`fxDesignScale` doubles it in a Phone-layout app). Either pad the Image control itself, or put the image in a container or transparent button of that size that owns `OnSelect`. A tappable icon has `TabIndex: =0` and an `AccessibleLabel` saying what it does; a decorative icon has `TabIndex: =-1` and `AccessibleLabel: =""` (Microsoft's accessibility checks: `references/QAChecks.md`). Studio's accessibility checker still reports decorative images; we accept that result (`SKILL.md`, "Where we differ").
+Microsoft's canvas layout policy asks for 44px in each interactive dimension for icon-only buttons (`references/LayoutPolicies.md`, "TouchTarget44"); we comply. The drawing stays at the icon size, and the control that takes `OnSelect` is at least `44 * fxDesignScale` square (`fxDesignScale` doubles it in a Phone-layout app). Either pad the Image control itself, or put the image in a container or transparent button of that size that owns `OnSelect`. A tappable icon has `TabIndex: =0` and an `AccessibleLabel` saying what it does; a decorative icon has `TabIndex: =-1` and `AccessibleLabel: =""` (Microsoft's accessibility checks: `references/QAChecks.md`). Studio's accessibility checker still reports decorative images; we accept that result (`SKILL.md`, "Where we differ").
 
 Good:
 ```powerfx

@@ -211,8 +211,9 @@ AppTheme:
   DataType: Record
   Default: |-
     =//Replace with fxTheme (defined in App.Formulas)
+    // A copy of the project's fxTheme at Phone scale (the library's tokens for a library component); values here are placeholders.
     {
-        Colors: { Primary10: ColorValue("#DFECF6"), /* … full ramp … */ },
+        Colors: { /* … the project's colour tokens, as in fxTheme … */ },
         Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
         BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
         Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
@@ -293,7 +294,7 @@ An icon size or button width written as a number fits one layout only. The host 
 
 Good:
 ```powerfx
-Icon:    { Size: Self.AppTheme.Spacing.'3XL' },     // the standard icon size
+Icon:    { Size: Self.AppTheme.Spacing.'3XL' },     // the default icon size (the design may set another token)
 Button:  { Width: Self.AppTheme.Spacing.'3XL' * 5 },
 TapArea: Self.AppTheme.Spacing.'3XL' * 2.75          // 44 x fxDesignScale
 ```

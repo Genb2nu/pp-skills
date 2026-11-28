@@ -82,7 +82,8 @@ Good:
 ```powerfx
 // DefaultColors default
 =Table({Color: ""})
-// in an outer With layer of the image formula
+// in an outer With layer of the image formula: the project's categorical tokens, in the design's order
+// (the names below are placeholders from the example vocabulary)
 palette: Table(
     {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Teal100), 2, 7)},
     {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Rose100), 2, 7)},
@@ -314,14 +315,14 @@ Overlapping labels are unreadable. Estimate characters per line from the slot wi
 
 ## Legends and text
 
-### Pie legends list every slice under the chart; bar legends sit top-right
+### Legend placement follows the design (default: pie legends under the chart, bar legends top-right)
 Pie legend rows are swatch, label left, value right-aligned (`text-anchor='end'`). Bar legends are one row of swatch + series name, placed with `<g transform='translate(…)'>` at the right edge.
 
 ### Estimate text width as `Len(text) * fontSize * 0.62` inside SVG
 SVG cannot measure text before rendering; this estimate is good enough to place a legend from the right edge. Outside SVG, measure instead (see `generated-graphics.md`).
 
 ### Numbers in chart text use a fixed format
-SVG text is built as a string, so the number format must be explicit. A fixed locale keeps thousands separators the same on every device.
+SVG text is built as a string, so the number format must be explicit. A fixed locale keeps thousands separators the same on every device; the locale tag is the project's (default `en-US`).
 
 Good:
 ```powerfx
@@ -380,7 +381,7 @@ If(total = 0, "", …)       // empty image
 
 ## Animation
 
-- `Animate` defaults to `true`; slices fade and scale in with a short per-slice delay (`(i - 1) * 0.08`s), bars grow from the baseline (`(i - 1) * 0.06`s).
+- `Animate` defaults to `true` (a default; the design may turn motion off); slices fade and scale in with a short per-slice delay (`(i - 1) * 0.08`s), bars grow from the baseline (`(i - 1) * 0.06`s).
 - Put `@keyframes` in a `<style>` block inside the SVG only when `Animate` is on; bars may use SMIL `<animate attributeName='height' … fill='freeze'/>`.
 - To replay after a filter change, see the replay rule in `generated-graphics.md`.
 

@@ -23,7 +23,7 @@ Load both. **If a Microsoft skill and our standard disagree, our standard wins.*
 3. **Every name follows the standard.** No default names, no "close enough".
 4. **Every failure is recorded** in the app's error log table, and the user is told.
 5. **Slow work is a job, not a wait.** Long-running work is written as a job row that a flow processes.
-6. **Follow the project's design.** Use the team component library only when this project uses it (below); then reuse it before building a control from scratch.
+6. **Follow the project's design** (*Design* below). Use the team component library only when this project uses it; then reuse it before building a control from scratch.
 7. **Responsive by default.** One screen set for phone, tablet and desktop.
 8. **Say what, not which version.** "A container", never a pinned control version.
 9. **When no rule exists, say so.** Do not invent a standard; ask or flag it.
@@ -37,10 +37,20 @@ Load both. **If a Microsoft skill and our standard disagree, our standard wins.*
 | `{{ORG}}` | `<organisation code>` |
 | `{{APP}}` | `<AppName>` |
 | Layout | `<Phone or Tablet>`: the layout the canvas app was created with (`fxDesignScale` 2 or 1) |
-| Component library | `<yes or no>`: whether this project's design uses the team component library |
 
 - Environment: `<env url>`
 - Solution: `<solution unique name>`
+
+## Design
+
+The app's look comes from the project's design system, never from the standards. Read the palette (names and values), radius scale and its mapping, header and navigation, cards, and the look of Splash and NonAuthorized from the design system itself. A blank entry means not decided: ask before building.
+
+| | Value |
+|---|---|
+| Design system | `<path or link>` |
+| Component library | `<yes or no>`: whether this project uses the team component library |
+| Breakpoints | `<SM, MD>`: only if not the default 540 / 1124 |
+| Maintenance screen | `<yes or no>` |
 
 ## Project-specific rules
 

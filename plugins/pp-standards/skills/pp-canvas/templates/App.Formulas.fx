@@ -4,6 +4,8 @@
 // This file is a menu, not a set to copy whole: keep only what this app uses and add entries as features need them.
 // Entries marked "Feature:" are examples; delete each one that no feature in this app uses.
 // Before pasting, check the dependencies exist (app-formulas.md, "Check the dependencies first").
+// `// DESIGN:` lines are the project's look: take their values from the project's design system (AGENTS.md > Design);
+// the values shown are neutral placeholders or the stated defaults. Unmarked lines are method.
 
 //-----Configs-----//
 // Developer constants: text, formats, timeouts, layout numbers. Business settings go in fxConfig.
@@ -11,30 +13,31 @@ fxAppDefaults = {
     App: {
         Name: "{{APP}}",
         Logo: "",                   // TODO: add the logo to Media and reference it here, e.g. 'main_icon'
-        Owner: "{{PUBLISHER}}",
-        OwnerPreText: "Product of"
+        // DESIGN: add an owner credit (e.g. Owner: "{{PUBLISHER}}") only when the design shows one.
+        NonAuthorizedImage: ""      // TODO: the no-access image from Media, per the design (scr_NonAuthorized)
     },
     DateFormat: {
-        ShortDate: "d mmm yyyy",
-        LongDate: "dd mmmm, yyyy",
+        ShortDate: "d mmm yyyy",    // DESIGN: the project's display date formats
+        LongDate: "dd mmmm, yyyy",  // DESIGN
         FlowFormat: "yyyy-mm-dd"    // every date sent to a flow uses this
     },
     EnvironmentVariables: {
         ConfigKey: "Config"         // TODO: Key of this environment's row in {{APP}}_Configs
     },
     // Every pixel value is a Tablet-layout base value times fxDesignScale.
+    // DESIGN: every value in Layout comes from the project's design; the numbers are placeholders.
     Layout: {
-        MaxContainerWidth: 720 * fxDesignScale,
-        MenuMaxExpandedHeight: 320 * fxDesignScale,     // cmp_MenuHeader MaxExpandedHeight
-        ModalMaxWidth: 320 * fxDesignScale,
-        SpinnerSize: 48 * fxDesignScale,                // cmp_LoadingSpinner and the splash spinner
-        SubPageHeaderHeight: 48 * fxDesignScale,
-        Splash: { LogoSize: 120 * fxDesignScale },
+        MaxContainerWidth: 720 * fxDesignScale,         // DESIGN: only if the design caps the content width
+        ModalMaxWidth: 320 * fxDesignScale,             // DESIGN
+        SpinnerSize: 48 * fxDesignScale,                // DESIGN: the loading overlay and the splash spinner
+        Splash: { LogoSize: 120 * fxDesignScale },      // DESIGN
+        // Library header only (cmp_MenuHeader, cmp_SubPageHeader); delete when the project does not use the library.
+        MenuMaxExpandedHeight: 320 * fxDesignScale,     // DESIGN: cmp_MenuHeader MaxExpandedHeight
+        SubPageHeaderHeight: 48 * fxDesignScale,        // DESIGN: cmp_SubPageHeader height
         // Feature: examples; keep only the ones a feature in this app uses.
         BadgeHeight: 20 * fxDesignScale,
         ListMinWidth: 368 * fxDesignScale,
-        MaxDetailContainerWidth: 344 * fxDesignScale,
-        MaxSummaryHeight: If(fxAppScreenSize = fxEnum.ScreenSizes.Desktop, 62.5, 166.5) * fxDesignScale
+        MaxDetailContainerWidth: 344 * fxDesignScale
     },
     NotificationTimeOut: 5000,
     Roles: {
@@ -52,6 +55,7 @@ fxAppDefaults = {
         Loading: "Loading",
         MaintenanceMessage: "The app is down for maintenance. Please try again later.",
         NoItemsMessage: "No items to display.",
+        // Hard-coded on purpose: scr_NonAuthorized reads no data source, so never move this to a config table.
         NonAuthorizedMessage: "You don't have access to this app. Contact an administrator to request access.",
         RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",
         // TODO: one message per rule in fnValidate<Thing>; validation ErrorMessage values come from here.
@@ -131,12 +135,13 @@ fxEnum = {
     ModalActions: { Cancel: "Cancel", Confirm: "Confirm", Leave: "Leave" },
     // TODO: one <Thing>Fields record per validated record: the validation Keys, holding Dataverse logical column names, e.g.
     // RequestFields: { Title: "{{PREFIX}}_title", DueDate: "{{PREFIX}}_duedate" },
-    ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },
+    ScreenBreakPoints: { SM: 540 * fxDesignScale, MD: 1124 * fxDesignScale },   // DESIGN: breakpoints (default 540 / 1124)
     ScreenSizes: { Mobile: 1, Tablet: 2, Desktop: 3 }
 };
 
 //-----Navigation-----//
 // A row has a TargetScreen or a TargetLink, not both. Visibility is an expression.
+// DESIGN: the icon colour token (Neutral200 here is a placeholder).
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home, MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_Home, TargetLink: "" },
@@ -144,62 +149,48 @@ fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.FAQ,  MenuIcon: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_FAQ,  TargetLink: "" }
 );
-// Only the columns cmp_MenuHeader's MenuItems declares (library-catalog.md): pass a table input exactly its columns.
+// Only the columns the project's navigation control declares (cmp_MenuHeader's MenuItems in a library project, library-catalog.md).
 fxCurrentUserMenuItems = ShowColumns(Filter(fxMenuItems, IsVisible), MenuName, MenuIcon, TargetScreen, TargetLink);
 
 //-----Themes-----//
-// Sample palette. Swap the values for the brand; keep every group and token name.
-// When a token is added or changed, update the library components' default AppTheme too.
-// Sizes, radius and spacing are Tablet-layout values times fxDesignScale.
+// DESIGN: the whole record. EXAMPLE only: never copy this palette into a project.
+// Fill it from the project's design-system palette (pp-canvas-components, theme.md):
+//   - colour tokens named as the design names them ("Primary 100" -> Primary100);
+//   - only the colours this app uses (in a library project, the tokens the library reads count as used);
+//   - BorderRadius: the design's scale plus its semantic mapping (Button, Component, Card -> a step).
+// Keep the five groups and the semantic aliases. Sizes, radius and spacing are Tablet-layout values times fxDesignScale.
 fxTheme = {
     Colors: {
-        Primary10: ColorValue("#DFECF6"), Primary20: ColorValue("#C9DEF0"), Primary30: ColorValue("#B3D1EA"), Primary40: ColorValue("#9DC3E4"), Primary50: ColorValue("#87B6DE"),
-        Primary60: ColorValue("#71A8D8"), Primary70: ColorValue("#5B9AD2"), Primary80: ColorValue("#458DCC"), Primary90: ColorValue("#2F7FC6"), Primary100: ColorValue("#0F6CBD"),
-        PrimaryDark10: ColorValue("#020B13"), PrimaryDark20: ColorValue("#031626"), PrimaryDark30: ColorValue("#042039"), PrimaryDark40: ColorValue("#062B4C"), PrimaryDark50: ColorValue("#08365E"),
-        PrimaryDark60: ColorValue("#094171"), PrimaryDark70: ColorValue("#0A4C84"), PrimaryDark80: ColorValue("#0C5697"), PrimaryDark90: ColorValue("#0E61AA"),
+        // Example palette (made-up values), only the steps the templates use
+        Primary10: ColorValue("#E6EEF5"), Primary100: ColorValue("#225588"), PrimaryDark70: ColorValue("#163A5C"),
+        Neutral00: ColorValue("#FFFFFF"), Neutral10: ColorValue("#F4F4F4"), Neutral20: ColorValue("#EBEBEB"), Neutral40: ColorValue("#D0D0D0"),
+        Neutral60: ColorValue("#AAAAAA"), Neutral120: ColorValue("#555555"), Neutral200: ColorValue("#222222"),
+        // Status only. 10 background, 100 the status colour, 200 text on 10.
+        Success10: ColorValue("#EAF5EA"), Success100: ColorValue("#227722"), Success200: ColorValue("#114411"),
+        Error10: ColorValue("#FBEAEA"), Error100: ColorValue("#AA2222"), Error200: ColorValue("#551111"),
 
-        Secondary10: ColorValue("#EBE8F6"), Secondary20: ColorValue("#DED8F0"), Secondary30: ColorValue("#D0C7EA"), Secondary40: ColorValue("#C3B7E3"), Secondary50: ColorValue("#B5A7DD"),
-        Secondary60: ColorValue("#A797D7"), Secondary70: ColorValue("#9A87D0"), Secondary80: ColorValue("#8C76CA"), Secondary90: ColorValue("#7F66C4"), Secondary100: ColorValue("#6B4FBB"),
-        SecondaryDark10: ColorValue("#0B0813"), SecondaryDark20: ColorValue("#151025"), SecondaryDark30: ColorValue("#201838"), SecondaryDark40: ColorValue("#2B204B"), SecondaryDark50: ColorValue("#36285E"),
-        SecondaryDark60: ColorValue("#402F70"), SecondaryDark70: ColorValue("#4B3783"), SecondaryDark80: ColorValue("#563F96"), SecondaryDark90: ColorValue("#6047A8"),
-
-        // Neutral00 surfaces, 10 page background, 30 dividers, 40 borders, 60 disabled fill, 120 secondary text, 200 body text
-        Neutral00: ColorValue("#FFFFFF"), Neutral10: ColorValue("#F7F8FA"), Neutral20: ColorValue("#EFF1F4"), Neutral30: ColorValue("#E4E7EB"), Neutral40: ColorValue("#D6DADF"),
-        Neutral50: ColorValue("#C5CAD1"), Neutral60: ColorValue("#B3B9C1"), Neutral70: ColorValue("#A0A7B1"), Neutral80: ColorValue("#8E95A0"), Neutral90: ColorValue("#7C8490"),
-        Neutral100: ColorValue("#6A727F"), Neutral110: ColorValue("#5B6370"), Neutral120: ColorValue("#4D5562"), Neutral130: ColorValue("#414854"), Neutral140: ColorValue("#363C47"),
-        Neutral150: ColorValue("#2C313A"), Neutral160: ColorValue("#23272F"), Neutral170: ColorValue("#1B1F25"), Neutral180: ColorValue("#14171C"), Neutral190: ColorValue("#0C0E12"),
-        Neutral200: ColorValue("#000000"),
-
-        // Status only. 10 background, 50 border/icon on 10, 100 the status colour, 200 text on 10.
-        Success10: ColorValue("#EAF2EA"), Success50: ColorValue("#8CB88E"), Success100: ColorValue("#2E7D32"), Success200: ColorValue("#19451C"),
-        Warning10: ColorValue("#F9F1E6"), Warning50: ColorValue("#E0B473"), Warning100: ColorValue("#C77700"), Warning200: ColorValue("#6D4100"),
-        Error10: ColorValue("#F9EAEA"), Error50: ColorValue("#E08989"), Error100: ColorValue("#C62828"), Error200: ColorValue("#6D1616"),
-        Info10: ColorValue("#E8F1FA"), Info50: ColorValue("#81B2E1"), Info100: ColorValue("#1A73C9"), Info200: ColorValue("#0E3F6F"),
-
-        // Accent hues: charts and categorical data
-        Teal10: ColorValue("#DFF0EF"), Teal20: ColorValue("#C9E5E3"), Teal30: ColorValue("#B3DAD8"), Teal40: ColorValue("#9DCFCD"), Teal50: ColorValue("#87C4C2"),
-        Teal60: ColorValue("#71BAB6"), Teal70: ColorValue("#5BAFAB"), Teal80: ColorValue("#45A4A0"), Teal90: ColorValue("#2F9994"), Teal100: ColorValue("#0F8A84"),
-        Rose10: ColorValue("#F7E4EB"), Rose20: ColorValue("#F1D1DE"), Rose30: ColorValue("#ECBED0"), Rose40: ColorValue("#E6ABC3"), Rose50: ColorValue("#E098B5"),
-        Rose60: ColorValue("#DB84A7"), Rose70: ColorValue("#D5719A"), Rose80: ColorValue("#D05E8C"), Rose90: ColorValue("#CA4B7F"), Rose100: ColorValue("#C2306B"),
-
-        // Semantic aliases: keep each equal to the ramp value it names
-        ScreenBG: ColorValue("#F7F8FA"),   // Neutral10
-        Link: ColorValue("#0F6CBD"),       // Primary100
-        Email: ColorValue("#0F6CBD"),      // Primary100
-        Caption: ColorValue("#6B4FBB"),    // Secondary100
+        // Semantic aliases: keep each equal to the step it names
+        ScreenBG: ColorValue("#F4F4F4"),   // Neutral10
+        Link: ColorValue("#225588"),       // Primary100
         ModalBG: RGBA(0, 0, 0, 0.4),
         SpinnerBG: RGBA(0, 0, 0, 0.1)
     },
     Typography: {
-        FontFamily: Font.'Segoe UI',
-        Size: {
+        FontFamily: Font.'Segoe UI',       // DESIGN: font (placeholder)
+        Size: {                            // DESIGN: sizes (placeholders)
             BodyXS: 10 * fxDesignScale, BodySM: 12 * fxDesignScale, BodyMD: 14 * fxDesignScale, BodyLG: 16 * fxDesignScale, BodyXL: 18 * fxDesignScale,
             HeadingXS: 10 * fxDesignScale, HeadingSM: 12 * fxDesignScale, HeadingMD: 14 * fxDesignScale, HeadingLG: 16 * fxDesignScale, HeadingXL: 18 * fxDesignScale,
-            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale, Email: 14 * fxDesignScale
+            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale
         }
     },
-    BorderRadius: { S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale },
-    Spacing: {
+    BorderRadius: {                        // DESIGN: the project's radius scale and its semantic mapping (placeholders)
+        S: 2 * fxDesignScale, M: 4 * fxDesignScale, L: 8 * fxDesignScale, XL: 12 * fxDesignScale,
+        // Semantic mapping: keep each equal to the step it names
+        Button: 4 * fxDesignScale,         // M
+        Component: 4 * fxDesignScale,      // M
+        Card: 8 * fxDesignScale            // L
+    },
+    Spacing: {                             // DESIGN: spacing scale (placeholders)
         '2XS': 1 * fxDesignScale, XS: 2 * fxDesignScale, S: 4 * fxDesignScale, M: 6 * fxDesignScale,
         L: 8 * fxDesignScale, XL: 10 * fxDesignScale, '2XL': 12 * fxDesignScale, '3XL': 16 * fxDesignScale
     },
@@ -207,7 +198,7 @@ fxTheme = {
 };
 
 //-----SVG-----//
-// Fluent UI System Icons, 20px regular, one placeholder fill (#000000) on the root <svg>.
+// DESIGN: the project's icon set (default: Fluent UI System Icons, 20px regular); one placeholder fill (#000000) on the root <svg>.
 // Name icons by meaning; recolour at the point of use with fnOverrideSVGColor.
 fxSVG = {
     Home: "data:image/svg+xml;utf8," & EncodeUrl("<svg viewBox='0 0 20 20' fill='#000000' xmlns='http://www.w3.org/2000/svg'><path d='M8.9975 2.38811C9.56767 1.87584 10.4323 1.87584 11.0025 2.38811L16.5025 7.32965C16.8191 7.61414 17 8.01977 17 8.44544V15.4996C17 16.328 16.3284 16.9996 15.5 16.9996H13C12.1716 16.9996 11.5 16.328 11.5 15.4996V11.9996C11.5 11.7234 11.2761 11.4996 11 11.4996H9C8.72386 11.4996 8.5 11.7234 8.5 11.9996V15.4996C8.5 16.328 7.82843 16.9996 7 16.9996H4.5C3.67157 16.9996 3 16.328 3 15.4996V8.44544C3 8.01977 3.18086 7.61414 3.4975 7.32965L8.9975 2.38811ZM10.3342 3.13197C10.1441 2.96122 9.85589 2.96122 9.66583 3.13197L4.16583 8.07351C4.06029 8.16834 4 8.30355 4 8.44544V15.4996C4 15.7757 4.22386 15.9996 4.5 15.9996H7C7.27614 15.9996 7.5 15.7757 7.5 15.4996V11.9996C7.5 11.1711 8.17157 10.4996 9 10.4996H11C11.8284 10.4996 12.5 11.1711 12.5 11.9996V15.4996C12.5 15.7757 12.7239 15.9996 13 15.9996H15.5C15.7761 15.9996 16 15.7757 16 15.4996V8.44544C16 8.30355 15.9397 8.16834 15.8342 8.07351L10.3342 3.13197Z'/></svg>"),
@@ -215,8 +206,9 @@ fxSVG = {
     Dismiss: "data:image/svg+xml;utf8," & EncodeUrl("<svg viewBox='0 0 20 20' fill='#000000' xmlns='http://www.w3.org/2000/svg'><path d='M4.08859 4.21569L4.14645 4.14645C4.32001 3.97288 4.58944 3.9536 4.78431 4.08859L4.85355 4.14645L10 9.293L15.1464 4.14645C15.32 3.97288 15.5894 3.9536 15.7843 4.08859L15.8536 4.14645C16.0271 4.32001 16.0464 4.58944 15.9114 4.78431L15.8536 4.85355L10.707 10L15.8536 15.1464C16.0271 15.32 16.0464 15.5894 15.9114 15.7843L15.8536 15.8536C15.68 16.0271 15.4106 16.0464 15.2157 15.9114L15.1464 15.8536L10 10.707L4.85355 15.8536C4.67999 16.0271 4.41056 16.0464 4.21569 15.9114L4.14645 15.8536C3.97288 15.68 3.9536 15.4106 4.08859 15.2157L4.14645 15.1464L9.293 10L4.14645 4.85355C3.97288 4.67999 3.9536 4.41056 4.08859 4.21569L4.14645 4.14645L4.08859 4.21569Z'/></svg>")
 };
 
-// Themed loading spinner (pp-canvas-visuals, generated-graphics.md): arc in Primary100, faint ring in Neutral200.
-// Screens pass it to cmp_LoadingSpinner (SpinnerImage); the splash shows it in an Image control.
+// Themed loading spinner (pp-canvas-visuals, generated-graphics.md).
+// DESIGN: arc and ring colour tokens (default: primary arc, faint neutral ring).
+// Screens pass it to their loading overlay (cmp_LoadingSpinner SpinnerImage in a library project); the splash shows it in an Image control.
 fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
     "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 24 24'>
        <g fill='none' stroke-linecap='round' stroke-width='2'>
@@ -240,7 +232,7 @@ fxRegex = {
 // scr_Splash         SS
 // scr_Home           HS
 // scr_NonAuthorized  NA
-// scr_Maintenance    MS
+// scr_Maintenance    MS   (only when the project has maintenance mode)
 // scr_FAQ            FS
 // TODO: add each feature screen, e.g. scr_RequestDetails  RD
 

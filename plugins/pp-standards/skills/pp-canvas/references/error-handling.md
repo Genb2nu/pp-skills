@@ -163,7 +163,7 @@ This includes the logging code itself.
 ## Validation
 
 ### Validate before saving with a typed `fnValidate<Thing>` function
-At Submit, build the record from the inputs once, then validate it, and save that same record from the confirmation modal's Confirm. Never validate or save the record the screen loaded: it does not hold what the user typed.
+At Submit, build the record from the inputs once, then validate it, and save that same record (from the confirmation modal's Confirm, when the design asks for a confirmation before submit). Never validate or save the record the screen loaded: it does not hold what the user typed.
 
 ```powerfx
 fnValidateRequest(scpRequest: typeRequest): typeValidationError = …;
