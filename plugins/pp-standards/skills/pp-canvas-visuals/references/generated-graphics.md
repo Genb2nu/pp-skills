@@ -170,13 +170,30 @@ Good:
 ```powerfx
 RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
 RD_shp_Divider.Height: =2
-// in a gallery: hide it on the last row
-Fill: =If(ThisItem.ID = Last(RD_galv_Items.AllItems).ID, Color.Transparent, fxTheme.Colors.Neutral30)
 ```
 
 Bad:
 ```powerfx
 RD_shp_Divider.Fill: =RGBA(237, 235, 233, 1)
+```
+
+### Between gallery rows, number the rows and draw the divider at the top of each row, hidden on row 1
+A divider at the bottom that hides on the last row needs `Last(gallery.AllItems)`, which a control cannot read inside its own gallery's template, and comparing a name breaks when two rows share it. An index column added once to `Items` gives every row its position.
+
+Good:
+```powerfx
+// RD_galv_Items
+Items: =With({tmpRows: Filter(colItems, IsActive)},
+    ForAll(Sequence(CountRows(tmpRows)), Patch(Index(tmpRows, Value), {RowIndex: Value})))
+// RD_shp_ItemDivider, at the top of the template
+Y:       =0
+Visible: =ThisItem.RowIndex <> 1
+```
+
+Bad:
+```powerfx
+// RD_shp_ItemDivider, at the bottom of the template
+Visible: =ThisItem.ID <> Last(RD_galv_Items.AllItems).ID
 ```
 
 ### Gradient lines and gradient borders are an HTML text control with CSS
@@ -256,7 +273,7 @@ Size: =fxTheme.Typography.Size.BodyMD
 Size: =21
 ```
 
-The same factor applies to any other control in the app that sizes text on that scale; a component receives it through `ComponentStyle` (`PxToPtConversionFactor: Self.AppTheme.Other.PxToPtConversionFactor`). Sizes written inside the HTML (`font-size:…px`) are pixels and take no factor.
+Classic controls take the same factor; modern controls do not (`pp-canvas-components` → `references/theme.md`). Inside a component, read it from `AppTheme.Other.PxToPtConversionFactor`. Sizes written inside the HTML (`font-size:…px`) are pixels and take no factor.
 
 ### Measure text width with a hidden HTML text control
 Badges, pills and labels that hug their text need its rendered width, and character counts guess wrong for proportional fonts. Rotate the text with `writing-mode:vertical-rl` in an auto-height HTML text control: its height is then the text's width.

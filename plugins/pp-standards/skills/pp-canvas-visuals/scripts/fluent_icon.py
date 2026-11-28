@@ -8,6 +8,7 @@ Examples:
     python fluent_icon.py home
     python fluent_icon.py "data pie" --member Dashboard
     python fluent_icon.py "arrow left" --size 24
+    python fluent_icon.py "document pdf"   # acronym folders ("Document PDF") are found too
 
 The icon is converted to our format: single quotes, the placeholder fill
 fill='#000000' on the root <svg>, no fills on inner elements, viewBox kept.
@@ -27,6 +28,20 @@ CATALOG = "https://github.com/microsoft/fluentui-system-icons/blob/main/icons_re
 
 def words(name):
     return [w for w in re.split(r"[\s_\-]+", name.strip()) if w]
+
+
+def folder_candidates(w):
+    """Folder names to try, most likely first. Fluent folders are title case,
+    but keep acronyms upper case ("Document PDF"), so title case alone can 404."""
+    typed = [x[:1].upper() + x[1:] for x in w]
+    title = [x[:1].upper() + x[1:].lower() for x in w]
+    short_upper = [x.upper() if len(x) <= 3 else x for x in title]
+    out = []
+    for c in (typed, title, short_upper):
+        name = " ".join(c)
+        if name not in out:
+            out.append(name)
+    return out
 
 
 def fetch(url):
@@ -62,14 +77,20 @@ def main():
     w = words(a.name)
     if not w:
         p.error("icon name is empty")
-    folder = " ".join(x[:1].upper() + x[1:] for x in w).replace(" ", "%20")
     file = "ic_fluent_" + "_".join(x.lower() for x in w) + f"_{a.size}_{a.style}.svg"
-    url = f"{BASE}/{folder}/SVG/{file}"
-    try:
-        svg = fetch(url)
-    except urllib.error.HTTPError as e:
+    svg, tried = None, []
+    for folder in folder_candidates(w):
+        url = f"{BASE}/{folder.replace(' ', '%20')}/SVG/{file}"
+        try:
+            svg = fetch(url)
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+            tried.append(url)
+    if svg is None:
         sys.exit(
-            f"Not found ({e.code}): {url}\n"
+            "Not found (404):\n  " + "\n  ".join(tried) + "\n"
             f"Check the exact name and available sizes in the catalog: {CATALOG}\n"
             f"or in assets/<Icon Name>/metadata.json."
         )

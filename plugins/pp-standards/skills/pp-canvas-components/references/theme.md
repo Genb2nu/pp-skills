@@ -107,7 +107,7 @@ Typography: {
 
 ### Px to pt conversion
 
-`Other.PxToPtConversionFactor` (0.75) applies to an HTML text control's `Size` property: multiply the theme size by it on every HTML text control. Pixel sizes written inside HTML or CSS markup (`font-size:…px`) take no factor.
+`Other.PxToPtConversionFactor` (0.75) applies to the `Size` property of classic controls (`Classic/Label`, `Classic/Button`, `Classic/TextInput`, `Classic/DropDown` …) and of the HTML text control: multiply the theme size by it on every one of them. Modern controls (`ModernText`, `ModernButton` …) take the theme size as it is. Pixel sizes written inside HTML, CSS or SVG markup (`font-size:…px`) take no factor.
 
 ---
 
@@ -143,7 +143,7 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 
 `Other` holds cross-cutting constants that are not colour, type, radius or spacing. Today: `PxToPtConversionFactor`.
 
-The theme has no border-width or control-size tokens. `BorderThickness` is a literal. Inside a component, a fixed size (an icon's width, a button's width) is a literal default in `ComponentStyle`, because a sealed component cannot read `fxDesignScale`. At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the standard icon size, `fxTheme.Spacing.'3XL'` (`pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
+The theme has no border-width or control-size tokens. `BorderThickness` is a literal. Inside a component, a fixed size (an icon's width, a button's width) is a `ComponentStyle` default derived from a `Self.AppTheme` token (`Icon.Size: Self.AppTheme.Spacing.'3XL'`, `Button.Width: Self.AppTheme.Spacing.'3XL' * 5`), never a literal: a sealed component cannot read `fxDesignScale`, but the `fxTheme` the host passes already carries it (`component-contract.md`). At app level, fixed sizes follow `pp-canvas`: an `fxAppDefaults.Layout` value (Tablet-layout base × `fxDesignScale`), never a literal in a screen; the one exception is the standard icon size, `fxTheme.Spacing.'3XL'` (`pp-canvas-visuals`). Otherwise spacing tokens are for padding, gap and offsets only.
 
 ---
 
@@ -218,17 +218,20 @@ Size: =28
 RadiusTopLeft: =8
 ```
 
-### Multiply an HTML text control's `Size` by `PxToPtConversionFactor`
-Without it, HTML text renders noticeably larger than the labels beside it. Pixel sizes inside the HTML/CSS markup take no factor.
+### Multiply the `Size` of classic controls and HTML text by `PxToPtConversionFactor`; modern controls take the theme size
+Our theme sizes are tuned for modern controls. A classic control or an HTML text control at the same `Size` renders about a third larger than the modern text beside it. Pixel sizes inside HTML, CSS or SVG markup take no factor.
 
 Good:
 ```powerfx
-Size: =fxTheme.Typography.Size.BodyMD * fxTheme.Other.PxToPtConversionFactor
+XX_htm_Summary.Size:  =fxTheme.Typography.Size.BodyMD * fxTheme.Other.PxToPtConversionFactor
+btn_CardAction.Size:  =cmp_Card.AppTheme.Typography.Size.Button * cmp_Card.AppTheme.Other.PxToPtConversionFactor   // Classic/Button
+XX_lbl_Title.Size:    =fxTheme.Typography.Size.HeadingMD                                                         // ModernText: no factor
 ```
 
 Bad:
 ```powerfx
-Size: =fxTheme.Typography.Size.BodyMD
+btn_CardAction.Size: =cmp_Card.AppTheme.Typography.Size.Button     // Classic/Button: text a third too large
+XX_lbl_Title.Size:   =fxTheme.Typography.Size.HeadingMD * fxTheme.Other.PxToPtConversionFactor   // ModernText: too small
 ```
 
 ### Colours inside HTML or SVG come from the theme, converted to hex

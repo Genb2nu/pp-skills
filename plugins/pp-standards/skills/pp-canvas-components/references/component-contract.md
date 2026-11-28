@@ -58,24 +58,30 @@ ComponentDefinitions:
   cmpFileCard:
 ```
 
-### Name controls inside a component `<type>_<PascalName>`, with no screen abbreviation
-The component is already the namespace; a screen abbreviation inside it is wrong on every screen that hosts it. Use the same type prefixes as screen controls (see `pp-canvas`).
+### Name controls inside a component `<type>_<ComponentStem><Part>`, with no screen abbreviation
+Studio does not namespace controls inside a component: every control name must be unique across the whole app, so `lbl_Title` in two components fails to compile ("An entity with name … already exists"). The component's name without `cmp_` (its stem) keeps the names unique. A screen abbreviation inside a component is wrong on every screen that hosts it. Use the same type prefixes as screen controls (see `pp-canvas`).
 
 Good:
 ```yaml
 cmp_Button:
   Children:
-    - conh_TextAndIcon:
+    - conh_ButtonTextAndIcon:
         Children:
           - ico_ButtonIconLeft:
           - lbl_ButtonText:
+cmp_DataTile:
+  Children:
+    - conh_DataTileRow:
+        Children:
+          - lbl_DataTileHeader:
 ```
 
 Bad:
 ```yaml
-cmp_Button:
+cmp_DataTile:
   Children:
-    - HS_conh_TextAndIcon:
+    - conh_Row:            # clashes with conh_Row in any other component
+    - HS_lbl_Header:       # screen abbreviation inside a component
     - Label1:
 ```
 
@@ -85,7 +91,7 @@ Consumers read property names in the formula bar; a consistent shape lets them g
 | Kind | Pattern | Examples |
 |---|---|---|
 | Data input / output | PascalCase noun | `Label`, `HintText`, `SelectedDate`, `SearchText` |
-| Boolean | `Is*`, `Allow*`, `Enable*` | `IsMandatory`, `AllowEmptySelection`, `EnableCloseIcon` |
+| Boolean | `Is*`, `Allow*`, `Enable*`; `Show*` only for an input that shows or hides one part | `IsMandatory`, `AllowEmptySelection`, `EnableCloseIcon`, `ShowLegend` |
 | Event | `On<Event>` | `OnSelect`, `OnChange`, `OnClose`, `OnLeftIconSelect` |
 | Action | verb | `Close`, `Clear`, `Focus` |
 | Enum output | plural noun | `ButtonTypes`, `AlertTypes`, `StepStatuses` |
@@ -161,6 +167,26 @@ Bad:
 SelectedDate:
   PropertyKind: Output
   DataType: Text
+```
+
+### Give a `Table` input a literal default; apply theme values inside the component
+The default is the table's only schema. A `Table` default that reads `Self.AppTheme` gets a sample type (`SampleBooleanField`, `SampleNumberField`, `SampleStringField`), and any host that passes a real table then fails ("The table passed in has none of the expected columns"). Write literal rows with every column, and fall back to theme tokens where the component draws. A `Record` default that reads `Self.AppTheme` (`ComponentStyle`) is fine.
+
+Good:
+```yaml
+SeriesConfig:
+  DataType: Table
+  Default: |-
+    =Table({Series: "Series 1", Color: ""}, {Series: "Series 2", Color: ""})
+```
+A blank `Color` is replaced by the theme palette inside the drawing formula.
+
+Bad:
+```yaml
+SeriesConfig:
+  DataType: Table
+  Default: |-
+    =Table({Series: "Series 1", Color: Mid(JSON(Self.AppTheme.Colors.Teal100), 2, 7)})
 ```
 
 ---
@@ -256,6 +282,22 @@ TextColorNormal: Self.AppTheme.Colors.Neutral00,
 TextColorPressed: Self.AppTheme.Colors.Primary100,
 ```
 
+### Derive fixed sizes inside a component from `Self.AppTheme` tokens, never literals
+An icon size or button width written as a number fits one layout only. The host passes `fxTheme`, whose tokens already carry `fxDesignScale`, so a size derived from a token follows the app's layout; a literal `32` is twice the standard icon in a Tablet-layout app.
+
+Good:
+```powerfx
+Icon:    { Size: Self.AppTheme.Spacing.'3XL' },     // the standard icon size
+Button:  { Width: Self.AppTheme.Spacing.'3XL' * 5 },
+TapArea: Self.AppTheme.Spacing.'3XL' * 2.75          // 44 x fxDesignScale
+```
+
+Bad:
+```powerfx
+Icon:   { Size: 32 },
+Button: { Width: 160 }
+```
+
 ---
 
 ## Outputs
@@ -265,7 +307,7 @@ An auto-layout parent needs the component's real height when text wraps, a messa
 
 Good:
 ```yaml
-ComponentHeight: =conv_Content.Height
+ComponentHeight: =conv_FileCardContent.Height
 Height: =Self.ComponentHeight
 ```
 
@@ -275,6 +317,21 @@ Height: =240      # error message gets clipped
 ```
 
 The consumer then sets `Height: =Self.ComponentHeight` on the instance. A component whose width depends on its content (a badge that hugs its text) outputs `ComponentWidth` the same way; the instance sets `Width: =Self.ComponentWidth`.
+
+The container whose height feeds `ComponentHeight` centres its children on the cross axis, never stretches them (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
+
+### Compute `ComponentHeight` and "has data" outputs from the input, never from a gallery
+Microsoft's skill forbids driving a height or an empty state from a gallery's `AllItems` / `AllItemsCount` (`references/CreateGalleryLayout.md`, `QACHK-HIDDEN-BOUNDED-LIST`; `references/LayoutGuide.md`). Inside a component, count the input table: `CountRows(Self.Items)` or `CountRows(Filter(Self.Items, …))`.
+
+Good:
+```powerfx
+HasRows: =!IsEmpty(Filter(Self.Items, ParentId = Self.SelectedParentId))
+```
+
+Bad:
+```powerfx
+HasRows: =galv_ItemListRows.AllItemsCount > 0     // the gallery that HasRows hides
+```
 
 ### Expose every fixed set of input values as a plural enum output
 A typo in a typed string silently falls through to a default; a typo in `Self.ButtonTypes.Primry` is a formula error. Name the output after the input in plural (`ButtonType` → `ButtonTypes`) and default the input from it.
@@ -307,6 +364,13 @@ Bad:
 ```powerfx
 ButtonsTable: =ForAll(Sequence(CountRows(Self.Buttons)), /* … */)
 ```
+
+Keep `*_Internal` tables narrow:
+- build one only from the component's inputs;
+- read it only inside the same component, through `Self.<Name>_Internal`;
+- never reference one output from another by component name (`cmp_ItemList.Items_Internal`): that broke the compile of every instance in the app, with misleading errors.
+
+An output `Table` has no declared schema. When you write the component as YAML, compile before relying on an `*_Internal` table; if it does not compile cleanly, compute the table where it is used (the gallery's `Items`) instead.
 
 ### Output layout positions when the host places content inside the component
 A modal body or form-field slot is filled by screen controls positioned over the component. Output `<Part>X`, `<Part>Y` and `<Part>Width` so the host never hard-codes offsets.
@@ -346,6 +410,30 @@ Bad:
 OnClose:
   PropertyKind: Event
   Default: =Patch({{APP}}_Requests, ThisRecord, {Status: "Closed"})
+```
+
+### A component never runs `Download` or `Launch` itself; it raises an event and the screen acts
+Opening a file or a link is the host's decision: which URL, whether the user must sign in first, what happens after. Raise an event such as `OnDownloadSelect` and let the screen run the action.
+
+Good:
+```yaml
+# component
+OnDownloadSelect:
+  PropertyKind: Event
+  Description: Raised when the download icon is selected. The host opens the file.
+  ReturnType: None
+  Default: |-
+    =//e.g. Download(Self.FileUrl)
+```
+```powerfx
+// host
+OnDownloadSelect: =Download(Self.FileUrl)
+```
+
+Bad:
+```powerfx
+// inside the component
+img_AttachmentDownload.OnSelect: =Download(cmp_Attachment.FileUrl)
 ```
 
 ### Pass a parameter when one event serves many items
@@ -390,8 +478,8 @@ When the host needs to make the component do something (close, clear, focus), ex
 Good:
 ```powerfx
 // component
-Clear: =Set(varSearchText, Blank()); Reset(txt_SearchText)
-Focus: =SetFocus(txt_SearchText)
+Clear: =Set(varSearchText, Blank()); Reset(txt_SearchBarText)
+Focus: =SetFocus(txt_SearchBarText)
 // host
 OnSelect: =XX_cmp_Search.Clear()
 ```
@@ -470,7 +558,7 @@ ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> &&
 Bad:
 ```powerfx
 // inside the component
-lbl_Error.Text: =If(IsBlank(txt_Input.Text), "Name is required")
+lbl_TextInputError.Text: =If(IsBlank(txt_TextInputValue.Text), "Name is required")
 ```
 
 ### **MUST** Components never save data, call flows or log errors
@@ -485,7 +573,7 @@ OnChange: =UpdateContext({ctxSelectedDate: XX_cmp_DueDate.SelectedDate})
 Bad:
 ```powerfx
 // inside the component
-OnChange: =Patch({{APP}}_Requests, LookUp(...), {DueDate: dtp_Date.SelectedDate})
+OnChange: =Patch({{APP}}_Requests, LookUp(...), {DueDate: dtp_DatepickerDate.SelectedDate})
 ```
 
 ---
@@ -533,12 +621,15 @@ Height: =120
 ```
 
 ### Modal: wrapper container, `ctxShow<Name>Modal`, details record, last child
-The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables. `ModalBody` is shown by a screen text control in the modal's body slot (see [Output layout positions](#output-layout-positions-when-the-host-places-content-inside-the-component)); the modal paints `fxTheme.Colors.ModalBG` behind itself, so the wrapper container has no fill. Full pattern: `pp-canvas` → `references/screens-and-layout.md` (*Modals*, and *Navigation* for Leave) and `templates/screen-skeleton.pa.yaml`.
+The modal sits in a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`. The instance inside that wrapper is sized from the wrapper by name (`Width: =XX_con_<Name>Modal.Width`, `Height: =XX_con_<Name>Modal.Height`, and `ModalWidth` from the same width on phone), never `Parent.Width` / `Parent.Height`, which rendered at 500 × 200. Title, buttons and any other content come from `ctx<Name>ModalDetails`, so one modal serves several confirmations. The confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons: Table({Label, EventParameter, Style, DisplayMode})}`; `EventParameter` is an `fxEnum.ModalActions` member and `Style` comes from the instance's `ButtonTypes` output. Button handling switches on `ButtonParam` (the library modal's `Events`) and ends with `Self.Close()`; `OnClose` resets the context variables. `ModalBody` is shown by a screen text control in the modal's body slot (see [Output layout positions](#output-layout-positions-when-the-host-places-content-inside-the-component)); the modal paints `fxTheme.Colors.ModalBG` behind itself, so the wrapper container has no fill. Full pattern: `pp-canvas` → `references/screens-and-layout.md` (*Modals*, and *Navigation* for Leave) and `templates/screen-skeleton.pa.yaml`.
 
 Good:
 ```yaml
 Title: =ctxConfirmationModalDetails.ModalTitle
 Buttons: =ctxConfirmationModalDetails.Buttons
+ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
+Width: =XX_con_ConfirmationModal.Width
+Height: =XX_con_ConfirmationModal.Height
 Events: |-
   =Switch(ButtonParam,
       fxEnum.ModalActions.Confirm,
@@ -556,6 +647,7 @@ Bad:
 ```powerfx
 Title: ="Are you sure?"
 Visible: =ctxShowConfirmationModal     // on the component, no full-screen wrapper
+Width: =Parent.Width                   // inside the wrapper: 500 x 200, overlay stuck in the top-left corner
 ```
 
 ---
@@ -563,7 +655,7 @@ Visible: =ctxShowConfirmationModal     // on the component, no full-screen wrapp
 ## Consuming a component
 
 ### **MUST** Pass `AppTheme: =fxTheme` on every instance — never a pasted copy of the theme record
-A pasted record is a second theme: the next colour change misses it and the instance drifts from the rest of the app. Leaving `AppTheme` unset is the same mistake, because the component then uses its own default.
+A pasted record is a second theme: the next colour change misses it and the instance drifts from the rest of the app. Leaving `AppTheme` unset is wrong too: an omitted input is blank, not the component's default (next rule).
 
 Good:
 ```yaml
@@ -580,6 +672,33 @@ Bad:
       AppTheme: |-
         ={ Colors: { Primary100: ColorValue("#0F6CBD"), … } }
 ```
+
+### **MUST** Set every input an instance relies on — an omitted input is blank, not its default
+An input left out of a `.pa.yaml` instance is written back as an empty formula (`ShowLegend: =`), and `describe_control` lists custom inputs as `Required: true`; Microsoft's skill says required properties must be provided (`references/ControlGuide.md`, "Interpret property defaults and requirements"). Blank Booleans are false and blank numbers are 0, so legends, icons and options silently disappear. The component's default applies only on its own canvas. Set every input whose value matters on the instance, including ones whose default you want; inside the component, read `ComponentStyle` with `Coalesce`, so a blank style record is safe.
+
+Good:
+```yaml
+- AD_cmp_StatusDonut:
+    Control: CanvasComponent
+    ComponentName: cmp_PieChart
+    Properties:
+      AppTheme: =fxTheme
+      ShowLegend: =true
+      ShowLabels: =true
+      Animate: =true
+      AnimationDuration: =0.6
+```
+
+Bad:
+```yaml
+- AD_cmp_StatusDonut:
+    Control: CanvasComponent
+    ComponentName: cmp_PieChart
+    Properties:
+      AppTheme: =fxTheme      # ShowLegend left out "because the default is true": no legend
+```
+
+After the first push, sync and search the instance YAML for `: =` with nothing after it; decide for each hit whether blank is safe.
 
 ### Set enum inputs from the instance's own enum output
 Self-referencing the enum keeps the value valid when the component changes, and reads clearly.

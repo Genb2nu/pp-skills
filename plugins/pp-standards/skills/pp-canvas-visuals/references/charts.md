@@ -57,15 +57,45 @@ The screen owns the query and the filters; the component only draws. The same co
 |---|---|---|---|
 | `ChartData` | Table | all | pie: `{Label, Value, Color}`; bar: `{Label, Series, Value}` |
 | `Labels` | Table | bars | `{Label}` — category order on the x axis |
-| `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour |
-| `DefaultColors` | Table | pie | `{Color}` hex text — used when a row has no `Color`; default `Table({Color: Mid(JSON(Self.AppTheme.Colors.Teal100), 2, 7)}, {Color: Mid(JSON(Self.AppTheme.Colors.Rose100), 2, 7)}, …)` |
+| `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour; a blank `Color` takes the theme palette. Default: literal rows, e.g. `Table({Series: "Series 1", Color: ""})` |
+| `DefaultColors` | Table | pie | `{Color}` hex text — used, in order, for rows with no `Color`. Default `Table({Color: ""})`: blank takes the theme palette |
 | `ChartTitle`, `ChartSubtitle` | Text | all | blank hides the line |
 | `EmptyText` | Text | all | shown when there is no data |
-| `ShowTitle`, `ShowLegend`, `ShowLabels`, `ShowValues`, `ShowGrid`, `ShowPercentages` | Boolean | as relevant | |
+| `ShowTitle` | Boolean | all | draws the title and subtitle lines |
+| `ShowLegend` | Boolean | all | pie: one row per slice under the chart (swatch, label, value); bars: one row of swatch and series name, top right |
+| `ShowLabels` | Boolean | pie | the slice's percentage on each slice; no label on a 0% slice |
+| `ShowPercentages` | Boolean | pie | adds each slice's percentage after its value in the legend |
+| `ShowValues` | Boolean | bars | grouped: each bar's value above it; stacked: each stack's total above it, none when the total is 0 |
+| `ShowGrid` | Boolean | bars | gridlines at each axis step; the axis values show either way |
+| `EnableRoundedBars` | Boolean | bars | `true` (default) rounds the top corners of each bar, or of the top segment of a stack; `false` draws square bars |
 | `DonutMode`, `DonutThickness`, `ShowEmptyRing` | Boolean / Number | pie | thickness is a share of the radius (0.3–0.9) |
 | `YAxisMax` | Number | bars | blank = next multiple of 5 above the largest value |
 | `Animate`, `AnimationDuration` | Boolean / Number | all | seconds |
 | `AppTheme`, `ComponentStyle` | Record | all | as every component (see `pp-canvas-components`) |
+
+`Show*` inputs each show or hide one part of the chart (`pp-canvas-components` allows `Show*` for exactly that). Every instance sets the ones it relies on: an omitted input is blank, so `false`, not its default (`pp-canvas-components` → `component-contract.md`, *Consuming a component*).
+
+### `Table` input defaults are literal; theme colours are applied in the drawing formula
+A `Table` default that reads `Self.AppTheme` gets a sample schema, and a screen that passes a real `SeriesConfig` or `DefaultColors` then fails to compile. Default to literal rows with a blank `Color`, and fill blanks from a palette built from `AppTheme` inside the image formula.
+
+Good:
+```powerfx
+// DefaultColors default
+=Table({Color: ""})
+// in an outer With layer of the image formula
+palette: Table(
+    {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Teal100), 2, 7)},
+    {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Rose100), 2, 7)},
+    {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Primary100), 2, 7)},
+    {Color: Mid(JSON(cmp_PieChart.AppTheme.Colors.Secondary100), 2, 7)}
+),
+```
+
+Bad:
+```powerfx
+// DefaultColors default: compiles only until a screen passes its own table
+=Table({Color: Mid(JSON(Self.AppTheme.Colors.Teal100), 2, 7)}, {Color: Mid(JSON(Self.AppTheme.Colors.Rose100), 2, 7)})
+```
 
 ### **MUST** Series and slice colours are passed in as hex from `fxTheme`
 SVG needs hex text; converting a theme token at the call site keeps the token as the single owner of the colour.
@@ -167,12 +197,25 @@ Good:
 ```powerfx
 labelSize:      Max(cmp_PieChart.AppTheme.Typography.Size.BodySM * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
 legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.Caption * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS),
-titleSize:      Max(cmp_PieChart.AppTheme.Typography.Size.HeadingMD * HeaderScale, cmp_PieChart.AppTheme.Typography.Size.HeadingSM)   // header scales with height only: HeaderScale = vbH / 350
 ```
 
 Bad:
 ```powerfx
 labelSize: 13 * Scale          // literal size, and unreadable when the chart is small
+```
+
+### Chart titles use the theme sizes, never scaled with the chart
+Titles sit next to the screen's own headings and must match them whatever the chart's height. A title scaled with the chart gets bigger in a taller chart, and charts of different heights on one screen get different title sizes. Only axis, label, legend and value text scale.
+
+Good:
+```powerfx
+titleSize: cmp_PieChart.AppTheme.Typography.Size.HeadingMD,
+subSize:   cmp_PieChart.AppTheme.Typography.Size.BodySM,
+```
+
+Bad:
+```powerfx
+titleSize: Max(cmp_PieChart.AppTheme.Typography.Size.HeadingMD * (vbH / 350), cmp_PieChart.AppTheme.Typography.Size.HeadingSM)
 ```
 
 ### Read a row by position with `Index(Data, i)` inside `ForAll(Sequence(n), …)`
@@ -203,7 +246,12 @@ slices: ForAll(
             i: idx,
             label: row.Label,
             value: row.Value,
-            color: Coalesce(row.Color, Index(cmp_PieChart.DefaultColors, Mod(idx - 1, CountRows(cmp_PieChart.DefaultColors)) + 1).Color),
+            // row colour, then DefaultColors, then the theme palette (blank strings are skipped)
+            color: Coalesce(
+                row.Color,
+                Index(cmp_PieChart.DefaultColors, Mod(idx - 1, CountRows(cmp_PieChart.DefaultColors)) + 1).Color,
+                Index(palette, Mod(idx - 1, CountRows(palette)) + 1).Color
+            ),
             percent: If(total > 0, row.Value / total * 100, 0),
             // degrees, starting at 12 o'clock
             start: If(total > 0, Sum(FirstN(Data, idx - 1), Value) / total * 360 - 90, -90),
@@ -229,12 +277,20 @@ For each slice, with angles in radians (`deg * pi / 180`):
 ## Bar geometry and axes
 
 - Plot area: `pw = vbW - 2 * Pad`, `ph = vbH - TopPad - BottomPad`, baseline `bY = vbH - BottomPad`.
+- `TopPad` leaves room for the top axis value, which is centred on the top gridline: `TopPad: headerH + legendH + Max(If(ShowValues, valueSize * 1.6, 0), axisSize * 0.8)`. With less (`headerH + legendH + valueSize * 0.6`), the top value overlaps the title when there is no legend.
 - Category slot `gap = pw / nLbl`, centre `cx = Pad + (i - 0.5) * gap`.
-- Bar width is a share of the slot that narrows as categories grow: `gap * If(nLbl <= 4, 0.3, If(nLbl <= 8, 0.26, 0.22))`.
+- Grouped bars share the slot: `barW: Min(gap * If(nLbl <= 4, 0.3, If(nLbl <= 8, 0.26, 0.22)), gap * 0.8 / nSer)`, and the group is centred on `cx`: bar `j` starts at `cx - nSer * barW / 2 + (j - 1) * barW`.
+- Stacked bars are one bar per slot, so they are wider: `barW: gap * If(nLbl <= 4, 0.55, If(nLbl <= 8, 0.5, 0.42))`, centred on `cx`.
 - Value for a category and series: `Coalesce(LookUp(Data, Label = tmpLabel && Series = tmpSeries).Value, 0)` — a missing row is zero, not an error.
 - Height `h = v * ph / yMax`, top `y = bY - h`. Stacked bars add the heights below: `y2 = bY - h1 - h2`.
 - Category order comes from `Labels`, series order and colour from `SeriesConfig` — never from the order rows happen to arrive in.
-- Round the top corners (`rx = 3 * Scale`) on the visible top segment only.
+- Round only the top corners, and on a stack only the topmost visible segment. `rx` on a `<rect>` rounds all four corners, so draw a path, with `r: If(EnableRoundedBars, Min(3 * Scale, barW / 2, h), 0)`:
+
+```powerfx
+"<path d='M" & x & " " & bY & " V" & y + r & " Q" & x & " " & y & " " & x + r & " " & y &
+" H" & x + barW - r & " Q" & x + barW & " " & y & " " & x + barW & " " & y + r & " V" & bY & " Z' fill='" & color & "'/>"
+```
+For a stacked segment, replace `bY` with the segment's own bottom.
 
 ### Axis maximum is the next multiple of 5 unless `YAxisMax` is set
 Gridlines then land on whole numbers and the chart never has a bar touching the top.
@@ -263,6 +319,19 @@ Pie legend rows are swatch, label left, value right-aligned (`text-anchor='end'`
 
 ### Estimate text width as `Len(text) * fontSize * 0.62` inside SVG
 SVG cannot measure text before rendering; this estimate is good enough to place a legend from the right edge. Outside SVG, measure instead (see `generated-graphics.md`).
+
+### Numbers in chart text use a fixed format
+SVG text is built as a string, so the number format must be explicit. A fixed locale keeps thousands separators the same on every device.
+
+Good:
+```powerfx
+Text(row.Value, "[$-en-US]#,##0")
+```
+
+Bad:
+```powerfx
+"<text …>" & row.Value & "</text>"      // 1234 with no separator
+```
 
 ### Every chart takes its font from the theme
 `fnt: Substitute(cmp_PieChart.AppTheme.Typography.FontFamily & "", "'", "")` — set once in the outer `With` and used in every `<text>`. Never a literal font stack.
@@ -359,15 +428,20 @@ AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.C
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
 
+A chart instance in an auto-layout container defaults to a 640 × 640 minimum (`describe_control`); release both, or a 300-high row draws the chart 640 high and clips it: the plot is cut off, and category labels and legend disappear.
+
 Good:
 ```powerfx
-Width:  =AD_conv_DonutCard.Width - 2 * fxTheme.Spacing.'2XL'
-Height: =Parent.Height - Parent.PaddingTop - Parent.PaddingBottom
-Fill:   =Color.Transparent
+Width:           =AD_conv_DonutCard.Width - 2 * fxTheme.Spacing.'2XL'
+Height:          =Parent.Height - Parent.PaddingTop - Parent.PaddingBottom
+LayoutMinWidth:  =0
+LayoutMinHeight: =0
+Fill:            =Color.Transparent
 ```
 
 Bad:
 ```powerfx
 Width:  =550
 Height: =700
+LayoutMinWidth: =0       // LayoutMinHeight left at 640
 ```

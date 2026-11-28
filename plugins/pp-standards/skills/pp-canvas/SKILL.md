@@ -29,7 +29,7 @@ When editing an existing app, keep its existing names and patterns unless asked 
 
 ### Naming — [references/naming.md](references/naming.md)
 - Screens `scr_PascalCase`. Each screen has an abbreviation: one-word screens initial + `S` (`HS`), multi-word screens initials (`RD`); never equal to a type prefix.
-- Screen controls `<Abbr>_<type>_<PascalName>` (`RD_btn_Submit`); controls inside components `<type>_<PascalName>`.
+- Screen controls `<Abbr>_<type>_<PascalName>` (`RD_btn_Submit`); controls inside components `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`), because control names are unique across the whole app.
 - Canonical type prefixes: `conv` `conh` `con` `lbl` `btn` `ico` `img` `htm` `shp` `galv` `galh` `galf` `txt` `dd` `cbo` `dtp` `chk` `tgl` `rdo` `sld` `tmr` `frm` `cmp`.
 - No default names (`Text1`, `Container2`).
 - Variables `gbl` / `ctx` / `col` + PascalCase; inside a component `var`; `With`/`As` names `tmp`.
@@ -43,7 +43,8 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.
 - Compared values are `fxEnum` members; patterns live in `fxRegex`; the menu is `fxMenuItems`.
 - `App.Formulas` in banner sections, in the standard order.
-- Start screen `scr_Splash`; scale to fit off.
+- Start screen `scr_Splash`.
+- **MUST** You cannot set the display settings (YAML and the canvas tools have no way to): before building responsive screens, ask the user to set Settings → Display → App layout to **Responsive** (scale to fit, lock aspect ratio and lock orientation off) and wait for their confirmation.
 
 ### Error handling — [references/error-handling.md](references/error-handling.md)
 - **MUST** `App.OnError` logs every error to `{{APP}}_Errors` and notifies the user.
@@ -63,7 +64,9 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - The screen's `OnHidden` resets its modal flags.
 - Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons.
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children.
+- A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
 - Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
+- The modal instance is sized from its wrapper by name (`Width: =<Abbr>_con_<Name>Modal.Width`), never `Parent.Width`.
 - Confirmations use the library `cmp_Modal`, never `Confirm()`.
 - Unsaved work: every input's `OnChange` sets `ctxIsDirty: true`; Back and Cancel run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; the modal offers Stay / Leave.
 
@@ -72,6 +75,7 @@ When editing an existing app, keep its existing names and patterns unless asked 
 - Breakpoints `fxEnum.ScreenBreakPoints` (SM `540 * fxDesignScale`, MD `1124 * fxDesignScale`); `fxTheme` sizes, spacing and radius and every pixel value in `fxAppDefaults.Layout` are Tablet-layout base values × `fxDesignScale`; `fxAppScreenSize` and `fxIsMobileLayout` are named formulas.
 - **MUST** One screen per purpose, never a separate mobile screen.
 - **MUST** Release every desktop `LayoutMinWidth` on phone, including the default minimums of containers and modern controls.
+- A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (its default minimum is 640 × 640).
 - Branch at the property that differs (`If(fxIsMobileLayout, …)`), as high in the tree as possible.
 
 ## When you are… read…
@@ -100,7 +104,7 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 
 Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, the library components to use, and that every confirmation is `cmp_Modal`, not `Confirm()`. State the screen structure explicitly: the root does not scroll, `<Abbr>_conv_Content` under the fixed header owns the scroll, and the modal `con_` containers and the loading spinner are screen-level siblings after the root. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
 
-Before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, stop and ask the user to import the component library in Studio; never substitute other controls.
+Before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, ask the user to import the component library in Studio. Only if the user says it is unavailable, build with standard controls: put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in, give each a width budget (`Width: =If(fxIsMobileLayout, Parent.Width, <fxAppDefaults.Layout value>)`, Microsoft's `QACHK-ACTION-LABEL-FIT`), and list the stand-ins in your reply.
 
 ## Where we differ from Microsoft's canvas-app skill
 
@@ -117,3 +121,4 @@ Before placing **any** button, input, header, modal or spinner, check `pp-canvas
 | One responsive root container is the sole top-level visible child, and the root scrolls unless a fixed-chrome shell is chosen; overlays go inside the root unless the brief requires screen-level ones (`references/LayoutPolicies.md` ResponsiveRoot, NestedVisibleChildren; `references/CreateBuilderCore.md`; `references/QAChecks.md` `QACHK-ROOT-CONTAINMENT`, `QACHK-ROOT-NOT-SCROLLABLE`) | Root `<Abbr>_conv_Screen` does not scroll; `<Abbr>_conv_Content` under the fixed header owns the scroll; the modal `con_` containers and the loading spinner are screen-level siblings after the root (with the hidden `<Abbr>_conv_HiddenControls` before it). State this in every brief to Microsoft's builders |
 | Confirm with the platform `Confirm()` function; don't build an overlay merely to obtain a dialog (`references/PowerFxGuide.md` "Platform confirmation with Confirm", `references/CreateMutations.md`) | Confirmations, including unsaved changes, use the library `cmp_Modal` (`ctxShowConfirmationModal` + `ctxConfirmationModalDetails`) so dialogs share the theme and button styles; never `Confirm()` (preview in canvas apps) |
 | Commit to a palette with `Color.*` constants or `RGBA()` values; headers at 24–32 (`references/DesignGuide.md` Typography, Color & Visual Theme) | Colours and type sizes come only from `fxTheme` tokens; no colour literal or literal font size in a screen |
+| `AlignInContainer.Stretch` is the default fix for every auto-layout child (`references/QAChecks.md` Check 7b) | Except in a container whose `Height` is computed from its children: those children use `Start` or `Center`, because stretching them makes the height feed itself (`screens-and-layout.md`, *Containers, not coordinates*) |

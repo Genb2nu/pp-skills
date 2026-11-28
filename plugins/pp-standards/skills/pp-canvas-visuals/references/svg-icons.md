@@ -94,7 +94,7 @@ python <skill folder>/scripts/fluent_icon.py "data pie" --member Dashboard
 # Dashboard: "data:image/svg+xml;utf8," & EncodeUrl("<svg viewBox='0 0 20 20' fill='#000000' …><path d='…'/></svg>"),
 ```
 
-Options: `--size` (default 20), `--style regular|filled` (default regular), `--member` (default: the icon name in PascalCase). Paste the output into `fxSVG`; drop the trailing comma if it is the last member.
+Options: `--size` (default 20), `--style regular|filled` (default regular), `--member` (default: the icon name in PascalCase). Paste the output into `fxSVG`; drop the trailing comma if it is the last member. Names with acronyms work in any case (`"document pdf"` finds the `Document PDF` folder); the script tries the name as typed, title case and upper-case short words.
 
 **By hand**, if the script cannot run, download `assets/<Icon Name>/SVG/ic_fluent_<icon_name>_20_regular.svg` from the repository and:
 1. Replace every `"` with `'`.
@@ -188,13 +188,13 @@ Good:
 LeftIcon:  DataType: Text   Default: ="ArrowLeft"   // built-in name, an fxSVG member, or an app image
 
 // inside the component
-ico_LeftIcon.Icon:      =cmp_SubPageHeader.LeftIcon
-ico_LeftIcon.IconColor: =cmp_SubPageHeader.ComponentStyle.LeftIconColor
-ico_LeftIcon.Visible:   =!img_LeftIcon.Visible
-img_LeftIcon.Image:     =cmp_SubPageHeader.LeftIcon
-img_LeftIcon.Visible:   =IsMatch(Self.Image, "svg", MatchOptions.Contains) ||
-                         IsMatch(Self.Image, "appres", MatchOptions.Contains) ||
-                         IsMatch(Self.Image, "data:image", MatchOptions.Contains)
+ico_SubPageHeaderLeftIcon.Icon:      =cmp_SubPageHeader.LeftIcon
+ico_SubPageHeaderLeftIcon.IconColor: =cmp_SubPageHeader.ComponentStyle.LeftIconColor
+ico_SubPageHeaderLeftIcon.Visible:   =!img_SubPageHeaderLeftIcon.Visible
+img_SubPageHeaderLeftIcon.Image:     =cmp_SubPageHeader.LeftIcon
+img_SubPageHeaderLeftIcon.Visible:   =IsMatch(Self.Image, "svg", MatchOptions.Contains) ||
+                                      IsMatch(Self.Image, "appres", MatchOptions.Contains) ||
+                                      IsMatch(Self.Image, "data:image", MatchOptions.Contains)
 ```
 
 Bad:
@@ -218,7 +218,7 @@ Bad:
 RD_cmp_SaveButton.Icon: =fxSVG.Save     // keeps the placeholder black on a coloured button
 ```
 
-A component's own default icon is the one place a stored SVG lives outside `fxSVG`; give it a neutral fill.
+A component's own default icon is the one place a stored SVG lives outside `fxSVG`. Make it a recognisable icon for the component's purpose (a Fluent icon from the script), in a neutral fill, never a plain ring or square: on the component's own canvas a shape with nothing in it looks like a broken image.
 
 ---
 
@@ -232,20 +232,20 @@ Good:
 // on a screen: the standard icon size (scales with fxDesignScale)
 RD_img_HeaderIcon.Width: =fxTheme.Spacing.'3XL'
 // inside a component
-img_Icon.Width:  =Coalesce(cmp_DataTile.ComponentStyle.Icon.Size, 32)   // literal default, as in the component template
-img_Icon.Height: =Self.Width
+img_DataTileIcon.Width:  =Coalesce(cmp_DataTile.ComponentStyle.Icon.Size, cmp_DataTile.AppTheme.Spacing.'3XL')   // token default, as in the component template
+img_DataTileIcon.Height: =Self.Width
 // icon inside a tile, as a share of the tile
-img_Icon.Width:  =Parent.Width * cmp_DataTile.IconSizePercentage%
+img_DataTileIcon.Width:  =Parent.Width * cmp_DataTile.IconSizePercentage%
 ```
 
 Bad:
 ```powerfx
-img_Icon.Width:  =37
-img_Icon.Height: =40
+img_DataTileIcon.Width:  =37
+img_DataTileIcon.Height: =40
 ```
 
 ### A tappable icon keeps its image size but gets a tap area of at least 44px
-Microsoft's canvas layout policy asks for 44px in each interactive dimension for icon-only buttons (`references/LayoutPolicies.md`, "TouchTarget44"); we comply. The drawing stays at the standard icon size, and the control that takes `OnSelect` is at least `44 * fxDesignScale` square (`fxDesignScale` doubles it in a Phone-layout app). Either pad the Image control itself, or put the image in a container or transparent button of that size that owns `OnSelect`. A tappable icon has `TabIndex: =0` and an `AccessibleLabel` saying what it does; a decorative icon has `TabIndex: =-1` and `AccessibleLabel: =""` (Microsoft's accessibility checks: `references/QAChecks.md`).
+Microsoft's canvas layout policy asks for 44px in each interactive dimension for icon-only buttons (`references/LayoutPolicies.md`, "TouchTarget44"); we comply. The drawing stays at the standard icon size, and the control that takes `OnSelect` is at least `44 * fxDesignScale` square (`fxDesignScale` doubles it in a Phone-layout app). Either pad the Image control itself, or put the image in a container or transparent button of that size that owns `OnSelect`. A tappable icon has `TabIndex: =0` and an `AccessibleLabel` saying what it does; a decorative icon has `TabIndex: =-1` and `AccessibleLabel: =""` (Microsoft's accessibility checks: `references/QAChecks.md`). Studio's accessibility checker still reports decorative images; we accept that result (`SKILL.md`, "Where we differ").
 
 Good:
 ```powerfx

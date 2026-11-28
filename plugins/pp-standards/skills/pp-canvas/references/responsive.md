@@ -104,7 +104,7 @@ On a phone `ctxIsItemSelected` chooses the pane and the back action clears it. N
 ## Components
 
 ### Pass the layout into components
-Our components stay sealed, so they never read `fxIsMobileLayout` themselves. Pass it through an input (`IsMobileLayout: =fxIsMobileLayout`) or through `ComponentStyle`. Modal widths are always responsive: `ModalWidth: If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`.
+Our components stay sealed, so they never read `fxIsMobileLayout` themselves. Pass it through an input (`IsMobileLayout: =fxIsMobileLayout`) or through `ComponentStyle`. Modal widths are always responsive, measured from the modal's wrapper container by name: `ModalWidth: If(fxIsMobileLayout, <Abbr>_con_<Name>Modal.Width, fxAppDefaults.Layout.ModalMaxWidth)` (`screens-and-layout.md`, *Modals*).
 
 ---
 
@@ -118,6 +118,23 @@ A desktop minimum left on a phone forces horizontal scrolling, the most common r
 
 This covers the minimums Studio sets too. Containers and modern controls carry default minimums (Microsoft's canvas-apps skill: `references/LayoutGuide.md` "Layout rules of thumb", `references/QAChecks.md` `QACHK-CONTAINER-MIN-SIZE`): set `LayoutMinWidth: =0` and `LayoutMinHeight: =0` on every container, as the templates do, and check the minimum of every stretched child with `describe_control`.
 
+A component instance in an auto-layout container defaults to `LayoutMinHeight` 640 and `LayoutMinWidth` 640 (`describe_control <component>`). Set both to 0 on every instance, or a chart in a 300-high row is drawn 640 high and the row clips it.
+
+Good:
+```yaml
+- AD_cmp_StatusDonut:
+    Control: CanvasComponent
+    ComponentName: cmp_PieChart
+    Properties:
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
+```
+
+Bad:
+```yaml
+      LayoutMinWidth: =0     # LayoutMinHeight left at 640: the bottom of the chart is cut off
+```
+
 ### No `X`/`Y` in a responsive screen, except on full-screen overlays
 Absolute coordinates do not reflow. Overlays (a `con_` manual container or the loading spinner) sit at `X: 0`, `Y: 0` and fill the screen.
 
@@ -127,5 +144,6 @@ Absolute coordinates do not reflow. Overlays (a `con_` manual container or the l
 
 - Resize the browser through both breakpoints and watch for horizontal scroll.
 - Rotate a phone preview: correct in portrait and broken in landscape means a fixed width or minimum survived.
-- Open every modal at phone width.
+- First confirm the display settings with the user (`app-formulas.md`): with App layout Fixed, the Phone preview only shrinks the Tablet layout.
+- Open every modal at phone width, after scrolling the screen: the overlay covers the whole screen and the panel is centred.
 - Check the longest realistic text in every label that abbreviates.

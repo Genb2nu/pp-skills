@@ -155,6 +155,35 @@ scr_Thing
 
 Why: absolute coordinates do not reflow, and every responsive rule depends on containers.
 
+### A container whose `Height` is computed from its children never stretches them on the cross axis
+`Stretch` (`LayoutAlignItems.Stretch` on the container, or `AlignInContainer.Stretch` on a child) makes a child of a horizontal row as tall as the row. If the row's `Height` reads that child, the height feeds itself: the editor grows the row without end and Preview collapses it. Use `Start` or `Center` for those children, and stretch only a child whose height is not in the formula (an accent bar). This narrows Microsoft's "Stretch every child" default (`QAChecks.md` Check 7b; see *Where we differ* in `SKILL.md`).
+
+Good:
+```yaml
+- conh_DataTileRow:
+    Properties:
+      Height: =Self.PaddingTop + conv_DataTileText.Height + Self.PaddingBottom
+      LayoutDirection: =LayoutDirection.Horizontal
+      LayoutAlignItems: =LayoutAlignItems.Center
+    Children:
+      - shp_DataTileAccent:
+          Properties:
+            AlignInContainer: =AlignInContainer.Stretch    # its height is not in the row's formula
+      - conv_DataTileText:
+          Properties:
+            AlignInContainer: =AlignInContainer.Center
+```
+
+Bad:
+```yaml
+- conh_DataTileRow:
+    Properties:
+      Height: =Self.PaddingTop + Max(conv_DataTileText.Height, con_DataTileCircle.Height) + Self.PaddingBottom
+      LayoutAlignItems: =LayoutAlignItems.Stretch      # the children take the row's height: circular
+```
+
+In a vertical container the cross axis is the width, so `Stretch` there is safe and is still the default.
+
 ---
 
 ## Modals
@@ -199,7 +228,41 @@ Self.Close()
 - Confirmations, including the unsaved-changes question, use the library `cmp_Modal`, never `Confirm()`. `Confirm()` is preview in canvas apps and draws the platform dialog, not our themed buttons ([Confirm function](https://learn.microsoft.com/power-platform/power-fx/reference/function-confirm)).
 - One show-variable per modal (`ctxShowConfirmationModal`, `ctxShowCriteriaModal`), never a shared `ctxShowModal` with a type field.
 - The screen's `OnHidden` resets every modal flag (`UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})`, as in the skeleton), so a modal left open does not reappear when the user comes back to the screen.
-- The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
+- The overlay fills the screen with `fxTheme.Colors.ModalBG`; the modal width is responsive (`If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)`).
+
+### Size the modal instance from its wrapper by name, never from `Parent`
+The modal sits in a full-screen `con_` wrapper (a manual container, the screen-level sibling after the root). `Parent.Width` / `Parent.Height` on a component instance inside that wrapper do not return the wrapper's size: the instance rendered at 500 × 200, so the overlay covered a small box and the panel sat in the top-left corner. Name the wrapper instead.
+
+Good:
+```yaml
+- XX_con_ConfirmationModal:
+    Control: GroupContainer
+    Variant: ManualLayout
+    Properties:
+      Visible: =ctxShowConfirmationModal
+      X: =0
+      Y: =0
+      Width: =Parent.Width          # the screen
+      Height: =Parent.Height
+    Children:
+      - XX_cmp_ConfirmationModal:
+          Properties:
+            ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
+            X: =0
+            Y: =0
+            Width: =XX_con_ConfirmationModal.Width
+            Height: =XX_con_ConfirmationModal.Height
+```
+
+Bad:
+```yaml
+      - XX_cmp_ConfirmationModal:
+          Properties:
+            Width: =Parent.Width     # inside the wrapper: 500 x 200, overlay stuck in the top-left corner
+            Height: =Parent.Height
+```
+
+Check it in Preview: open every modal after scrolling the screen, at Phone and Tablet size; the overlay covers the whole screen and the panel is centred. Close it every way it allows: its buttons, the X and the overlay when those are enabled.
 
 ---
 

@@ -8,7 +8,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 
 ## Contents
 
-- [Choosing a component](#choosing-a-component)
+- [Choosing a component](#choosing-a-component) (incl. when the library is not in the app)
 - [Actions and feedback](#actions-and-feedback): Button, Alert, Modal, LoadingSpinner
 - [Inputs](#inputs): TextInput, Dropdown, Datepicker, FormField, SearchBar, SwitcherButton
 - [Navigation and structure](#navigation-and-structure): MenuHeader, SubPageHeader, Tabs, Stepper, Accordion, Greetings
@@ -17,6 +17,27 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 ---
 
 ## Choosing a component
+
+### When the library is not in the app, ask; build stand-ins only if it is unavailable
+`list_controls` / `describe_control` show whether the library components are in the app. If they are not, ask the user to import the component library in Studio and wait. Only when the user says it is unavailable (a demo app, no access yet), build with standard controls, so the screen still works and the swap later is mechanical:
+- put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in (Studio drops YAML `#` comments);
+- give each stand-in a width budget: a native `ModernButton` keeps a 96 × 32 default that clips any label of two words or more (Microsoft's `references/QAChecks.md` `QACHK-ACTION-LABEL-FIT`);
+- list the stand-ins in your reply.
+
+Good:
+```yaml
+- XX_btn_OpenDetails:
+    Control: ModernButton
+    Properties:
+      Text: =fxAppDefaults.Strings.Buttons.ViewDetails
+      OnSelect: |-
+        =// TODO: replace with library cmp_Button
+        UpdateContext({ctxShowDetailsModal: true})
+      Width: =If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ButtonWidth)
+```
+`ButtonWidth` and `ViewDetails` are the project's own entries in `fxAppDefaults`.
+
+Bad: stopping the whole build over one button, or a native button with no comment and its default width.
 
 | You need… | Use |
 |---|---|
@@ -80,7 +101,7 @@ Inline, page-level information that stays until dismissed. Not for save confirma
 | `OnDismiss` | Event | | |
 
 ### `cmp_Modal`
-Dialogs and confirmations. Place inside a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`; content comes from `ctx<Name>ModalDetails`. The confirmation modal uses `ctxShowConfirmationModal` and `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`. It raises `Events` with the parameter `ButtonParam` (it predates the `On<Event>` contract); consume it as written.
+Dialogs and confirmations. Place inside a full-screen container that is the last child of the screen, visible on `ctxShow<Name>Modal`; content comes from `ctx<Name>ModalDetails`. Size the instance from that wrapper by name (`Width: =XX_con_<Name>Modal.Width`, `Height: =XX_con_<Name>Modal.Height`), never `Parent.Width` / `Parent.Height`, which render it at 500 × 200 in the top-left corner (`pp-canvas` → `references/screens-and-layout.md`, *Modals*). The confirmation modal uses `ctxShowConfirmationModal` and `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`. It raises `Events` with the parameter `ButtonParam` (it predates the `On<Event>` contract); consume it as written.
 
 | Property | Kind | Type | Notes |
 |---|---|---|---|
@@ -92,7 +113,7 @@ Dialogs and confirmations. Place inside a full-screen container that is the last
 | `OnClose` | Event | | reset `ctxShow<Name>Modal` (and `ctxShowLoading`) |
 | `Close` | Action | | |
 | `EnableCloseIcon`, `EnableCloseFromSelectingOverlay` | Input | Boolean | set both `false` for a decision the user must make |
-| `ModalWidth` | Input | Number | `If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)` |
+| `ModalWidth` | Input | Number | `If(fxIsMobileLayout, XX_con_<Name>Modal.Width, fxAppDefaults.Layout.ModalMaxWidth)` |
 | `BodyContentHeight` | Input | Number | height of the screen control placed in the body |
 | `BodyContentX`, `BodyContentY`, `BodyContentWidth` | Output | Number | position the body control from these |
 
@@ -297,6 +318,6 @@ App-local components worth promoting when a second app needs them. Promote by br
 |---|---|---|
 | `cmp_Attachment` | file card: type icon from extension, name, size, download | `FileName`, `FileSize` (bytes; `0` hides), `FileUrl`, `ComponentHeight` |
 | `cmp_DataTile` | KPI tile with header and value | `HeaderText`, `DataValue`, `RectangleColor` (pass a theme token), `ComponentHeight` |
-| `cmp_DataTileWithIcon` | KPI tile with a circled icon | as `cmp_DataTile` plus `Icon`, `IconSizePercentage`, `CircleColor`, `CircleSizePercentage`, `IconVisibility` |
+| `cmp_DataTileWithIcon` | KPI tile with a circled icon | as `cmp_DataTile` plus `Icon`, `IconSizePercentage`, `CircleColor`, `CircleSizePercentage`, `IsIconVisible` |
 
 Charts and other data visualisation: see the `pp-canvas-visuals` skill.

@@ -1,6 +1,7 @@
 # App properties starter. Replace {{APP}}.
 #
-# Set in Studio (Settings > Display), they are not part of this file:
+# Set in Studio (Settings > Display > App layout: Responsive), they are not part of this file.
+# Neither YAML nor the canvas tools can set them: ask the user to, and wait for confirmation.
 #   Scale to fit       Off   (otherwise the app shrinks instead of reflowing)
 #   Lock aspect ratio  Off
 #   Lock orientation   Off

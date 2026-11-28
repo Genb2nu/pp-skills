@@ -61,11 +61,24 @@ Use the skill on the scenarios below, as an agent would: write the `.pa.yaml` / 
 
 If the user has a blank canvas app open in Studio and asks for a live test, also connect with Microsoft's `canvas-apps` tools, push the output, compile it, and ask the user to save in Studio (a clean compile is not a save). Record what did not compile.
 
+**"Compiles clean" is not a pass.** Layout and rendering defects compile. A live test passes only when all of these are done:
+
+1. **Display settings first.** Ask the user to confirm Settings → Display → App layout is Responsive (you cannot set it). With Fixed, the Phone preview only shrinks the Tablet layout.
+2. **Every screen** screenshotted in Preview with the Playwright MCP, at Phone and Tablet size, in portrait and landscape.
+3. **Every component** screenshotted in the Components tab, at its default inputs.
+4. **Every interaction used:** open and close every modal by its X and by the overlay, after scrolling; press every button and download action; show the empty and the filled state of everything that has data.
+5. **Blank inputs:** sync, then search the YAML for `: =` with nothing after it. Each hit is blank, not defaulted; fix it or say why blank is safe.
+6. **Runaway layouts:** measure content-sized heights again a few seconds later; a height that keeps changing is a circular layout.
+7. **Read-only:** watch Studio's title bar. If another editor takes control, settings cannot change; do not take control without asking, and report what stayed unchecked.
+
+Screenshots go in `.playwright-mcp/` (git-ignored); name the files in the report.
+
 | Skill | Scenarios |
 |---|---|
 | `pp-canvas` | 1. "Set up this app with our standards: app formulas, app settings, splash, home, non-authorized and maintenance screens." 2. "Add a request details screen with a few fields, validation and a Save button that asks for confirmation." 3. "Make the details screen work on a phone." 4. "What is our rule for offline mode?" (there is none — the skill must lead to saying so) |
 | `pp-canvas-components` | 1. "Build a reusable status badge component." 2. "Put the library's button and modal on a screen." 3. "Add a new colour for a 'paused' status." 4. "Should this card be a component?" (used once on one screen) |
 | `pp-canvas-visuals` | 1. "Add a donut chart of requests by status to a dashboard." 2. "Add a home icon to the header" (run `scripts/fluent_icon.py`). 3. "Show a progress bar for a 3-of-5 step form." 4. "Show a status badge on two screens" (must lead to a component) |
+| `pp-canvas-components` + `pp-canvas-visuals` (live) | 5. Blind rebuild: from one-line briefs only, build a set of the team's components (charts, KPI tiles, an attachment card, a list, a modal) and one demo screen that uses them all; push, compile, then run every live check above |
 
 ---
 

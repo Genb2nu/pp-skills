@@ -1,12 +1,15 @@
 # Component starter: a card with a title, an open icon and a row of action buttons.
 #   - Rename cmp_Component (cmp_PascalCase) everywhere, including inside formulas.
-#   - Inner controls are <type>_<PascalName>, with no screen abbreviation.
+#   - Inner controls are <type>_<ComponentStem><Part> (control names are unique across the whole app):
+#     rename the "Component" part of conv_ComponentContent, lbl_ComponentTitle ... to the component's stem.
 #   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
 #   - The component never saves data, calls flows or logs errors: it raises events.
 #   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
 #   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
-#   - Fixed sizes (icon size, button width) are literal ComponentStyle defaults (components cannot read fxDesignScale); Spacing tokens are for padding, gap and offsets.
+#   - Fixed sizes (icon size, button width) are ComponentStyle defaults derived from Self.AppTheme tokens, never literals:
+#     the fxTheme the host passes already carries fxDesignScale.
+#   - Text controls get AccessibleLabel: =Self.Text. Classic controls multiply Size by PxToPtConversionFactor; modern controls do not.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 ComponentDefinitions:
   cmp_Component:
@@ -118,12 +121,12 @@ ComponentDefinitions:
                   TextColor: Self.AppTheme.Colors.Neutral200
               },
               Icon: {
-                  Size: 32,
+                  Size: Self.AppTheme.Spacing.'3XL',
                   Color: Self.AppTheme.Colors.Primary100
               },
               Button: {
                   FontSize: Self.AppTheme.Typography.Size.Button,
-                  Width: 160,
+                  Width: Self.AppTheme.Spacing.'3XL' * 5,
                   Height: Self.AppTheme.Typography.Size.Button + Self.AppTheme.Spacing.M * 2,
                   BorderRadius: Self.AppTheme.BorderRadius.M,
                   Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
@@ -162,13 +165,13 @@ ComponentDefinitions:
         Default: ="Title"
     Properties:
       Close: =Set(varIsClosed, true)
-      ComponentHeight: =If(varIsClosed, 0, conv_Content.Height)
+      ComponentHeight: =If(varIsClosed, 0, conv_ComponentContent.Height)
       Fill: =Color.Transparent
       Height: =Self.ComponentHeight
       OnReset: =Set(varIsClosed, false)
       Width: =640
     Children:
-      - conv_Content:
+      - conv_ComponentContent:
           Control: GroupContainer
           Variant: AutoLayout
           Properties:
@@ -178,8 +181,8 @@ ComponentDefinitions:
             Y: =0
             Width: =Parent.Width
             Height: |-
-              =Self.PaddingTop + conh_Header.Height
-                  + If(galh_Buttons.Visible, Self.LayoutGap + galh_Buttons.Height, 0)
+              =Self.PaddingTop + conh_ComponentHeader.Height
+                  + If(galh_ComponentButtons.Visible, Self.LayoutGap + galh_ComponentButtons.Height, 0)
                   + Self.PaddingBottom + 2 * Self.BorderThickness
             LayoutDirection: =LayoutDirection.Vertical
             LayoutGap: =Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
@@ -195,37 +198,38 @@ ComponentDefinitions:
             RadiusBottomLeft: =Self.RadiusTopLeft
             RadiusBottomRight: =Self.RadiusTopLeft
           Children:
-            - conh_Header:
+            - conh_ComponentHeader:
                 Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
                   DropShadow: =DropShadow.None
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
-                  Height: =Max(lbl_Title.Height, ico_Open.Height)
+                  Height: =Max(lbl_ComponentTitle.Height, ico_ComponentOpen.Height)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutGap: =cmp_Component.AppTheme.Spacing.S
                 Children:
-                  - lbl_Title:
+                  - lbl_ComponentTitle:
                       Control: ModernText
                       Properties:
                         Text: =cmp_Component.Title
+                        AccessibleLabel: =Self.Text
                         AutoHeight: =true
                         FillPortions: =1
                         Font: =Coalesce(cmp_Component.ComponentStyle.TextFont, cmp_Component.AppTheme.Typography.FontFamily)
                         FontWeight: =FontWeight.Semibold
                         Size: =Coalesce(cmp_Component.ComponentStyle.Title.FontSize, cmp_Component.AppTheme.Typography.Size.HeadingMD)
                         Color: =Coalesce(cmp_Component.ComponentStyle.Title.TextColor, cmp_Component.AppTheme.Colors.Neutral200)
-                  - ico_Open:
+                  - ico_ComponentOpen:
                       Control: Classic/Icon
                       Properties:
                         Icon: =Icon.ChevronRight
                         Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
-                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, 32)
+                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')
                         Height: =Self.Width
                         OnSelect: =cmp_Component.OnSelect()
-            - galh_Buttons:
+            - galh_ComponentButtons:
                 Control: Gallery
                 Variant: Horizontal
                 Properties:
@@ -240,21 +244,23 @@ ComponentDefinitions:
                     =If(
                         cmp_Component.IsMobileLayout,
                         Self.Width / Max(1, CountRows(cmp_Component.Buttons)),
-                        Coalesce(cmp_Component.ComponentStyle.Button.Width, 160)
+                        Coalesce(cmp_Component.ComponentStyle.Button.Width, cmp_Component.AppTheme.Spacing.'3XL' * 5)
                             + Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
                     )
                 Children:
-                  - btn_Action:
+                  - btn_ComponentAction:
                       Control: Classic/Button
                       Properties:
                         Text: =ThisItem.Label
+                        AccessibleLabel: =Self.Text
                         OnSelect: =cmp_Component.OnButtonSelect(ThisItem.EventParameter)
                         X: =0
                         Y: =0
                         Width: =Parent.TemplateWidth - Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
                         Height: =Parent.TemplateHeight
                         Font: =Coalesce(cmp_Component.ComponentStyle.TextFont, cmp_Component.AppTheme.Typography.FontFamily)
-                        Size: =Coalesce(cmp_Component.ComponentStyle.Button.FontSize, cmp_Component.AppTheme.Typography.Size.Button)
+                        # Classic control: theme size x PxToPtConversionFactor.
+                        Size: =Coalesce(cmp_Component.ComponentStyle.Button.FontSize, cmp_Component.AppTheme.Typography.Size.Button) * cmp_Component.AppTheme.Other.PxToPtConversionFactor
                         FontWeight: =FontWeight.Semibold
                         Fill: =Coalesce(cmp_Component.ComponentStyle.Button.Fill.Normal, cmp_Component.AppTheme.Colors.Primary100)
                         Color: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Normal, cmp_Component.AppTheme.Colors.Neutral00)

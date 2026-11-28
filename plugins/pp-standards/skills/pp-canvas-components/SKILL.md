@@ -18,13 +18,15 @@ When editing an existing app, keep its existing names and component versions unl
 - **MUST** No colour literals (`RGBA`, `ColorValue`, hex, `Color.<Name>`) in screen or control properties; colours come from `fxTheme.Colors`. Only `Color.Transparent` is allowed.
 - The only accepted colour literals are the `fxTheme` record itself, a component's default `AppTheme` record, the `#000000` placeholder fill in `fxSVG` icons, and a neutral placeholder fill in a component's default icon.
 - Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius`; font and size from `fxTheme.Typography`.
-- An HTML text control's `Size` multiplies by `fxTheme.Other.PxToPtConversionFactor`; pixel sizes inside HTML/CSS markup take no factor.
+- The `Size` of classic controls (`Classic/Label`, `Classic/Button` …) and HTML text controls multiplies by `fxTheme.Other.PxToPtConversionFactor`; modern controls take the theme size as it is; pixel sizes inside HTML/CSS markup take no factor.
 - Use a semantic alias (`Link`, `ScreenBG`, `ModalBG`) where one exists; status ramps only for status. A status shown in more than one place maps to its colours once, in `App.Formulas`.
 - Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
 
 ### Consuming a component — [references/component-contract.md](references/component-contract.md#consuming-a-component)
 - **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
-- Check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy.
+- **MUST** An instance sets every input it relies on; an omitted input is blank, not the component's default (Microsoft's `references/ControlGuide.md`: required properties must be provided).
+- A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (default 640 × 640).
+- Check the [library catalog](references/library-catalog.md) before building; import from the library rather than copy. Library not in the app: ask the user; if it is unavailable, use standard controls marked `// TODO: replace with library cmp_<Name>` (catalog).
 - Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string.
 - **MUST** Components stay sealed: theme, style, layout, icons and data come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
@@ -32,12 +34,14 @@ When editing an existing app, keep its existing names and component versions unl
 
 ### Building a component — [references/component-contract.md](references/component-contract.md)
 - **MUST** Inputs `AppTheme` (Record, full default theme) and `ComponentStyle` (Record, defaults derived from `Self.AppTheme`).
-- **MUST** Components never save data, call flows or log errors; they raise events and the host acts.
-- Name `cmp_PascalCase`; controls inside `<type>_<PascalName>` with no screen abbreviation.
+- **MUST** Components never save data, call flows or log errors; they raise events and the host acts. They never run `Download` or `Launch` either: raise an event (`OnDownloadSelect`) and the screen acts.
+- Name `cmp_PascalCase`; controls inside `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`) with no screen abbreviation, because control names are unique across the whole app.
 - Variables inside a component are set with `Set` (components don't support `UpdateContext`) and named `var` + PascalCase.
-- Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*`; enum outputs plural nouns; internal computed tables `*_Internal`.
+- Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*` (`Show*` only for an input that shows or hides one part); enum outputs plural nouns; internal computed tables `*_Internal`, built only from inputs and read only inside the component through `Self`, never from another output by component name.
+- A `Table` input's default is literal rows; theme values are applied inside the component.
 - Every component and every custom property has a real Description (units, blank/0 meaning).
-- `ComponentHeight` output whenever height depends on content.
+- `ComponentHeight` output whenever height depends on content; it and any "has data" output come from `CountRows` of the input, never a gallery's `AllItems` (Microsoft's `references/CreateGalleryLayout.md`).
+- Fixed sizes inside a component (icon size, button width, tap area) derive from `Self.AppTheme` tokens, never literals.
 - Events carry parameters when one event serves many items; actions (`Close`, `Clear`, `Focus`) for what the host triggers.
 - Inputs that re-initialise internal state set `RaiseOnReset`; `OnReset` re-initialises from inputs.
 - Read `ComponentStyle` fields with `Coalesce(..., <theme token>)` so callers can pass partial records.

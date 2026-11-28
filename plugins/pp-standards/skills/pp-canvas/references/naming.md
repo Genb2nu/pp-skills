@@ -33,11 +33,11 @@ Why: the abbreviation keeps every control name unique app-wide and shows where a
 Good: `RD_btn_Submit`, `HS_conv_Body`, `AD_galv_Requests`
 Bad: `btnSubmit`, `Button1`, `RD_Submit` (no type), `btn_RD_Submit` (wrong order), `RD_btn_submit` (not PascalCase)
 
-### Controls inside a component are `<type>_<PascalName>`, with no screen abbreviation
-A component is used on many screens, so a screen abbreviation inside it is always wrong.
+### Controls inside a component are `<type>_<ComponentStem><Part>`, with no screen abbreviation
+Studio requires every control name to be unique across the whole app, including controls inside components: two components that both contain `lbl_Title` do not compile ("An entity with name … already exists"). The component's name without `cmp_` makes the name unique. A component is used on many screens, so a screen abbreviation inside it is always wrong.
 
-Good: `lbl_Title`, `conh_Buttons`
-Bad: `RD_lbl_Title` inside `cmp_Modal`
+Good: `lbl_DataTileHeader` and `conh_DataTileRow` in `cmp_DataTile`; `img_PieChart` in `cmp_PieChart`
+Bad: `lbl_Title` (clashes with the next component that has a title), `RD_lbl_Title` inside `cmp_Modal`
 
 ### Use the canonical type prefix
 

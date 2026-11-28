@@ -194,3 +194,13 @@ Use `$"…{expression}…"` interpolation instead of `&` chains for readable tex
 | `OnError` | see `error-handling.md` |
 
 Why scale to fit is off: with it on, the app shrinks a desktop layout instead of reflowing, and every responsive formula is inert.
+
+### **MUST** Ask the user to set the display settings; you cannot set them
+Scale to fit, lock aspect ratio and lock orientation live only in Studio's Settings → Display. They are not `App` properties in `.pa.yaml` (compiling `ScaleToFit`, `LockAspectRatio` or `LockOrientation` on `App` fails with "Unknown property"), and the canvas tools have no settings tool. If they are wrong, the Phone preview shows a shrunken Tablet layout and every responsive formula does nothing, while everything still compiles. Before building responsive screens, tell the user what to set and wait for their confirmation; repeat it in your final reply.
+
+Good (to the user):
+"Please open Settings → Display and set App layout to **Responsive**. That turns scale to fit off, and lock aspect ratio and lock orientation then show Off. I can't change these through the canvas tools. Until then the Phone preview shrinks the Tablet layout. Tell me when it's done."
+
+Bad: building responsive screens and reporting "works at all sizes" while the app is still Fixed.
+
+Check: in Phone preview, a label bound to `App.Width` shows the device width (for example 375), not the design width (for example 1366).

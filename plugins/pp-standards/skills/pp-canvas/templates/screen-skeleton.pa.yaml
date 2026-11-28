@@ -6,6 +6,8 @@
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Any formula containing ": " (records, // comments) is a |- block, or the YAML does not parse.
 #   - Every GroupContainer sets LayoutMinWidth/LayoutMinHeight to 0 (the defaults push containers wider).
+#   - The hidden buttons carry an AccessibleLabel naming their job, or the accessibility checker flags them.
+#     They are never shown, so these labels are not user-facing text from fxAppDefaults.
 #
 # Tree:
 #   XX_conv_HiddenControls      hidden: XX_btn_Initialize, XX_btn_RefreshData,
@@ -43,6 +45,7 @@ Screens:
             - XX_btn_Initialize:
                 Control: ModernButton
                 Properties:
+                  AccessibleLabel: ="Initialize screen"
                   OnSelect: |-
                     =UpdateContext({
                         ctxShowLoading: false,
@@ -55,6 +58,7 @@ Screens:
             - XX_btn_RefreshData:
                 Control: ModernButton
                 Properties:
+                  AccessibleLabel: ="Refresh data"
                   OnSelect: |-
                     =UpdateContext({ctxShowLoading: true});
                     fnCollectThings();
@@ -63,6 +67,7 @@ Screens:
             - XX_btn_NavigateDirty:
                 Control: ModernButton
                 Properties:
+                  AccessibleLabel: ="Ask before leaving"
                   OnSelect: |-
                     =UpdateContext({
                         ctxShowConfirmationModal: true,
@@ -78,6 +83,7 @@ Screens:
             - XX_btn_Leave:
                 Control: ModernButton
                 Properties:
+                  AccessibleLabel: ="Leave screen"
                   OnSelect: |-
                     =UpdateContext({ctxIsDirty: false});
                     Navigate(scr_Home, ScreenTransition.None)
@@ -279,6 +285,8 @@ Screens:
             Height: =Parent.Height
           Children:
             # The modal paints fxTheme.Colors.ModalBG behind itself (its ComponentStyle default).
+            # Size the instance from the wrapper by name: Parent on a component instance inside
+            # this ManualLayout container does not return the container's size (it rendered 500 x 200).
             - XX_cmp_ConfirmationModal:
                 Control: CanvasComponent
                 ComponentName: cmp_Modal
@@ -290,7 +298,7 @@ Screens:
                   Buttons: =ctxConfirmationModalDetails.Buttons
                   EnableCloseIcon: =false
                   EnableCloseFromSelectingOverlay: =false
-                  ModalWidth: =If(fxIsMobileLayout, Parent.Width, fxAppDefaults.Layout.ModalMaxWidth)
+                  ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
                   BodyContentHeight: =XX_lbl_ConfirmationBody.Height
                   # The library modal raises Events; ButtonParam is the selected row's EventParameter.
                   Events: |-
@@ -316,8 +324,8 @@ Screens:
                     =UpdateContext({ctxShowConfirmationModal: false, ctxShowLoading: false})
                   X: =0
                   Y: =0
-                  Width: =Parent.Width
-                  Height: =Parent.Height
+                  Width: =XX_con_ConfirmationModal.Width
+                  Height: =XX_con_ConfirmationModal.Height
             # Body text placed in the modal's body slot.
             - XX_lbl_ConfirmationBody:
                 Control: ModernText
