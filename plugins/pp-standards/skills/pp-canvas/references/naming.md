@@ -58,6 +58,8 @@ Bad: `lbl_Title` (clashes with the next component that has a title), `RD_lbl_Tit
 
 The prefix names the role, not the control family: `lbl` is used for any text control.
 
+The plugin's naming hook reads its prefix list from this table: change a prefix here and the hook follows. Keep the heading's words "type prefix" and the prefixes in backticks.
+
 ### `conv` and `conh` match the container's actual direction
 A container named `conv` lays out vertically and `conh` horizontally. When a container's direction switches between phone and desktop, name it after its desktop direction.
 

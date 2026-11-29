@@ -104,3 +104,23 @@ Rules that were clear and that the scenarios followed without trouble.
 ```
 
 Every finding states what is wrong, why it matters and the exact fix. Order findings by impact. Stop after the report and show the user the verdict and the top findings.
+
+---
+
+## Testing a hook
+
+The canvas naming hook (`plugins/pp-standards/hooks/`) has its own test. From the worktree root:
+
+```bash
+sh plugins/pp-standards/hooks/tests/run-tests.sh
+```
+
+It runs the hook on the good, bad and edit samples in `hooks/tests/`, on every `.pa.yaml` template and every YAML example in the plugin's markdown (no wrong names allowed, except in examples marked "Bad:"), and checks that it stays silent when it cannot run. Add a sample whenever the hook changes.
+
+To watch it in a real session without installing the plugin, start Claude Code in a scratch folder (or a copy of a client project) with the hook passed in as settings, pointing at the worktree:
+
+```bash
+claude --settings '{"hooks":{"PostToolUse":[{"matcher":"Write|Edit|MultiEdit","hooks":[{"type":"command","command":"sh \"<worktree>/plugins/pp-standards/hooks/check-control-names.sh\" || exit 0"}]}]}}'
+```
+
+Ask it to write a screen `.pa.yaml` with a control named `Button1`: the hook reports the name with the expected pattern and Claude renames it. Then edit an existing screen that has old names: only the names the edit adds are reported.

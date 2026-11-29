@@ -1,0 +1,35 @@
+# Hook test: every control except RD_conv_Screen and RD_btn_Submit breaks the standard.
+# Expected: 9 wrong names (see run-tests.sh).
+Screens:
+  scr_RequestDetails:
+    Children:
+      - RD_conv_Screen:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - RD_btn_Submit:
+                Control: ModernButton
+            - Button1:
+                Control: ModernButton
+            - btnSave:
+                Control: ModernButton
+            - btn_RD_Cancel:
+                Control: ModernButton
+            - RD_btn_submit:
+                Control: ModernButton
+            - RD_Spacer:
+                Control: Rectangle
+            - RD_button_Back:
+                Control: ModernButton
+            - HS_lbl_Title:
+                Control: ModernText
+            - RD_con_ModalHost:
+                Control: GroupContainer
+                Variant: ManualLayout
+                Children:
+                  - RD_ctl_ConfirmationModal:
+                      Control: CanvasComponent
+                      ComponentName: cmp_Modal
+                  - 'Container 2':
+                      Control: GroupContainer
+                      Variant: ManualLayout

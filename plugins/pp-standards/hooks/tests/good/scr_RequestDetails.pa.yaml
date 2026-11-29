@@ -1,0 +1,55 @@
+# Hook test: every control name here follows the standard. Expected: no wrong names.
+Screens:
+  scr_RequestDetails:
+    Properties:
+      OnVisible: =Select(RD_btn_Initialize)
+    Children:
+      - RD_conv_HiddenControls:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Visible: =false
+          Children:
+            - RD_btn_Initialize:
+                Control: ModernButton
+                Properties:
+                  # A formula block may contain anything, including lines that look like control names.
+                  OnSelect: |-
+                    =// - Button1:
+                    Select(RD_btn_RefreshData)
+            - RD_btn_RefreshData:
+                Control: ModernButton
+      - RD_conv_Screen:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - RD_cmp_SubPageHeader:
+                Control: CanvasComponent
+                ComponentName: cmp_SubPageHeader
+            - RD_galv_Requests:
+                Control: Gallery
+                Variant: Vertical
+                Children:
+                  - RD_lbl_RequestTitle:
+                      Control: ModernText
+                  - RD_shp_Divider:
+                      Control: Rectangle
+            # A control type without a row in the prefix table may carry its own type word.
+            - RD_vid_Intro:
+                Control: Video
+            # Studio names the cards inside a form itself: they are not checked.
+            - RD_frm_Request:
+                Control: Form
+                Children:
+                  - Title_DataCard1:
+                      Control: TypedDataCard
+                      Children:
+                        - DataCardValue1:
+                            Control: Classic/TextInput
+      - RD_con_ConfirmationModal:
+          Control: GroupContainer
+          Variant: ManualLayout
+          Children:
+            - RD_cmp_ConfirmationModal:
+                Control: CanvasComponent
+                ComponentName: cmp_Modal
