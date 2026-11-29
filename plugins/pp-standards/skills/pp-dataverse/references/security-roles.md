@@ -1,0 +1,38 @@
+# Security roles
+
+The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to create roles and assign them is Microsoft's (`dv-security`, Microsoft Learn).
+
+### Role names are copied exactly into the app; a rename changes both sides
+The app holds each role's name in `fxAppDefaults.Roles` exactly as in Dataverse, and compares it as text. Renaming a role in Dataverse is a change to every app that reads it, made together.
+
+Why: a name that does not match denies everyone with that role, silently: they land on `scr_NonAuthorized` and nothing fails.
+
+Good: renaming a role and, in the same change, updating `fxAppDefaults.Roles` in each app that uses it; or keeping the old name.
+
+Bad: renaming `{{ORG}}_{{APP}} Approver` to `{{ORG}}_{{APP}} Approvers` in Dataverse only; retyping a role name into the app instead of copying it.
+
+### Every person who uses the app has at least one of its roles
+The splash sends a user with none of the app's roles to `scr_NonAuthorized`. Every group of users the app serves needs a role whose name is in `fxAppDefaults.Roles`.
+
+Bad: relying on a general role (for example the environment's basic role) to let people in; the app does not know it and shows them no access.
+
+### Every role of the app can write the error log and read the config
+Whatever else a role allows, every role the app checks can create rows in `{{APP}}_Errors` and read `{{APP}}_Configs` and `Users`.
+
+Why: the app writes its log rows, reads its config row and finds the signed-in user with the user's own Dataverse access (Microsoft Learn: [Share a canvas app — Manage table permissions for Dataverse](https://learn.microsoft.com/power-apps/maker/canvas-apps/share-app#manage-table-permissions-for-dataverse)). A role that cannot do so breaks the splash or loses the error record, and the failed log is itself a failure nobody can see.
+
+Good: each app role grants create on `{{APP}}_Errors` and read on `{{APP}}_Configs`, alongside the privileges its job needs.
+
+Bad: a reader role with read-only access to the app's tables, so every error a reader meets is lost.
+
+### Real access is decided by the security roles
+The app's role flags (`fxIsUser<Role>`) only decide what the app shows. What a user can read or change is what their security roles allow. The persona switch in test environments changes only the app's flags, never a security role.
+
+Why: hiding a button is not access control; the server enforces the user's real access whatever the app shows.
+
+Good: an approver role that can update requests, and a requester role that cannot, with the app also hiding the Approve button from requesters.
+
+Bad: one broad role for everyone and the app's flags as the only control; a persona switch that calls a flow to add the tester to a role.
+
+### Not decided
+Role names and the set of roles (the canvas template's `{{ORG}}_{{APP}} Admin` and `{{ORG}}_{{APP}} Approver` are examples), privileges and access levels beyond the minimum above, and whether roles are given directly or through teams have no standard yet. Ask the user, follow Microsoft's dataverse skills, and say in your reply what you assumed.
