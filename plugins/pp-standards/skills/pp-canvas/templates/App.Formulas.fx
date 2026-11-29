@@ -1,5 +1,5 @@
 // App.Formulas starter. Paste into App > Formulas.
-// Replace {{APP}}, {{ORG}}, {{PREFIX}}, {{PUBLISHER}}, then work through every `// TODO:`.
+// Replace {{APP}}, {{ORG}}, {{PREFIX}}, {{PUBLISHER}} where used, then work through every `// TODO:`.
 // Keep the //-----Banner-----// sections and their order.
 // This file is a menu, not a set to copy whole: keep only what this app uses and add entries as features need them.
 // Entries marked "Feature:" are examples; delete each one that no feature in this app uses.

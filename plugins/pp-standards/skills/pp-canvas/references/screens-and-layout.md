@@ -77,7 +77,7 @@ scr_Splash                         OnVisible: Select(SS_btn_Initialize)
 UpdateContext({ctxRolesLoadFailed: false});
 IfError(
     With(
-        {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+        {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(Text(fxUser.User))},
         If(
             IsBlank(tmpRolesResponse.error_message),
             ClearCollect(colUserRoles,
@@ -107,7 +107,7 @@ The roles flow is the project's own utility flow (flow standards: `pp-flows`). T
 
 | | Name | Type | Holds |
 |---|---|---|---|
-| Input | (first argument) | GUID | the user's `systemuserid` (`fxUser.User`) |
+| Input | (first argument) | text | the user's `systemuserid`, a GUID sent as text (`Text(fxUser.User)`) |
 | Output | `error_message` | text | blank on success; the failure message otherwise |
 | Output | `user_roles` | text | JSON array of `{ "name": <role name>, "roleid": <GUID> }`, one per security role the user has |
 

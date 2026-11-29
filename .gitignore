@@ -11,3 +11,6 @@ testing/workspace/
 
 # Personal Claude Code settings (repo tools under .claude/skills/ are committed)
 .claude/settings.json
+
+# Eval results (claude plugin eval), kept local
+plugins/*/evals/results/

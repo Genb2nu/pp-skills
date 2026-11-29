@@ -39,6 +39,7 @@ When editing an existing flow, keep its existing names and patterns unless asked
 
 ### Slow work — [references/jobs.md](references/jobs.md)
 - Long-running work is a job row the app writes and a separate flow processes; the app does not wait on it.
+- Say in your reply that the job table's columns, its statuses and the processing flow's trigger are assumptions to confirm (*No standard yet*).
 
 ## When you are… read…
 

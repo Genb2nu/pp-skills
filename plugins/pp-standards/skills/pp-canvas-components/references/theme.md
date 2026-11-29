@@ -43,7 +43,7 @@ Five groups, always these names (`Colors`, `Typography`, `BorderRadius`, `Spacin
 1. Read the palette in the project's design system (`AGENTS.md` → *Design*).
 2. Name each token **as the design names it**, in `fxTheme` form: a step the design calls "Ocean 100" is `Ocean100`, "Stone 10" is `Stone10`. Never rename the design's colours to the example vocabulary.
 3. Load **only the colours the app uses**. In a project that uses the team library, the tokens the library reads count as used. A step named by an alias counts as used.
-4. Add the semantic aliases (`ScreenBG`, `Link`, `Action`, `Danger`, `ModalBG`, `SpinnerBG` …) and point each at the design's step for that purpose.
+4. Add the semantic aliases (`ScreenBG`, `Link`, `Action`, `Danger`, `ModalBG`, `SpinnerBG` …) and point each at the design's step for that purpose. `ModalBG` and `SpinnerBG` are the exception: an `RGBA` overlay (*Semantic aliases*).
 5. No palette in the design and no answer when you ask: a throwaway prototype may use the example vocabulary below, marked as a placeholder.
 
 Why: each project has its own design system. A palette copied from the standard or from another project gives every app the same look and drifts from the project's real design.
