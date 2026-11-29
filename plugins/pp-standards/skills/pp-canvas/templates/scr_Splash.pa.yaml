@@ -40,7 +40,7 @@ Screens:
                     UpdateContext({ctxRolesLoadFailed: false});
                     IfError(
                         With(
-                            {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+                            {tmpRolesResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(Text(fxUser.User))},
                             If(
                                 IsBlank(tmpRolesResponse.error_message),
                                 ClearCollect(colUserRoles,

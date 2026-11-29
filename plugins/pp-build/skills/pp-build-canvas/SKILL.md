@@ -49,7 +49,7 @@ A clean compile is not a pass: layout and rendering defects compile.
 1. `compile_canvas` on the whole app: clean.
 2. The app checker: fix every result, except the ones our standards accept (`pp-canvas` → `references/app-formulas.md`, `CollectingReadOnlyTable`). Record each accepted result.
 3. The accessibility checker (`get_accessibility_errors`): fix every result, except the decorative-control results `pp-canvas-visuals` accepts (its *Where we differ* table). Record each accepted result.
-4. Ask the user to save in Studio (a clean compile is not a save), then sync again.
+4. Ask the user to save in Studio and to confirm Settings → Display → App layout is **Responsive** (a clean compile is neither), then sync again.
 5. Screenshots of **every screen** in Preview with the Playwright MCP at Phone and Tablet size, each in portrait and landscape (four per screen). Open every modal after scrolling, close it every way it allows, and show the empty and the filled state of anything that has data. Look at the images: broken layout, clipped text, horizontal scroll, a landscape layout that differs from portrait.
 6. Blank inputs: search the YAML for `: =` with nothing after it. Each hit is blank, not defaulted; fix it or note why blank is safe.
 7. Measure content-sized heights twice a few seconds apart; a height that keeps changing is a circular layout (`pp-canvas` → `references/screens-and-layout.md`).

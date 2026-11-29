@@ -107,7 +107,7 @@ fxAppDefaults = {
 ```
 
 - `DateFormat.FlowFormat` is always `yyyy-mm-dd`. Dates sent to a flow use it; a locale-formatted date breaks the flow.
-- Date pickers can't take a custom format such as `ShortDate`: give them the closest built-in format, and accept that a picker and a label may show a date slightly differently.
+- **Standard** date pickers can't take a custom format such as `ShortDate` (the library `cmp_Datepicker` can: `pp-canvas-components`): give them the closest built-in format, and accept that a picker and a label may show a date slightly differently.
 - `Roles` holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
 - `Placeholders` (only when a feature needs it) holds tokens substituted into configurable text, e.g. `Substitute(fxConfig.'Word Limit Message', fxAppDefaults.Placeholders.WordCount, Text(tmpCount))`.
 - `App` holds what the design shows on the splash and no-access screens (name, logo; an owner credit only when the design shows one).

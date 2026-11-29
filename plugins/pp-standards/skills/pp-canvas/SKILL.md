@@ -28,7 +28,7 @@ These standards say how we build, never one project's look. Every app has:
 - `App.Formulas` set up: `fxAppDefaults`, `fxConfig`, `fxTheme` built from the project's palette, roles and role flags, the responsive formulas, `fxEnum`; `App.OnError` writing to the error log table.
 - Our naming, error handling, auto-layout containers, hidden controls on every data screen, and accessible labels.
 
-Where a rule needs a value the design doesn't give: use the stated **default**, or ask. A labelled placeholder is only for a throwaway prototype. In the templates, `# DESIGN:` / `// DESIGN:` lines are the project's look; unmarked lines are method.
+Where a rule needs a value the design doesn't give: use the stated **default**, or ask. A labelled placeholder is only for a throwaway prototype. Ask for an unfilled placeholder (`{{PUBLISHER}}`, `{{PREFIX}}`) only when a step needs it; ask about a blank *Design* entry (for example Status colours) before building what uses it. In the templates, `# DESIGN:` / `// DESIGN:` lines are the project's look; unmarked lines are method.
 
 ## Must-follow rules
 

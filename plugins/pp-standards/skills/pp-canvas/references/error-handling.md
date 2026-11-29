@@ -163,7 +163,7 @@ Our flows return their errors in the response instead of failing the call.
 
 ```powerfx
 With(
-    {tmpResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(fxUser.User)},
+    {tmpResponse: {{ORG}}_Util_GetSecurityRolesforUser.Run(Text(fxUser.User))},
     If(
         IsBlank(tmpResponse.error_message),
         ClearCollect(colUserRoles, …),
