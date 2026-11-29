@@ -42,7 +42,7 @@ How skills are sized and split: [decisions/0004-skill-granularity.md](decisions/
 ## Roadmap
 
 1. Phase 1: canvas standards (core, components, visuals), project template, pilot, evals.
-2. `pp-dataverse`, `pp-alm`, then the first hook (canvas control prefix check on `.pa.yaml`).
+2. `pp-dataverse`, `pp-alm`. First hook drafted in `pp-standards`: canvas control-name check on `.pa.yaml` (needs a live test in a real project).
 3. `pp-review` checklist; CI on the exported solution for rules file hooks can't see (flows, Dataverse).
 4. Phase plugins: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-test`; `pp-build` has its canvas draft.
 5. Harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.

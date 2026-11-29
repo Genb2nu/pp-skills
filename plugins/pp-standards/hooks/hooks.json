@@ -1,3 +1,17 @@
 {
-  "hooks": {}
+  "description": "Canvas naming check: after a write or edit of a .pa.yaml file, reports new control names that break our naming standard so Claude renames them.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/check-control-names.sh\" || exit 0",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
 }

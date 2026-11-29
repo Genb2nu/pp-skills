@@ -1,0 +1,10 @@
+# Hook test: the screen abbreviation DD equals the dd type prefix. Expected: 2 wrong names.
+Screens:
+  scr_DataDashboard:
+    Children:
+      - DD_conv_Screen:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - DD_dd_Status:
+                Control: ModernDropdown

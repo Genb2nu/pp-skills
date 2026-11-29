@@ -1,0 +1,14 @@
+# Hook test: an existing app's screen with names that predate our standard (kept as they are).
+Screens:
+  scr_Legacy:
+    Children:
+      - Container1:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - Button1:
+                Control: Classic/Button
+                Properties:
+                  OnSelect: =Select(Label3)
+            - Label3:
+                Control: Label

@@ -1,0 +1,18 @@
+# Hook test: only conv_DataTile is right. Expected: 4 wrong names (see run-tests.sh).
+ComponentDefinitions:
+  cmp_DataTile:
+    DefinitionType: CanvasComponent
+    Children:
+      - conv_DataTile:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - conh_Row:
+                Control: GroupContainer
+                Variant: AutoLayout
+            - HS_lbl_Header:
+                Control: ModernText
+            - Label1:
+                Control: ModernText
+            - text_DataTileValue:
+                Control: ModernText

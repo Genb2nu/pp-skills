@@ -1,0 +1,29 @@
+# Hook test: controls inside a component carry the component stem. Expected: no wrong names.
+ComponentDefinitions:
+  cmp_DataTile:
+    DefinitionType: CanvasComponent
+    CustomProperties:
+      OnButtonSelect:
+        PropertyKind: Event
+        Parameters:
+          - EventParameter:
+              DataType: Text
+    Children:
+      - conv_DataTile:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Children:
+            - conh_DataTileRow:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Children:
+                  - lbl_DataTileHeader:
+                      Control: ModernText
+                  - ico_DataTileOpen:
+                      Control: Classic/Icon
+            - galh_DataTileButtons:
+                Control: Gallery
+                Variant: Horizontal
+                Children:
+                  - btn_DataTileAction:
+                      Control: Classic/Button
