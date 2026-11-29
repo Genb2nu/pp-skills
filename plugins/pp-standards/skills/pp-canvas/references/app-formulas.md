@@ -3,7 +3,7 @@
 ## Contents
 - Why App.Formulas and no App.OnStart
 - Load only what the app uses
-- Check the dependencies first
+- What App.Formulas depends on
 - Section order
 - fxAppDefaults — developer constants
 - fxConfig — business configuration
@@ -41,10 +41,10 @@ Bad: `Placeholders.WordCount`, `fxRegex.Word`, `Layout.BadgeHeight` and `Strings
 
 ---
 
-## Check the dependencies first
+## What App.Formulas depends on
 
-### List what `App.Formulas` depends on, check it exists, and ask for what is missing
-The standard formulas read things outside `App.Formulas`. "Set up the app with our standards" includes checking them:
+### Know what `App.Formulas` reads outside itself
+The standard formulas read things outside `App.Formulas`:
 
 | Dependency | Read by |
 |---|---|
@@ -54,7 +54,7 @@ The standard formulas read things outside `App.Formulas`. "Set up the app with o
 | the logo image in Media | `fxAppDefaults.App.Logo`, the splash |
 | `scr_Splash`, `scr_NonAuthorized`, `scr_Home` (every app), and `scr_Maintenance` when the project has it (`AGENTS.md` → *Design*) | `StartScreen`, the splash routing, `fxMenuItems` |
 
-Check each with Microsoft's canvas tools (`list_data_sources`, `get_data_source_schema`, `list_apis`, `list_controls`). Ask the user about every missing one. `scr_Splash` and `scr_NonAuthorized` are always built; other screens only when asked or in the design. Until it exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
+`scr_Splash` and `scr_NonAuthorized` are always built; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
 - no-access image not supplied yet: an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;

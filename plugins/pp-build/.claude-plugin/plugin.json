@@ -1,0 +1,8 @@
+{
+  "name": "pp-build",
+  "version": "0.2.0",
+  "description": "Our team's build procedure for Power Platform: read the design, check dependencies, set up the app, build the screens, verify, hand over. Steps only - product rules live in pp-standards.",
+  "author": { "name": "Our team" },
+  "license": "UNLICENSED",
+  "keywords": ["power-platform", "build", "canvas-apps", "procedure"]
+}
