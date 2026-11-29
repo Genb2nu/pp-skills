@@ -48,7 +48,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 ### App.Formulas and app setup — [references/app-formulas.md](references/app-formulas.md)
 - **MUST** No `App.OnStart`. Use named formulas, functions and the splash screen.
 - The `App.Formulas` template and reference are a menu: load only what this app uses, and add entries as features need them.
-- Before setting up an app, list its dependencies (config table and columns, roles flow, Errors table, logo, splash and home screens), check which exist, ask the user for the missing ones, and keep the app compiling with `// TODO:` placeholders.
+- A dependency that does not exist yet (config table and columns, roles flow, Errors table, logo) is a `// TODO:` placeholder that keeps the app compiling, listed in your reply.
 - **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`.
 - Business settings come from `fxConfig` (the config table row for this environment).
 - `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.

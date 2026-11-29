@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — unreleased
+
+- New phase plugin `pp-build` with `pp-build-canvas`: the build procedure for a canvas app (read design, check dependencies, set up, build screens, verify, handover) and a `build-handover.md` template. Draft: needs a live test in Studio.
+- `pp-canvas`: the dependency check procedure (check with Microsoft's tools, ask the user) moved to `pp-build-canvas`; the dependency table and `// TODO:` placeholder patterns stay in `app-formulas.md` (section renamed *What App.Formulas depends on*).
+
 ## 0.1.0 — unreleased
 
 - Marketplace scaffold with `pp-standards` plugin.

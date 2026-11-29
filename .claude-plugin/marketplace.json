@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Our team's Power Platform standards and SDLC procedures for AI coding agents. Use alongside Microsoft's power-platform-skills.",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "pluginRoot": "."
   },
   "plugins": [
@@ -13,6 +13,11 @@
       "name": "pp-standards",
       "source": "./plugins/pp-standards",
       "description": "Our team's standards for Power Platform: naming, error handling and conventions per product. Always on."
+    },
+    {
+      "name": "pp-build",
+      "source": "./plugins/pp-build",
+      "description": "Our team's build-phase procedure for canvas apps: read the design, check dependencies, set up, build screens, verify, hand over. Steps only; rules live in pp-standards."
     }
   ]
 }
