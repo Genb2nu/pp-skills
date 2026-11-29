@@ -183,7 +183,8 @@ END {
     }
     reason = "Canvas naming check: " nbad " of " nchk " new control name" (nchk == 1 ? "" : "s") " in " shown \
              " break our naming standard (pp-canvas skill, references/naming.md). Rename each one in the file," \
-             " and every formula that refers to it:" out \
+             " and every formula that refers to it. The <Name> part says what the control is for (RD_btn_Submit," \
+             " not RD_btn_Button1):" out \
              "\nType prefixes: " prelist "."
     printf "{\"decision\": \"block\", \"reason\": %s}\n", jq(reason)
     exit 0
