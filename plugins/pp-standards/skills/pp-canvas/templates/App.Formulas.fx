@@ -3,7 +3,7 @@
 // Keep the //-----Banner-----// sections and their order.
 // This file is a menu, not a set to copy whole: keep only what this app uses and add entries as features need them.
 // Entries marked "Feature:" are examples; delete each one that no feature in this app uses.
-// Before pasting, check the dependencies exist (app-formulas.md, "Check the dependencies first").
+// Before pasting, check the dependencies exist (app-formulas.md, "What App.Formulas depends on").
 // `// DESIGN:` lines are the project's look: take their values from the project's design system (AGENTS.md > Design);
 // the values shown are neutral placeholders or the stated defaults. Unmarked lines are method.
 
