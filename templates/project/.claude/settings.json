@@ -4,7 +4,7 @@
       "source": { "source": "github", "repo": "microsoft/power-platform-skills" }
     },
     "pp-skills": {
-      "source": { "source": "github", "repo": "<owner>/pp-skills" }
+      "source": { "source": "github", "repo": "Genb2nu/pp-skills" }
     }
   },
   "enabledPlugins": {

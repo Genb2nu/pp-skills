@@ -51,6 +51,13 @@ Full rules: `CONTRIBUTING.md` and `decisions/0004-skill-granularity.md`. The ess
 - **The plugin is the standard:** no rule IDs, no source/provenance lines, no client or app names. Use `{{PUBLISHER}}`, `{{PREFIX}}`, `{{ORG}}`, `{{APP}}` placeholders. Citing Microsoft's skills is fine.
 - **Nothing unverified goes in.** Every rule comes with an eval prompt.
 - Do not copy structure or files from the old snpp repo (`snpp-legacy`); harvest only verified lessons.
+- **Standards say how we build, never one project's look.** Palette, radius, header, navigation and library yes/no come from each project's design (decision 0007).
+
+## Working from a cloud session
+
+- Always work on a new branch and finish with a pull request. Never merge it and never push to `main`; the owner reviews and merges.
+- Never commit test output or app files that contain client data (table, flow, app or client names). Client app samples live outside the repo and are not available in the cloud.
+- Live Studio tests, `compile_canvas` and screenshot checks need the owner's PC. Write the draft and its eval cases, and say in the PR what still needs a live test.
 
 ---
 

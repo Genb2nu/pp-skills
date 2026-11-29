@@ -7,7 +7,7 @@ It teaches AI coding agents **how our team builds** — naming, error handling, 
 ## Install
 
 ```
-/plugin install pp-standards --marketplace <owner>/pp-skills
+/plugin install pp-standards --marketplace Genb2nu/pp-skills
 ```
 
 For local testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@pp-skills`.
