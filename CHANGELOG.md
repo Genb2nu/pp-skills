@@ -5,6 +5,7 @@
 - New phase plugin `pp-build` with `pp-build-canvas`: the build procedure for a canvas app (read design, check dependencies, set up, build screens, verify, handover) and a `build-handover.md` template. Draft: needs a live test in Studio.
 - `pp-canvas`: the dependency check procedure (check with Microsoft's tools, ask the user) moved to `pp-build-canvas`; the dependency table and `// TODO:` placeholder patterns stay in `app-formulas.md` (section renamed *What App.Formulas depends on*).
 - `pp-flows` (core, cloud flows): `{{ORG}}_<Category>_<Name>` flow names; flows a canvas app calls return `error_message` on every path and catch their own failures; every flow logs failures to `{{APP}}_Errors` (Source Type Cloud Flow, Location = flow name); the roles flow contract; dates as text; slow work is a job row. Action, variable and scope names, the catch structure, connection references and the job table are listed as *No standard yet*. 11 eval cases in `evals/pp-flows/`. Decision 0008.
+- Eval case `pp-canvas/datepicker-format` for the date-picker format rule.
 - `pp-canvas`: the dependency check stays as one line in `SKILL.md`, pointing to `pp-build-canvas` for the procedure.
 
 ## 0.1.0 — unreleased
