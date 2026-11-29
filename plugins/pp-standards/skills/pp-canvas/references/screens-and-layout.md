@@ -103,7 +103,7 @@ If(
 )
 ```
 
-The roles flow is the project's own utility flow (flow standards: `pp-flows`, planned). The splash relies on this contract:
+The roles flow is the project's own utility flow (flow standards: `pp-flows`). The splash relies on this contract:
 
 | | Name | Type | Holds |
 |---|---|---|---|

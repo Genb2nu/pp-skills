@@ -16,7 +16,7 @@ Load both for every task. **If a Microsoft skill and our standard disagree, our 
 | Microsoft plugin | Our skills |
 |---|---|
 | canvas-apps | `pp-canvas` (always), `pp-canvas-components` (components, theme), `pp-canvas-visuals` (charts, icons, SVG) |
-| power-automate | `pp-flows` (planned) |
+| power-automate | `pp-flows` |
 | dataverse | `pp-dataverse` (planned) |
 | (none) | `pp-alm`, `pp-review` (planned) |
 

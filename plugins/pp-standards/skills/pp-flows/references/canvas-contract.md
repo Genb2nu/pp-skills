@@ -1,0 +1,23 @@
+# Flows a canvas app calls
+
+A canvas app calls a flow with the flow's `.Run` function and reads what comes back. Microsoft's `power-automate` skill covers how to build the trigger and the response (`skills/build-flow/SKILL.md` 7c: a Power Apps trigger and a `Response` of `kind: "PowerApp"`). This file is what we add. The app side is in `pp-canvas` → `references/error-handling.md` (*Calling flows*).
+
+### **MUST** Every flow a canvas app calls returns `error_message`
+A text output, blank on success, a readable message on failure. The app checks it after every call (`IsBlank(tmpResponse.error_message)`); a flow without it leaves the app unable to tell a failure from success.
+
+Good: the response has `error_message` and the data outputs, and `error_message` is blank when the work succeeded.
+
+Bad: a flow that returns only its data, so a failed lookup reaches the app as empty data.
+
+### The roles flow keeps its contract
+The splash screen loads the user's roles from `{{ORG}}_Util_GetSecurityRolesforUser`. The contract is defined once, in `pp-canvas` → `references/screens-and-layout.md` (*The splash screen bootstrap*): the user's `systemuserid` in; `error_message` (text) and `user_roles` (JSON text, an array of `{ "name": <role name>, "roleid": <GUID> }`) out. Build and change the flow to that contract; if the contract has to change, change it in both skills together.
+
+Good: renaming nothing, adding nothing the splash does not read.
+
+Bad: returning `user_roles` as a list of records, or renaming it `roles`.
+
+### Dates arrive as text in the flow format
+The app sends dates with `Text(<date>, fxAppDefaults.DateFormat.FlowFormat)`, which is `yyyy-mm-dd`. Declare a date input as text and read it as that format. A locale-formatted date breaks the flow.
+
+### A flow the app waits on does fast work
+Anything long-running is a job (`jobs.md`).
