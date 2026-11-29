@@ -4,10 +4,14 @@ Guidance for AI coding agents (Claude Code, GitHub Copilot) working in this Powe
 
 ## Skills in use
 
-- **Microsoft's `power-platform-skills`** decide what the platform can do and how to author it: controls, properties, compiling, connectors, deployment.
-- **Our team's `pp-standards`** decide how our team builds it: names, where values come from, error handling, structure.
+Two sets of skills, each with its own job:
 
-Load both. **If a Microsoft skill and our standard disagree, our standard wins.** Each of our skills lists where it deliberately differs.
+| The question | Answered by |
+|---|---|
+| **How to build it**: what the platform can do, which controls and properties exist, the tools, compiling, connectors, deployment | Microsoft's `power-platform-skills` |
+| **How we build it**: names, where values come from, error handling, structure, the screens every app has | Our team's `pp-standards` |
+
+Load both for every task. **If a Microsoft skill and our standard disagree, our standard wins.** Each of our skills lists where it deliberately differs (*Where we differ*).
 
 | Microsoft plugin | Our skills |
 |---|---|
