@@ -7,8 +7,8 @@ Start: in the main session, run **`/pp-test-skill pp-canvas`** (several skills, 
 By hand, if you prefer: make a worktree, open a fresh session in it, and say **"Test pp-canvas following TESTING.md."** One skill per session.
 
 ```bash
-git worktree add -b test-pp-canvas ../snpp-test-pp-canvas main
-cd ../snpp-test-pp-canvas && claude
+git worktree add -b test-pp-canvas ../pp-skills-test-pp-canvas main
+cd ../pp-skills-test-pp-canvas && claude
 ```
 
 ---

@@ -13,7 +13,7 @@ Design brief and decisions: `decisions/`. Roadmap: `README.md`.
 
 ## Layout
 
-- `.claude-plugin/marketplace.json` — the **only** place the brand name `snpp` appears. Plugin names, skill names and content stay generic ("our team", no company name or prefixes).
+- `.claude-plugin/marketplace.json` — the **only** place the brand name `pp-skills` appears. Plugin names, skill names and content stay generic ("our team", no company name or prefixes).
 - `plugins/pp-standards/` — always-on standards, one skill per product (`pp-canvas`, later `pp-flows`, `pp-dataverse`, `pp-alm`, `pp-review`). Every SDLC phase uses it.
 - `plugins/pp-plan|pp-design|pp-build|pp-test/` — phase procedures only, never product rules. Phases hand over **files** in the client project (requirements → HLD/control spec → solution → test results). Create a phase plugin only when it has real content.
 - `templates/project/` — copied into each client project (`AGENTS.md` with the bridge map, `CLAUDE.md` = `@AGENTS.md`, `.claude/settings.json`).

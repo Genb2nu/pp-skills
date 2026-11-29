@@ -1,4 +1,4 @@
-# snpp
+# pp-skills
 
 Our team's AI playbook for building Power Platform solutions with Claude Code and GitHub Copilot.
 
@@ -7,10 +7,10 @@ It teaches AI coding agents **how our team builds** — naming, error handling, 
 ## Install
 
 ```
-/plugin install pp-standards --marketplace <sn-org>/snpp
+/plugin install pp-standards --marketplace <owner>/pp-skills
 ```
 
-For local testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@snpp`.
+For local testing: `/plugin marketplace add <path to this repo>` then `/plugin install pp-standards@pp-skills`.
 
 ## Use it in a client project
 
