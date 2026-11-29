@@ -29,7 +29,7 @@ Installed locally at `~/.claude/plugins/marketplaces/power-platform-skills/plugi
 |---|---|
 | `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals` | `canvas-apps` |
 | `pp-flows` | `power-automate` |
-| `pp-dataverse` (planned) | `dataverse` (and `model-apps` for roles) |
+| `pp-dataverse` | `dataverse` (and `model-apps` for roles) |
 
 For anything about what the platform can do, check Microsoft Learn, not memory.
 

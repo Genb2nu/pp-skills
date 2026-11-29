@@ -17,7 +17,7 @@ Load both for every task. **If a Microsoft skill and our standard disagree, our 
 |---|---|
 | canvas-apps | `pp-canvas` (always), `pp-canvas-components` (components, theme), `pp-canvas-visuals` (charts, icons, SVG) |
 | power-automate | `pp-flows` |
-| dataverse | `pp-dataverse` (planned) |
+| dataverse | `pp-dataverse` |
 | (none) | `pp-alm`, `pp-review` (planned); phase `pp-build` (`pp-build-canvas`: how to build a canvas app from the design) |
 
 ## Standing rules

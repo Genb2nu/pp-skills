@@ -24,7 +24,7 @@ Copy `templates/project/` into the project root:
 
 | Plugin | Status | Contents |
 |---|---|---|
-| `pp-standards` | 0.2.0 | Always on. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`. Flows: `pp-flows` (more products to follow) |
+| `pp-standards` | 0.2.0 | Always on. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`. Flows: `pp-flows`. Dataverse: `pp-dataverse` (more products to follow) |
 | `pp-build` | 0.2.0 | Build phase: `pp-build-canvas` (canvas app from the design: dependencies, setup, screens, verification, handover). Draft: needs a live test |
 | `pp-plan`, `pp-design`, `pp-test` | planned | Phase procedures, created when they have real content |
 
@@ -34,7 +34,7 @@ Copy `templates/project/` into the project root:
 |---|---|
 | canvas-apps | `pp-canvas` (core), `pp-canvas-components`, `pp-canvas-visuals` |
 | power-automate | `pp-flows` |
-| dataverse | `pp-dataverse` (planned) |
+| dataverse | `pp-dataverse` |
 | (none) | `pp-alm`, `pp-review` (planned) |
 
 How skills are sized and split: [decisions/0004-skill-granularity.md](decisions/0004-skill-granularity.md).
