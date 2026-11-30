@@ -15,10 +15,10 @@ Load both for every task. **If a Microsoft skill and our standard disagree, our 
 
 | Microsoft plugin | Our skills |
 |---|---|
-| canvas-apps | `pp-canvas` (always), `pp-canvas-components` (components, theme), `pp-canvas-visuals` (charts, icons, SVG) |
+| canvas-apps | `pp-canvas` (always), `pp-canvas-components` (components, theme), `pp-canvas-visuals` (charts, icons, SVG), `pp-canvas-build` (building: setup with you, tools, practices, limitations) |
 | power-automate | `pp-flows` |
 | dataverse | `pp-dataverse` |
-| (none) | `pp-alm`, `pp-review` (planned); phase `pp-build` (`pp-build-canvas`: how to build a canvas app from the design) |
+| (none) | `pp-alm`, `pp-review` (planned) |
 
 ## Standing rules
 

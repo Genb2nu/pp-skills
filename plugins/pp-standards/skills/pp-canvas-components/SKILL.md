@@ -22,7 +22,7 @@ When editing an existing app, keep its existing names and component versions unl
 - Use a semantic alias (`Link`, `ScreenBG`, `Action`, `Danger`, `ModalBG`) where one exists; status ramps only for status. Text on a status tint is the darkest step of that hue the design gives and must reach 4.5:1 contrast on the fill; if none does, ask the design owner. A status shown in more than one place maps to its colours once, in `App.Formulas`.
 - Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
 
-### Consuming a component — [references/component-contract.md](references/component-contract.md#consuming-a-component)
+### Consuming a component — [references/using-a-component.md](references/using-a-component.md)
 - **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
 - **MUST** An instance sets every input it relies on; an omitted input is blank, not the component's default (Microsoft's `references/ControlGuide.md`: required properties must be provided). Exception: leave `ComponentStyle` unset when the component reads it through `Coalesce` and you override nothing.
 - A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0` (default 640 × 640).
@@ -34,7 +34,7 @@ When editing an existing app, keep its existing names and component versions unl
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
 - Make something a component when it repeats three times on one screen, or twice across screens — never for something inside a gallery or form row; components can't go there.
 
-### Building a component — [references/component-contract.md](references/component-contract.md)
+### Building a component — [references/building-a-component.md](references/building-a-component.md)
 - **MUST** Inputs `AppTheme` (Record, full default theme) and `ComponentStyle` (Record, defaults derived from `Self.AppTheme`).
 - **MUST** Components never save data, call flows or log errors; they raise events and the host acts. They never run `Download` or `Launch` either: raise an event (`OnDownloadSelect`) and the screen acts.
 - Name `cmp_PascalCase`; controls inside `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`) with no screen abbreviation, because control names are unique across the whole app.
@@ -54,12 +54,12 @@ When editing an existing app, keep its existing names and component versions unl
 | When you are… | Read |
 |---|---|
 | Setting any colour, font, size, radius, padding or gap; editing `fxTheme`; adding a token | [references/theme.md](references/theme.md) |
-| Building or changing a component, or adding custom properties | [references/component-contract.md](references/component-contract.md) |
-| Placing a component on a screen, or deciding whether to build one | [references/component-contract.md](references/component-contract.md#consuming-a-component) |
+| Building or changing a component, or adding custom properties | [references/building-a-component.md](references/building-a-component.md) |
+| Placing a component on a screen, or deciding whether to build one | [references/using-a-component.md](references/using-a-component.md) |
 | Choosing which library component to use, or wiring its inputs, outputs and events | [references/library-catalog.md](references/library-catalog.md) |
 | Creating a new component — start from the template | [templates/cmp_Component.pa.yaml](templates/cmp_Component.pa.yaml) |
 | Seeing an example `fxTheme` record (placeholder values) | `pp-canvas` → `templates/App.Formulas.fx` (Themes section) |
-| Using the loading spinner, an alert or a modal | [references/component-contract.md](references/component-contract.md#overlay-and-feedback-contracts) and [references/library-catalog.md](references/library-catalog.md) |
+| Using the loading spinner, an alert or a modal | [references/using-a-component.md](references/using-a-component.md#overlay-and-feedback-contracts) and [references/library-catalog.md](references/library-catalog.md) |
 
 ## Where we differ from Microsoft's canvas-app skill
 

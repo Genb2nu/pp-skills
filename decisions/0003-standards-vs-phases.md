@@ -1,6 +1,6 @@
 # 0003 — Standards in one place, phases hold only steps
 
-**Status:** agreed
+**Status:** agreed; amended by [0010](0010-one-plugin-and-build-skill.md) (one plugin; phase and build skills live in `pp-standards`)
 
 **Decision:**
 - `pp-standards` holds what good looks like for each product (canvas, flows, Dataverse, ALM, review). It is always enabled and every phase uses it.

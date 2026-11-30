@@ -24,15 +24,13 @@ Copy `templates/project/` into the project root:
 
 | Plugin | Status | Contents |
 |---|---|---|
-| `pp-standards` | 0.2.0 | Always on. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`. Flows: `pp-flows`. Dataverse: `pp-dataverse` (more products to follow) |
-| `pp-build` | 0.2.0 | Build phase: `pp-build-canvas` (canvas app from the design: dependencies, setup, screens, verification, handover). Draft: needs a live test |
-| `pp-plan`, `pp-design`, `pp-test` | planned | Phase procedures, created when they have real content |
+| `pp-standards` | 0.3.0 | The one plugin: the team's memory for building Power Platform apps. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, and `pp-canvas-build` (our canvas developer: setup with you, tools, practices, limitations; draft, needs a live test). Flows: `pp-flows`. Dataverse: `pp-dataverse`. Later: phase skills `pp-plan`, `pp-design`, `pp-test`, in the same plugin |
 
 ## Bridge to Microsoft's plugins
 
 | Microsoft plugin | Our skills |
 |---|---|
-| canvas-apps | `pp-canvas` (core), `pp-canvas-components`, `pp-canvas-visuals` |
+| canvas-apps | `pp-canvas` (core), `pp-canvas-components`, `pp-canvas-visuals`, `pp-canvas-build` |
 | power-automate | `pp-flows` |
 | dataverse | `pp-dataverse` |
 | (none) | `pp-alm`, `pp-review` (planned) |
@@ -44,7 +42,7 @@ How skills are sized and split: [decisions/0004-skill-granularity.md](decisions/
 1. Phase 1: canvas standards (core, components, visuals), project template, pilot, evals.
 2. `pp-dataverse`, `pp-alm`. First hook drafted in `pp-standards`: canvas control-name check on `.pa.yaml` (needs a live test in a real project).
 3. `pp-review` checklist; CI on the exported solution for rules file hooks can't see (flows, Dataverse).
-4. Phase plugins: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-test`; `pp-build` has its canvas draft.
+4. Phase skills in `pp-standards`: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-test`; `pp-canvas-build` has its draft.
 5. Harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Why things are the way they are: [decisions/](decisions/).

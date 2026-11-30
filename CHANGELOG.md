@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+- **One plugin** (decision 0010): `pp-build` is removed; its skill moves into `pp-standards` as **`pp-canvas-build`**, and the marketplace lists only `pp-standards`. Project template: `pp-build@pp-skills` removed from `settings.json`; `AGENTS.md` bridge map lists `pp-canvas-build`.
+- `pp-canvas-build` rewritten as our canvas developer: any input; *Before you build* checklist (co-authoring, Responsive, modern controls and themes, data sources, component library); tools; a routing table into the standards; tasks as Inputs / Process / Outputs contracts (whole app, screen, component, change to an existing app); check and report. New references: `whole-app.md` (the former six-step procedure), `practices.md` (hidden buttons for data work), `limitations.md` (what only the user can do; what to design around, with sources), `tools.md` (working with Microsoft's canvas tooling). Draft: needs a live test.
+- `pp-canvas`: moved to `pp-canvas-build`: the YAML rules, *Working with Microsoft's canvas tooling*, the *Screen initialisation* section, and the "ask the user to set the display settings" section. Hidden controls are no longer required on every data screen (build practice). The display-settings standard (Responsive, scale to fit off) stays. No link back to the build skill.
+- `pp-canvas-components`: `component-contract.md` split into `building-a-component.md` and `using-a-component.md`; links updated.
+- `CLAUDE.md`, `CONTRIBUTING.md`: one plugin, layers, one-way references, Inputs / Process / Outputs task contracts, the limitations rule, split references by job. Decision 0003 amended.
+- Evals: `pp-build-canvas` cases moved to `evals/pp-canvas-build/`; new cases `component-in-gallery`, `library-component-needs-user`, `data-screen-hidden-buttons`, `edit-existing-syncs-first`, `setup-checklist`. `pp-canvas` graders `no-library-look` and `edit-screen-nav-and-guard` no longer require hidden controls by name.
+
 ## 0.2.0 — unreleased
 
 - New phase plugin `pp-build` with `pp-build-canvas`: the build procedure for a canvas app (read design, check dependencies, set up, build screens, verify, handover) and a `build-handover.md` template. Draft: needs a live test in Studio.

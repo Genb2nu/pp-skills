@@ -73,7 +73,7 @@ The screen owns the query and the filters; the component only draws. The same co
 | `Animate`, `AnimationDuration` | Boolean / Number | all | seconds |
 | `AppTheme`, `ComponentStyle` | Record | all | as every component (see `pp-canvas-components`) |
 
-`Show*` inputs each show or hide one part of the chart (`pp-canvas-components` allows `Show*` for exactly that). Every instance sets the ones it relies on: an omitted input is blank, so `false`, not its default (`pp-canvas-components` → `component-contract.md`, *Consuming a component*).
+`Show*` inputs each show or hide one part of the chart (`pp-canvas-components` allows `Show*` for exactly that). Every instance sets the ones it relies on: an omitted input is blank, so `false`, not its default (`pp-canvas-components` → `using-a-component.md`, *Consuming a component*).
 
 ### `Table` input defaults are literal; theme colours are applied in the drawing formula
 A `Table` default that reads `Self.AppTheme` gets a sample schema, and a screen that passes a real `SeriesConfig` or `DefaultColors` then fails to compile. Default to literal rows with a blank `Color`, and fill blanks from a palette built from `AppTheme` inside the image formula.
