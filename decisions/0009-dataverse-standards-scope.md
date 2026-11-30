@@ -6,7 +6,7 @@
 
 **Why:** the repo had no verified source for general table and column naming, choice versus lookup, role design, auditing or the job table. Under decision 0006 and `CONTRIBUTING.md` those wait for a shipped solution or a team agreement. The skill lists them under *No standard yet* so an agent says so instead of inventing a rule.
 
-Two rules are read from what the canvas standard depends on rather than stated in it, and need the team's confirmation in a live test: every app role can create error rows and read the config row and `Users` (the app does this with the user's own access), and User is a lookup to `Users` and Timestamp a date and time (the app writes `fxUser` and `Now()` to them).
+Two rules were read from what the canvas standard depends on rather than stated in it. Confirmed by the team (30 Nov 2026): every app role can create error rows and read the config row and `Users` (the app does this with the user's own access). Still to confirm: User is a lookup to `Users` and Timestamp a date and time (the app writes `fxUser` and `Now()` to them).
 
 No difference from Microsoft's dataverse skills was found: their rules on solutions, the publisher prefix (never `new`), asking before creating a publisher and reporting logical names apply unchanged.
 

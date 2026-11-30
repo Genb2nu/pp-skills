@@ -26,7 +26,7 @@ When editing an existing table, keep its existing names and columns unless asked
 - **MUST** Every app has an error log table `{{APP}}_Errors`, shared by the app and all its cloud flows.
 - **MUST** It has these columns, with these display names: Error Message, Error Trace, Function, Location, Source Type, Timestamp, User, Additional Details.
 - Source Type is a choice with the options `Power Apps` and `Cloud Flow`, labelled exactly so. Timestamp holds a date and time; User points to the `Users` table.
-- A flow's row has Source Type `Cloud Flow` and Location = the flow's name; the app's row has `Power Apps` and the screen name.
+- A flow's row has Source Type `Cloud Flow` and Location = `<flow display name>_<UTC time>`; the app's row has `Power Apps` and the screen name. A flow the app calls writes no row: the app logs its failure.
 
 ### The config table — [references/config-table.md](references/config-table.md)
 - **MUST** Every app has a config table `{{APP}}_Configs` with at least Key (text), Maintenance Mode (yes/no) and Environment is UAT (yes/no).

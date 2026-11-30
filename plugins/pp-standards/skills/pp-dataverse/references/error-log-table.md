@@ -7,23 +7,25 @@ One error log table per app, named so the app and its flows refer to it as `{{AP
 
 Why: one table is where people look when something fails. The Location and Source Type columns tell an app failure from a flow failure, so a second table adds nothing and splits the record.
 
-Good: `{{APP}}_Errors` with rows from `App.OnError` (Source Type `Power Apps`) and from the roles flow (Source Type `Cloud Flow`).
+Good: `{{APP}}_Errors` with rows from `App.OnError` (Source Type `Power Apps`) and from a scheduled flow (Source Type `Cloud Flow`).
 
 Bad: a `{{APP}}_FlowErrors` table beside it; one error table shared by several apps; an app with no error log table, so `App.OnError` has nowhere to write.
 
 ### **MUST** The table has the standard columns, with these display names
 The app writes the columns by display name (`'Error Message'`, `'Source Type'`), so a different display name stops the app compiling.
 
+A flow a canvas app calls writes no row: it returns the failure, and the app logs it as a `Power Apps` row. Only flows nobody waits on (Dataverse or Recurrence trigger) write `Cloud Flow` rows (`pp-flows` → `references/error-handling.md`).
+
 | Column | Type | Written by the app | Written by a flow |
 |---|---|---|---|
-| Error Message | text | the readable message | the readable message (the flow's `error_message`) |
-| Error Trace | text | the full error JSON | the full error detail of the failed action |
-| Function | text | what the app was doing ("Submit request") | what the flow was doing ("Get security roles") |
-| Location | text | the screen name | the flow's name |
+| Error Message | text | the readable message (for a flow it called: the flow's `error_message`) | the failed action's `ErrorMessage` from the extractor |
+| Error Trace | text | the full error JSON (for a flow it called: the whole response) | the extractor's entry for the failed action |
+| Function | text | what the app was doing ("Submit request") | the failed action's name (the extractor's `Source`) |
+| Location | text | the screen name | `<flow display name>_<UTC time>` (the flow's `Compose - Flow ID`) |
 | Source Type | choice: `Power Apps` / `Cloud Flow` | `Power Apps` | `Cloud Flow` |
-| Timestamp | date and time | `Now()` | no standard yet |
-| User | lookup to `Users` | `fxUser` (the signed-in user's `Users` row) | no standard yet |
-| Additional Details | text | error kind or extra context | no standard yet |
+| Timestamp | date and time | `Now()` | `utcNow()` |
+| User | lookup to `Users` | `fxUser` (the signed-in user's `Users` row) | left empty |
+| Additional Details | text | error kind or extra context | left empty |
 
 Add other columns only when a project needs them, and say so in your reply.
 

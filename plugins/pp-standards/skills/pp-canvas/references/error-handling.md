@@ -22,7 +22,7 @@ Every app has an error log table, `{{APP}}_Errors`, shared with the app's cloud 
 | Error Message | readable message |
 | Error Trace | full error JSON |
 | Function | what the app was doing ("Submit request") |
-| Location | screen name, or flow name for flows |
+| Location | screen name (a flow's own rows: `<flow display name>_<UTC time>`) |
 | Source Type | choice: Power Apps / Cloud Flow |
 | Timestamp | `Now()` |
 | User | `fxUser` |

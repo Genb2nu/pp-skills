@@ -1,42 +1,90 @@
-# Flow error handling
+# Flow structure and error handling
 
-Standing rule: every failure is recorded, by flows too. The error log table `{{APP}}_Errors` is shared between the app and its cloud flows (columns in `pp-canvas` → `references/error-handling.md`, *The error log table*).
+Standing rule: every failure is recorded. How depends on who started the flow: a flow a canvas app calls returns the failure and the app logs it; a flow nobody waits on (Dataverse or Recurrence trigger) logs it to `{{APP}}_Errors` itself and ends as failed. One row per failure, either way.
 
-### **MUST** A flow the app calls catches its own failure and returns it
-When any action fails, the flow still answers: `error_message` holds the message and the run does not end as failed. The app has `IfError` around the call for a call that fails or times out, but a flow that throws gives it no message to show or log.
+## Contents
+- Every flow has the same frame
+- Each stage has its own error scope, which calls the extractor
+- The extractor flow `{{ORG}}_Util_ExtractErrorInformation`
+- A flow the app calls returns the error; the app logs it
+- A flow nobody waits on logs the error and ends as failed
+- The log row a flow writes
 
-Good: the work runs in a scope; a catch that runs when it fails builds the response with `error_message` set.
+### **MUST** Every flow has the same frame
+In this order:
+1. `Initialize variable - <Name>` for each variable, including the one that collects errors (`vErrorMessages`, an array; a flow the app calls may use one text variable, `vErrorMessage`).
+2. `Compose - Flow Values`: the trigger inputs and the flow's constants (status values, role names, limits) in one record. Later actions read `outputs('Compose_-_Flow_Values')?['…']`, never the trigger or a literal again.
+3. The work in stage scopes, in order: `Scope - Get Information` (reads), then any other stages, then `Scope - Do Action` (writes). Each stage runs after the previous one succeeded.
+4. After each stage, its error scope (next rule).
+5. The end: a response (app-called) or the log-and-terminate block (background), below.
 
-Bad: a flow with no catch, where a failed action fails the run and the app receives an error with no message.
+Background flows also start with `Compose - Flow ID` (*The log row a flow writes*).
 
-How the catch is structured (scope names and layout, which run states trigger it, how the failed action's message is read) has no standard yet; follow Microsoft's power-automate skill and say which structure you chose.
+Why: every flow reads the same way, the failing stage is named in the run history and in the log, and a constant lives in one place.
 
-### **MUST** A failed flow writes a row to `{{APP}}_Errors`
-Fill the columns the flow has values for:
+```text
+Initialize variable - vErrorMessages
+Compose - Flow Values
+Scope - Get Information
+Scope - Error - Get Information        runAfter: Scope - Get Information Failed, TimedOut
+Scope - Do Action                      runAfter: Scope - Get Information Succeeded
+Scope - Error - Do Action              runAfter: Scope - Do Action Failed, TimedOut
+<the end: response, or log and terminate>
+```
+
+### **MUST** Each stage has its own error scope, which calls the extractor
+`Scope - Error - <Stage>` runs after `Scope - <Stage>` has failed or timed out. Inside it:
+1. `Run a Child Flow - Error - <Stage>` calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))`.
+2. The result (`errorinformation`) is appended to `vErrorMessages` (`Append to array variable - <Stage> Errors`), or set into `vErrorMessage` in a flow the app calls.
+
+Bad: one catch for the whole flow; reading `actions('…')?['error']` of one action by hand; an error scope that also runs after Skipped (it then runs when an earlier stage failed and this one never ran, and records the same failure twice).
+
+### **MUST** The extractor flow `{{ORG}}_Util_ExtractErrorInformation`
+Every flow reads its errors through this one child flow, so every log row has the same shape. Each environment has it (a `Util` flow, shared by the apps). If it doesn't exist yet, say so and ask the user; don't write the error parsing inline.
+
+Its contract:
+
+| | Name | Type | Holds |
+|---|---|---|---|
+| Input (required) | Error Scopes JSON | text | `string(result('<scope>'))` of the failed scope |
+| Input (optional) | Error Placeholder Information | array | `{Key, ValuePaths}` pairs: extra fields to read from each failed action's result |
+| Output | `errorinformation` | text | a JSON array, one object per failed action: `ErrorCode`, `ErrorMessage`, `Source` (the failed action's name), `result` (its full result), plus any extra keys asked for |
+
+Build or change it to that contract only; every flow depends on it.
+
+### **MUST** A flow the app calls returns the error; the app logs it
+A flow with the Power Apps (V2) trigger:
+- `Compose - Placeholder` runs after the last stage scope with every status (Succeeded, Failed, Skipped, TimedOut): the point where both paths meet.
+- `Respond to a Power App or flow` runs after **every** error scope (Succeeded, Skipped) and `Compose - Placeholder` (Succeeded, Skipped), so it never answers before an error has been recorded. Its `error_message` output is `vErrorMessage`: blank on success, the extractor's `errorinformation` on failure. The other outputs carry the data.
+- The run succeeds either way. The app always gets an answer.
+- The flow does **not** write a log row. The app checks `error_message` and logs it with `fnPatchError(tmpResponse.error_message, "<what the call was for>", JSON(tmpResponse), …)` (`pp-canvas` → `references/error-handling.md`, *Calling flows*).
+
+Why: the app knows the screen and the user, and one failure gives one row. A flow that throws leaves the app with no message to log.
+
+Bad: a failed run with no response; the flow and the app each writing a row for the same failure.
+
+### **MUST** A flow nobody waits on logs the error and ends as failed
+A flow with a Dataverse or Recurrence trigger has no one to answer. After its last error scope, `Condition - If Error Terminate Flow` runs after every stage and error scope (any status) and checks `length(variables('vErrorMessages'))`. If there are errors:
+1. A job-processing flow sets its job row's status to Failed, in its own `Scope - Update Status as Failed` with its own error scope.
+2. `Apply to each - vErrorMessages`: `Add a new row - Error Table`, one row per entry (next rule).
+3. `Terminate - Failed`, with the messages joined as the run error.
+
+Why: the log row is the only record anyone will see, the job row shows it failed, and the run history shows it failed.
+
+Bad: logging the error and letting the run end as succeeded; a job left In Progress after its flow failed.
+
+### The log row a flow writes
+`Compose - Flow ID` is the first action of a background flow: `@{workflow()?['tags/flowDisplayName']}_@{utcNow()}`.
 
 | Column | Holds |
 |---|---|
-| Error Message | the readable message (the same text returned as `error_message`) |
-| Error Trace | the full error detail of the failed action |
-| Function | what the flow was doing ("Get security roles") |
-| Location | the flow's name |
+| Error Message | `json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage']` |
+| Error Trace | `json(items('Apply_to_each_-_vErrorMessages'))?[0]` (the whole entry) |
+| Function | `json(items('Apply_to_each_-_vErrorMessages'))?[0]?['Source']` (the failed action) |
+| Location | `outputs('Compose_-_Flow_ID')`: the flow's name and the run's start time |
 | Source Type | `Cloud Flow` |
+| Timestamp | `utcNow()` |
 
-Why: an error the user sees and the database does not is a defect. The Location and Source Type columns are what tell a flow failure from an app failure.
+User and Additional Details are left empty by a flow.
 
-If the log write itself fails, the response still carries the original `error_message`.
-
-The columns User, Timestamp and Additional Details have no standard for flows yet.
-
-### **MUST** A flow with no caller logs its failures too
-A scheduled flow or a job-processing flow has no response to carry an error to anyone. Its catch writes the same log row, so a failure is visible to the people who read the table.
-
-### `error_message` is readable; the detail goes in the trace
-`error_message` is shown to the user and written to the log's Error Message column: one readable sentence about what failed. The raw error output belongs in Error Trace, not in `error_message`.
-
-Good: `error_message`: "Could not read the user's security roles." Error Trace: the failed action's error output.
-
-Bad: `error_message` holding the full JSON of the failed action.
-
-### The app logs too
-When the app receives a non-blank `error_message` it logs its own row (`pp-canvas`). The flow still writes its own row; neither side leaves the other's out. Whether this double record is what the team wants is not decided.
+Why: Location tells which flow and which run; Function tells which action. Together they find the run in the history.

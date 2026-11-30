@@ -1,11 +1,11 @@
 ---
 name: pp-flows
-description: Our team standards for Power Automate cloud flows - flow names, error handling (error_message returned to the app, failures logged to the error log table), the contract between a canvas app and the flows it calls (roles flow), and slow work as job rows. Use whenever creating, editing, reviewing or debugging a cloud flow, a flow's actions or response, or a flow a canvas app calls, alongside Microsoft's power-automate skills.
+description: Our team standards for Power Automate cloud flows - flow, action, trigger and variable names, the flow frame (Compose - Flow Values, stage scopes, error scopes), reading errors through the extractor child flow, error_message returned to a canvas app, background flows logging to the error log table and terminating, the roles flow contract, and slow work as job rows. Use whenever creating, editing, reviewing or debugging a cloud flow, its actions or response, or a flow a canvas app calls, alongside Microsoft's power-automate skills.
 ---
 
 # Cloud flow standards (our team)
 
-Microsoft's power-automate skills decide **what is possible and how to build it**: triggers, actions, connections, validation, run diagnosis. This skill decides **how our team builds it**: names, what a flow returns to the app, how failures are recorded. Apply both. **If Microsoft's skill and ours disagree, ours wins** — the known differences are listed at the end.
+Microsoft's power-automate skills decide **what is possible and how to build it**: triggers, actions, connections, validation, run diagnosis. This skill decides **how our team builds it**: names, the shape of every flow, what a flow returns to the app, how failures are recorded. Apply both. **If Microsoft's skill and ours disagree, ours wins** — the known differences are listed at the end.
 
 If this skill has no rule for a topic, say that our team has no standard for it yet and follow Microsoft's power-automate skills and Microsoft Learn. Never invent a team rule. The topics with no standard yet are listed under *No standard yet*.
 
@@ -15,56 +15,56 @@ When editing an existing flow, keep its existing names and patterns unless asked
 
 ## Standing rules
 
-1. **Every failure is recorded** in the app's error log table `{{APP}}_Errors`, by every flow, whether or not an app is waiting for the answer.
+1. **Every failure is recorded once** in the app's error log table `{{APP}}_Errors`: by the app for a flow it calls, by the flow itself when nobody waits on it.
 2. **A flow the app calls returns its failure, it does not throw it.** The app always gets an answer with an `error_message`.
-3. **Slow work is a job, not a wait.** A flow the app waits on does fast work; long-running work is a job row that a flow processes.
-4. **The app's contract is fixed.** Input and output names and types a canvas app reads are never changed by one side alone.
+3. **Every flow has the same frame**, and reads its errors through one extractor child flow.
+4. **Slow work is a job, not a wait.** A flow the app waits on does fast work; long-running work is a job row that a flow processes.
+5. **The app's contract is fixed.** Input and output names and types a canvas app reads are never changed by one side alone.
 
 ## Must-follow rules
 
 ### Naming — [references/naming.md](references/naming.md)
-- Flow names start with `{{ORG}}_`, then a category, then a PascalCase name: `{{ORG}}_<Category>_<Name>`. Helpers any app can use are `Util`.
+- Flows `{{ORG}}_{{APP}}_<Area>_<Name>`: Area is the table or feature, `<Thing>Jobs` for job-processing flows, `Scheduled` for Recurrence flows. Shared helpers `{{ORG}}_Util_<Name>`. PascalCase after the codes.
+- Actions `<Original action name> - <What it does>` (`Get a row - Request`, `Compose - Flow Values`); triggers `<Original trigger name> - <Event>`.
+- Variables `v` + PascalCase subject (`vErrorMessages`, `vCount`); no `var`, `str`, `arr` prefixes.
+
+### Frame and errors — [references/error-handling.md](references/error-handling.md)
+- **MUST** Every flow: `Initialize variable - …` (including `vErrorMessages`), `Compose - Flow Values` (trigger inputs and constants), then stage scopes `Scope - Get Information` → … → `Scope - Do Action`.
+- **MUST** Each stage scope has `Scope - Error - <Stage>`, run after Failed or TimedOut, which calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))` and keeps its `errorinformation`.
+- **MUST** The extractor is required: never parse errors inline. Missing in the environment: say so and ask.
+- **MUST** A flow the app calls (Power Apps trigger): `Compose - Placeholder` joins the paths; `Respond to a Power App or flow` runs after every error scope and the placeholder and returns `error_message` (blank, or the extractor's `errorinformation`); the run succeeds; the flow writes **no** log row (the app logs it).
+- **MUST** A flow nobody waits on (Dataverse or Recurrence trigger): `Compose - Flow ID` first; on errors, a job flow sets its job row to Failed, then one `{{APP}}_Errors` row per entry (Source Type `Cloud Flow`, Location = `Compose - Flow ID`), then `Terminate - Failed`.
 
 ### Calls from a canvas app — [references/canvas-contract.md](references/canvas-contract.md)
-- **MUST** Every flow a canvas app calls returns an `error_message` text output on every path: blank on success, a readable message on failure.
-- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: input `systemuserid`; outputs `error_message` and `user_roles` (JSON text).
+- **MUST** Every flow a canvas app calls returns an `error_message` text output on every path.
+- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out.
 - Dates arrive from the app as text in the `fxAppDefaults.DateFormat.FlowFormat` format (`yyyy-mm-dd`), never as a locale-formatted date.
-- A flow the app waits on does not do slow work (below).
-
-### Error handling — [references/error-handling.md](references/error-handling.md)
-- **MUST** A flow the app calls catches its own failures and answers with `error_message` set; the run does not fail.
-- **MUST** A failed flow writes a row to `{{APP}}_Errors` with Source Type `Cloud Flow` and Location = the flow's name.
-- **MUST** A flow with no caller (scheduled, job-processing) logs its failures the same way; it has no response to carry them.
-- `error_message` is readable text for the user and the log; the full error detail goes to the log row's Error Trace.
 
 ### Slow work — [references/jobs.md](references/jobs.md)
-- Long-running work is a job row the app writes and a separate flow processes; the app does not wait on it.
-- Say in your reply that the job table's columns, its statuses and the processing flow's trigger are assumptions to confirm (*No standard yet*).
+- Long-running work is a job row the app writes and a `<Thing>Jobs` flow processes; the app does not wait on it. The job flow marks its row In Progress, Completed or Failed.
+- Say in your reply that the job table's columns, its status values and the processing flow's trigger are assumptions to confirm (*No standard yet*).
 
 ## When you are… read…
 
 | When you are… | Read |
 |---|---|
-| Naming a flow | [references/naming.md](references/naming.md) |
+| Naming a flow, an action, a trigger or a variable | [references/naming.md](references/naming.md) |
+| Building any flow; adding a stage; handling a failure; writing the log row | [references/error-handling.md](references/error-handling.md) |
 | Building a flow a canvas app calls, or the roles flow | [references/canvas-contract.md](references/canvas-contract.md) |
-| Handling a failure, writing the catch, logging | [references/error-handling.md](references/error-handling.md) |
 | Moving long-running work out of the app | [references/jobs.md](references/jobs.md) |
 
 ## No standard yet
 
 Our team has not decided these. Say so, follow Microsoft's power-automate skills and Microsoft Learn, and flag the choice you made in your reply:
-- Names of actions, variables and scopes.
-- How the catch is structured (scope layout, which run states trigger it, how the failed action's message is read).
 - Connection references: names, owners, and how a flow's connections are set up in a solution.
-- The job table: columns, statuses, the trigger that starts the processing flow, retries, and what "slow" means in seconds.
-- Flow categories other than `Util`.
-- How a flow gets the user for the log row, and the log row's Timestamp and Additional Details values.
-- Child flows, concurrency and run-after patterns beyond the above.
+- The job table: columns, status values, the trigger that starts the processing flow, retries, and what "slow" means in seconds.
+- How the extractor flow is built inside (only its contract is the standard).
+- Concurrency, pagination and retry policies.
 
 ## Where we differ from Microsoft's power-automate skill
 
 | Microsoft's power-automate skill says | Our rule |
 |---|---|
-| A flow a canvas app calls uses a Power Apps trigger and a `Response` action of `kind: "PowerApp"`; the example returns `statusCode: 200` with a body of the caller's choosing (`skills/build-flow/SKILL.md` 7c) | We build that way, and the body always carries `error_message`. Failures are answered with a message, not left as a failed run (`references/error-handling.md`) |
+| A flow a canvas app calls uses a Power Apps trigger and a `Response` action of `kind: "PowerApp"`; the example returns `statusCode: 200` with a body of the caller's choosing (`skills/build-flow/SKILL.md` 7c) | We build that way, and the body always carries `error_message`. Failures are answered with the extractor's error information, not left as a failed run (`references/error-handling.md`) |
 
 No other difference has been verified yet. Microsoft's connection rules (`Embedded` source, never `Invoker`, in `skills/build-flow/SKILL.md` and `references/connection-patterns.md`) apply unchanged.
