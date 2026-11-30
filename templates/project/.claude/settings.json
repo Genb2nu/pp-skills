@@ -11,7 +11,6 @@
     "canvas-apps@power-platform-skills": true,
     "power-automate@power-platform-skills": true,
     "dataverse@power-platform-skills": true,
-    "pp-standards@pp-skills": true,
-    "pp-build@pp-skills": true
+    "pp-standards@pp-skills": true
   }
 }

@@ -2,7 +2,7 @@
 
 Read this only when the project uses the team component library (`AGENTS.md` → *Design* → Component library `yes`).
 
-What the team's component library already provides. **In a project that uses the library, check here before building anything.** Import from the library; build new only when nothing here fits (see [component-contract.md](component-contract.md#deciding-to-build-one)).
+What the team's component library already provides. **In a project that uses the library, check here before building anything.** Import from the library; build new only when nothing here fits (see [using-a-component.md](using-a-component.md#deciding-to-build-one)).
 
 **Follow the project's design.** The library carries one look. Use it when the project's design is that look, or when the project has chosen it; a project with its own design builds its controls to that design, with the same contract, theme and naming rules. The project's `AGENTS.md` records which (*This project*); if it doesn't say, ask the user. Never assume every app uses the library.
 

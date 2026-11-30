@@ -22,7 +22,7 @@ ComponentDefinitions:
     Description: Card with a title, an open icon and a row of action buttons. TODO - say what it is for in one sentence.
     AccessAppScope: false
     # AllowCustomization is left out: it takes effect only on library components (an app component ignores it
-    # and warns). When the component moves to the library, set it per requirement (component-contract.md).
+    # and warns). When the component moves to the library, set it per requirement (references/building-a-component.md).
     CustomProperties:
       AppTheme:
         PropertyKind: Input

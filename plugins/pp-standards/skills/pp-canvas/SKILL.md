@@ -26,15 +26,11 @@ When editing an existing app, keep its existing names and patterns unless asked 
 These standards say how we build, never one project's look. Every app has:
 - `scr_Splash` (the start-up bootstrap) and `scr_NonAuthorized` (reads no data source); `scr_Maintenance` only when the project has it (*Design* in `AGENTS.md`).
 - `App.Formulas` set up: `fxAppDefaults`, `fxConfig`, `fxTheme` built from the project's palette, roles and role flags, the responsive formulas, `fxEnum`; `App.OnError` writing to the error log table.
-- Our naming, error handling, auto-layout containers, hidden controls on every data screen, and accessible labels.
+- Our naming, error handling, auto-layout containers and accessible labels.
 
 Where a rule needs a value the design doesn't give: use the stated **default**, or ask. A labelled placeholder is only for a throwaway prototype. Ask for an unfilled placeholder (`{{PUBLISHER}}`, `{{PREFIX}}`) only when a step needs it; ask about a blank *Design* entry (for example Status colours) before building what uses it. In the templates, `# DESIGN:` / `// DESIGN:` lines are the project's look; unmarked lines are method.
 
 ## Must-follow rules
-
-### YAML
-- In `.pa.yaml`, write any formula containing `: ` (records, `//` comments) as a `|-` block, or the file does not parse.
-- Studio drops YAML `#` comments; a note that must stay with the app goes in the formula as a `//` comment.
 
 ### Naming — [references/naming.md](references/naming.md)
 - Screens `scr_PascalCase`. Each screen has an abbreviation: one-word screens initial + `S` (`HS`), multi-word screens initials (`RD`); never equal to a type prefix.
@@ -48,14 +44,14 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 ### App.Formulas and app setup — [references/app-formulas.md](references/app-formulas.md)
 - **MUST** No `App.OnStart`. Use named formulas, functions and the splash screen.
 - The `App.Formulas` template and reference are a menu: load only what this app uses, and add entries as features need them.
-- Before setting up an app, check its dependencies exist with Microsoft's canvas tools and ask the user for missing ones (`pp-build-canvas` has the full procedure). A dependency that does not exist yet (config table and columns, roles flow, Errors table, logo) is a `// TODO:` placeholder that keeps the app compiling, listed in your reply.
+- What `App.Formulas` reads (config table, roles flow, Errors table, logo) must exist; check it with Microsoft's canvas tools. A dependency that does not exist yet (config table and columns, roles flow, Errors table, logo) is a `// TODO:` placeholder that keeps the app compiling, listed in your reply.
 - **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`.
 - Business settings come from `fxConfig` (the config table row for this environment).
 - `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.
 - Compared values are `fxEnum` members; patterns live in `fxRegex`; the menu is `fxMenuItems`.
 - `App.Formulas` in banner sections, in the standard order.
 - Start screen `scr_Splash`.
-- **MUST** You cannot set the display settings (YAML and the canvas tools have no way to): before building responsive screens, ask the user to set Settings → Display → App layout to **Responsive** (scale to fit, lock aspect ratio and lock orientation off) and wait for their confirmation.
+- **MUST** Settings → Display → App layout is **Responsive**, with scale to fit, lock aspect ratio and lock orientation off.
 
 ### Error handling — [references/error-handling.md](references/error-handling.md)
 - **MUST** `App.OnError` logs every error to `{{APP}}_Errors` and notifies the user.
@@ -75,7 +71,6 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - **MUST** A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
 - **MUST** A persona switch for testing shows only when a test-environment config flag is on, changes only the app's role flags, and is logged.
 - The screen's `OnHidden` resets its modal flags.
-- Screens load through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons. Initialize resets every input, so the next record never shows old edits.
 - An edit form is inputs inside a card container, with `fnValidate<Thing>` / `fnSave<Thing>`, not the `Form` control.
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children.
 - A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
@@ -118,14 +113,6 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 | A feature screen (hidden init buttons, content container, loading and modal overlays; header and navigation per the project's design) | [templates/screen-skeleton.pa.yaml](templates/screen-skeleton.pa.yaml) |
 | A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
 
-## Working with Microsoft's canvas tooling
-
-A standards setup (a new app, `App.Formulas`, the required screens) writes the YAML from our templates, and uses Microsoft's tools to describe controls (`describe_control`) and compile (`compile_canvas`). Microsoft's staged CREATE agents are used only for new feature screens, and only when wanted. Delete the default `Screen1`; the app starts at `scr_Splash`.
-
-Put our decisions into the brief you give Microsoft's canvas-app skill or its builder agents: container structure, names with our prefixes (`RD_btn_`, `RD_lbl_` …), `fxTheme` tokens, `fxAppDefaults` strings, the `IfError` save idiom, `fxIsMobileLayout`, the project's components to use, and that every confirmation is an in-app modal, not `Confirm()`. State the project's screen structure from its design explicitly. Always: the modal `con_` containers and the loading spinner are screen-level siblings after the root. If the design has fixed chrome (a header that stays), one content container owns the scroll. Output that comes back with default names, literal colours or an unchecked `Patch` is corrected to these standards.
-
-In a project that uses the team component library, before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. A project with its own design builds these to that design. Inputs are `cmp_TextInput`, `cmp_Dropdown` and `cmp_Datepicker`, with `Label`, `IsMandatory` and `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.<Thing>Fields.<Field> && IsError).ErrorMessage`. Then confirm with Microsoft's canvas tools (`list_controls`, `describe_control`) that the components are in the app, and take the library's unique name from there. If they are missing, ask the user to import the component library in Studio. Only if the user says it is unavailable, build with standard controls: put a `// TODO: replace with library cmp_<Name>` comment in a formula of each stand-in, give each a width budget (`Width: =If(fxIsMobileLayout, Parent.Width, <fxAppDefaults.Layout value>)`, Microsoft's `QACHK-ACTION-LABEL-FIT`), and list the stand-ins in your reply.
-
 ## Where we differ from Microsoft's canvas-app skill
 
 | Microsoft's canvas-apps skill says | Our rule |
@@ -138,7 +125,7 @@ In a project that uses the team component library, before placing **any** button
 | Breakpoints written in each layout property as literal widths (`Parent.Width < 640`, grid `App.Width < 640` / `< 1024`), and don't rely on `App.Width` alone to switch to a narrow layout (`references/GridLayoutGuide.md`, `references/LayoutGuide.md` "Keep responsive layout out of state", `references/LayoutPolicies.md` HorizontalReflow) | Scale to fit is always off (`app-formulas.md`), so `App.Width` follows the window; branch on `fxIsMobileLayout` / `fxEnum.ScreenBreakPoints` (the project's values × `fxDesignScale`), never on literal widths |
 | Derive validation messages and submit availability declaratively from current inputs, with one submit-attempted flag and no stored validity state (`references/PowerFxGuide.md`) | A typed `fnValidate<Thing>` fills `ctxValidationErrors` on Submit; each field shows its message from it by `Key` |
 | Use `Notify` only as supplemental feedback; bind an in-screen receipt to the captured record (`references/PowerFxGuide.md`) | The success `Notify` from the save idiom is the save confirmation; no in-screen receipt |
-| One responsive root container is the sole top-level visible child, and the root scrolls unless a fixed-chrome shell is chosen; overlays go inside the root unless the brief requires screen-level ones (`references/LayoutPolicies.md` ResponsiveRoot, NestedVisibleChildren; `references/CreateBuilderCore.md`; `references/QAChecks.md` `QACHK-ROOT-CONTAINMENT`, `QACHK-ROOT-NOT-SCROLLABLE`) | The modal `con_` containers and the loading spinner are screen-level siblings after the root `<Abbr>_conv_Screen` (with the hidden `<Abbr>_conv_HiddenControls` before it). Root scrolling follows the project's design; with fixed chrome, one content container owns the scroll. State this in every brief to Microsoft's builders |
+| One responsive root container is the sole top-level visible child, and the root scrolls unless a fixed-chrome shell is chosen; overlays go inside the root unless the brief requires screen-level ones (`references/LayoutPolicies.md` ResponsiveRoot, NestedVisibleChildren; `references/CreateBuilderCore.md`; `references/QAChecks.md` `QACHK-ROOT-CONTAINMENT`, `QACHK-ROOT-NOT-SCROLLABLE`) | The modal `con_` containers and the loading spinner are screen-level siblings after the root `<Abbr>_conv_Screen` (with the hidden `<Abbr>_conv_HiddenControls` before it, when the screen has one). Root scrolling follows the project's design; with fixed chrome, one content container owns the scroll. State this in every brief to Microsoft's builders |
 | Confirm with the platform `Confirm()` function; don't build an overlay merely to obtain a dialog (`references/PowerFxGuide.md` "Platform confirmation with Confirm", `references/CreateMutations.md`) | Confirmations, including unsaved changes, use an in-app modal (the library `cmp_Modal` or the project's own; `ctxShowConfirmationModal` + `ctxConfirmationModalDetails`) so dialogs share the theme and button styles; never `Confirm()` (preview in canvas apps) |
 | Commit to a palette with `Color.*` constants or `RGBA()` values; headers at 24–32 (`references/DesignGuide.md` Typography, Color & Visual Theme) | Colours and type sizes come only from `fxTheme` tokens; no colour literal or literal font size in a screen |
 | `AlignInContainer.Stretch` is the default fix for every auto-layout child (`references/QAChecks.md` Check 7b) | Except in a container whose `Height` is computed from its children: those children use `Start` or `Center`, because stretching them makes the height feed itself (`screens-and-layout.md`, *Containers, not coordinates*) |

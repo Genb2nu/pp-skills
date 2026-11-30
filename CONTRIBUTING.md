@@ -3,7 +3,7 @@
 ## Golden rules
 
 1. **Nothing unverified goes in.** Add a rule only after it is verified in a shipped solution or agreed by the team, together with an eval prompt in `plugins/<plugin>/evals/<skill>/`.
-2. **Preference, not capability.** Record how our team builds. Never restate what Power Platform can or can't do, control versions, property mechanics or limits — Microsoft's skills keep that current.
+2. **Preference, not capability.** Record how our team builds. Never restate what Microsoft's skills already say about what Power Platform can or can't do, control versions or property mechanics — they keep that current. The one place for a limit is `pp-canvas-build/references/limitations.md` (and its equivalent per product): a limitation or a manual step Microsoft's skills don't state, with its source (a Microsoft Learn link, or "found in our builds") and an eval.
 3. **Generic content.** "Our team", no organisation, client or app names. Use the placeholders below.
 4. **The plugin is the standard.** State rules plainly. No rule IDs, no "source" or provenance lines, no references to where a rule came from.
 5. **Delete rules nobody needs.** Turn the rule off, re-run its evals; if nothing gets worse, delete it.
@@ -29,6 +29,22 @@ A rule's evidence lives in its eval and, if needed, a decision record — never 
 
 Each client project's `AGENTS.md` lists the real values.
 
+## Where content goes (layers)
+
+An agent reads down these layers and stops when it has what it needs:
+
+| Layer | Question | Where |
+|---|---|---|
+| 0 Orientation | Where am I, which skills? | Client project `AGENTS.md` |
+| 1 Routing | Which skill, which section? | Skill `description` + the `SKILL.md` routing table |
+| 2 Task contract | What do I do? | A task section in `SKILL.md`: Inputs / Process / Outputs |
+| 3 Reference | What are the rules? | `references/`, `templates/` |
+| 4 Working files | This project's material | Design, `.pa.yaml`, handover files in the client project |
+
+- **One plugin.** Everything lives in `pp-standards`. Standards skills (`pp-canvas`, `pp-flows` …) say what the finished solution must be; a build skill (`pp-canvas-build`) says how our developer makes it. Test: if a reviewer would check it in the finished app, it is a standard; if only the person writing needs it, it is build practice.
+- **References go one way.** A build or phase skill points to the standards; a standards skill never points to a build or phase skill.
+- **One home per rule.** Point to it; never copy it into another skill.
+
 ## Writing a skill
 
 **Frontmatter:** only `name`, `description`, optionally `license`, `compatibility`, `metadata`. `name` equals the folder name.
@@ -44,7 +60,9 @@ Each client project's `AGENTS.md` lists the real values.
 
 Specialist skills inherit the core skill's standing rules and may omit that section.
 
-**References:** one topic per file, linked directly from `SKILL.md`, never chained. Table of contents at the top of any file over 100 lines. Forward slashes in paths.
+A build or phase skill (how we work, not what the result must be) uses this order instead: who you are, before you start (what only the user can do), your tools, applying the standards (a routing table into the standards skills), tasks, check and report. **Each task section is a contract:** an Inputs table (source · section · why), the Process steps, and an Outputs table (what · where).
+
+**References:** one topic per file, linked directly from `SKILL.md`, never chained. Table of contents at the top of any file over 100 lines. No line limit, but split a file that serves separate jobs (building a component vs. using one). Forward slashes in paths.
 
 **New skill or new reference file?** A new skill only when all four hold: people ask for it as a job on its own; its trigger words don't overlap an existing skill; it has enough of its own rules to stand alone; a trigger eval proves it. Otherwise add a reference file. See `decisions/0004-skill-granularity.md`.
 

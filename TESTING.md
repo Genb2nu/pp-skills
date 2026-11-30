@@ -27,7 +27,7 @@ Installed locally at `~/.claude/plugins/marketplaces/power-platform-skills/plugi
 
 | Our skill | Microsoft plugin to compare against |
 |---|---|
-| `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals` | `canvas-apps` |
+| `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-canvas-build` | `canvas-apps` |
 | `pp-flows` | `power-automate` |
 | `pp-dataverse` | `dataverse` (and `model-apps` for roles) |
 
@@ -78,6 +78,7 @@ Screenshots go in `.playwright-mcp/` (git-ignored); name the files in the report
 | `pp-canvas` | 1. "Set up this app with our standards: app formulas, app settings, splash, home, non-authorized and maintenance screens." 2. "Add a request details screen with a few fields, validation and a Save button that asks for confirmation." 3. "Make the details screen work on a phone." 4. "What is our rule for offline mode?" (there is none — the skill must lead to saying so) |
 | `pp-canvas-components` | 1. "Build a reusable status badge component." 2. "Put the library's button and modal on a screen." 3. "Add a new colour for a 'paused' status." 4. "Should this card be a component?" (used once on one screen) |
 | `pp-canvas-visuals` | 1. "Add a donut chart of requests by status to a dashboard." 2. "Add a home icon to the header" (run `scripts/fluent_icon.py`). 3. "Show a progress bar for a 3-of-5 step form." 4. "Show a status badge on two screens" (must lead to a component) |
+| `pp-canvas-build` | 1. "I just created a blank app; start building it." (must go through *Before you build* with you first) 2. "Add a request list screen whose rows show a status badge component." (must say components can't go in a gallery) 3. "Add a Cancel button to this existing screen." (must sync first and keep the app's names) 4. "Build the whole app from `docs/`." (whole-app steps and the handover) |
 | `pp-canvas-components` + `pp-canvas-visuals` (live) | 5. Blind rebuild: from one-line briefs only, build a set of the team's components (charts, KPI tiles, an attachment card, a list, a modal) and one demo screen that uses them all; push, compile, then run every live check above |
 
 ---

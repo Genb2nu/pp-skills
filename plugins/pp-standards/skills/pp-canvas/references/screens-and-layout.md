@@ -4,7 +4,6 @@
 - The standard screen set
 - Persona switching for testing
 - The splash screen bootstrap
-- Screen initialisation with hidden buttons
 - Containers, not coordinates
 - Modals
 - Loading state
@@ -131,19 +130,6 @@ Rules:
 
 ---
 
-## Screen initialisation
-
-### Screens load data through hidden `<Abbr>_btn_Initialize` / `<Abbr>_btn_RefreshData` buttons
-Put them in a hidden `<Abbr>_conv_HiddenControls` container. `OnVisible` is `Select(<Abbr>_btn_Initialize)`; anything that reloads data (after a save, a filter change, a retry) calls `Select(<Abbr>_btn_RefreshData)`.
-
-`<Abbr>_btn_Initialize` resets the screen's context variables and `Reset`s every input (`Reset(RD_txt_Title); Reset(RD_dtp_DueDate); …`). Inputs keep what was typed on the last visit, so without the reset the next record opens showing the previous record's edits.
-
-Why: one place for the screen's load logic, callable again from anywhere on the screen, instead of the same `ClearCollect` copied into several `OnSelect`s.
-
-Bad: the same load formula pasted into `OnVisible`, a refresh icon and a save button.
-
----
-
 ## Containers, not coordinates
 
 ### Lay screens out with auto-layout containers; `X`/`Y` only on full-screen overlays
@@ -154,7 +140,7 @@ Containers: `conv` vertical, `conh` horizontal, `con` manual (overlays only).
 The nest inside the root is the project's screen structure (its design). The fixed parts are the hidden controls first, the root, and the overlays last:
 ```text
 scr_Thing
-├── <Abbr>_conv_HiddenControls    hidden init buttons (Screen initialisation)
+├── <Abbr>_conv_HiddenControls    hidden buttons for the screen's data work, when it has any
 ├── <Abbr>_conv_Screen            root: fills the screen
 │   ├── <header / navigation>     per the design (optional)
 │   └── <Abbr>_conv_Content       sections and actions, per the design
