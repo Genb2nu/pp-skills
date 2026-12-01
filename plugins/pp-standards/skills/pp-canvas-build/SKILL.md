@@ -1,6 +1,6 @@
 ---
 name: pp-canvas-build
-description: Build, create, add or change a canvas app, screen or component - our team's developer way: what to set up with the user first, which tools to use when, our build practices (hidden buttons for data work), the limitations we've hit, and how to build a whole app, a screen, a component or a change to an existing app from any input (HLD, document, image, Figma, a request). Use when asked to build, make, create, add or change a canvas app, screen or component, alongside Microsoft's canvas-apps skills and our pp-canvas standards.
+description: Builds, creates or changes a canvas app, screen or component our team's developer way: what to set up with the user first, which tools to use when, our build practices (hidden buttons for data work), the limitations we've hit, and how to build a whole app, a screen, a component or a change to an existing app from any input (HLD, document, image, Figma, a request). Use when asked to build, make, create, add or change a canvas app, screen or component, alongside Microsoft's canvas-apps skills and our pp-canvas standards.
 ---
 
 # Build a canvas app (our team's developer)
@@ -85,7 +85,7 @@ Process: design inputs → dependencies → setup → screens one by one → ver
 | Project `AGENTS.md` | *Design* | Header, navigation, cards |
 
 Process:
-1. Pick the screen name and its abbreviation (`naming.md`); check the abbreviation is not taken, and add it to the `//-----Screen Abbreviations-----//` block in `App.Formulas`.
+1. Sync (`sync_canvas`). If a screen for this purpose already exists, this is a change (*4.4*): say so and ask. Otherwise pick the screen name and its abbreviation (`naming.md`), check the abbreviation is not taken, and add it to the `//-----Screen Abbreviations-----//` block in `App.Formulas`.
 2. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`. Data work goes in hidden buttons (`practices.md`). A repeated row (a gallery or form row) is built from controls, never a component instance (`limitations.md`); say so when the request asks for one.
 3. Write it, describing each control first; any formula with a record `{a: b}` or a `//` comment is a `|-` block (Microsoft's `references/YamlSyntax.md`). Compile; fix until clean.
 4. Run the checks in *5. Check and report*.
@@ -136,7 +136,7 @@ Process:
 A clean compile is not a pass: layout and rendering defects compile.
 0. If a sync returned no files or `compile_canvas` warned *No active coauthoring … session*, the compile and both checkers are **not run**: nothing reached the app (`references/tools.md`).
 1. `compile_canvas`: clean.
-2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on a non-interactive image our templates set to `TabIndex: =-1` (the loading spinner, the logo, the no-access or maintenance image). Record each accepted one.
+2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on an Image that has no `OnSelect` (a loading or splash spinner, the logo, the no-access or maintenance image); its `TabIndex` is `-1`, the default, so a sync does not show it. Record each accepted one.
 3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
 4. After the last fix, `compile_canvas` once more: the final state is the one that must compile.
 5. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.

@@ -11,6 +11,7 @@ The order of work for building a canvas app from its design. Do the steps in ord
 - 6. Write the handover
 
 ## 1. Read the design → verify: every value you will need is known or asked for
+0. Sync the app (`tools.md`). If it already has screens other than the default `Screen1`, list them and ask whether to build around them or replace them; never overwrite them unasked (Microsoft's `skills/canvas-app/SKILL.md` says the same).
 1. Read `AGENTS.md`: placeholders (`{{PUBLISHER}}`, `{{PREFIX}}`, `{{ORG}}`, `{{APP}}`), layout, and the *Design* table. Say what the layout sets: `fxDesignScale` is `1` for Tablet, `2` for Phone (`pp-canvas` → `references/responsive.md`).
 2. Read the design system it points to (palette, radius scale and mapping, header and navigation, cards, the look of Splash and NonAuthorized) and the input you were given (screen list, per-screen controls, data, roles).
 3. A blank *Design* entry means not decided: ask before building. Exception: a blank Breakpoints entry means the default breakpoints (540 / 1124); don't ask. A blank placeholder is asked for only when a step needs it: building the app needs `{{ORG}}` and `{{APP}}` (flow and table names); `{{PUBLISHER}}` and `{{PREFIX}}` are not needed to build the app (the tables' names come from the data sources), so don't ask for them up front.

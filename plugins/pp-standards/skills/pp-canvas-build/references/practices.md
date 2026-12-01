@@ -10,14 +10,15 @@ How we write a screen's data work. This is practice, not an enforced standard: a
 - Screens with no data work have no hidden container
 
 ## Data work runs in hidden buttons
-Load, refresh and save logic lives in buttons inside a hidden `<Abbr>_conv_HiddenControls` container (`Visible: =false`), the first child of the screen. The screen's `OnVisible` only selects them; `OnHidden` only resets the screen's modal flags.
+Load and refresh logic, and actions several controls share, live in buttons inside a hidden `<Abbr>_conv_HiddenControls` container (`Visible: =false`), the first child of the screen. The screen's `OnVisible` only selects them; `OnHidden` only resets the screen's modal flags.
 
 ```text
 scr_RequestDetails                 OnVisible: Select(RD_btn_Initialize)
 ├── RD_conv_HiddenControls         Visible: false
 │   ├── RD_btn_Initialize          resets the screen, then loads its data
 │   ├── RD_btn_RefreshData         reloads the data (after a save, a filter change, a retry)
-│   └── RD_btn_Save                the save, called from the Save button and the confirmation modal
+│   ├── RD_btn_NavigateDirty       the unsaved-work guard: asks Stay or Leave
+│   └── RD_btn_Leave               navigates to ctxLeaveTarget (Back, Cancel and the navigation all use it)
 └── RD_conv_Screen                 the visible screen
 ```
 
@@ -36,7 +37,7 @@ Hidden buttons carry an `AccessibleLabel` naming their job, or the accessibility
 Why: inputs keep what was typed on the last visit, so without the reset the next record opens showing the previous record's edits.
 
 ## Shared actions are hidden buttons too
-An action more than one control runs (a save from the Save button and from the confirmation modal; the unsaved-work guard's `NavigateDirty` and `Leave`) is a hidden button that each control `Select`s. The guard itself is the standard in `pp-canvas` → `references/screens-and-layout.md` (*Navigation*).
+An action more than one control runs (the unsaved-work guard's `NavigateDirty` and `Leave`, run from Back, Cancel and the navigation) is a hidden button that each control `Select`s. The save itself is a function, `fnSave<Thing>`, which the confirmation modal calls directly (`pp-canvas` → `templates/screen-skeleton.pa.yaml`). The guard itself is the standard in `pp-canvas` → `references/screens-and-layout.md` (*Navigation*).
 
 ## Hidden labels can hold state
 A value several formulas read and that belongs to one screen or one gallery row (a dirty flag, a row's computed score) may be a hidden label in the hidden container or in the row, read by name. Prefer a context variable when one formula sets it and others read it.
