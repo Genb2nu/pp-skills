@@ -54,6 +54,7 @@ The app's look comes from the project's design system, never from the standards.
 | Design system | `<path or link>` |
 | Component library | `<yes or no>`: whether this project uses the team component library |
 | Breakpoints | `<SM, MD>`: only if not the default 540 / 1124 |
+| Security roles | `<yes or no>`: whether the app is secured by its own Dataverse security roles (roles flow, `scr_NonAuthorized`) |
 | Maintenance screen | `<yes or no>` |
 | Status colours | optional: `<status: hue>` per status (e.g. Open: amber, Closed: green), or `design system` to leave it to the design system; blank = ask |
 | Navigation per breakpoint | optional: `<phone; tablet and wider>` (e.g. bottom tab bar; left side rail), or `design system` to leave it to the design system; blank = ask |

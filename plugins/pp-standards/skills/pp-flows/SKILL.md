@@ -31,7 +31,7 @@ When editing an existing flow, keep its existing names and patterns unless asked
 ### Frame and errors — [references/error-handling.md](references/error-handling.md)
 - **MUST** Every flow: `Initialize variable - …` (including `vErrorMessages`), `Compose - Flow Values` (trigger inputs and constants), then stage scopes `Scope - Get Information` → … → `Scope - Do Action`.
 - **MUST** Each stage scope has `Scope - Error - <Stage>`, run after Failed or TimedOut, which calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))` and keeps its `errorinformation`.
-- **MUST** The extractor is required: never parse errors inline. Missing in the environment: say so and ask.
+- **MUST** The extractor is required: never parse errors inline. Missing in the environment: say so and ask; build it from its reference — [references/extractor-flow.md](references/extractor-flow.md).
 - **MUST** A flow the app calls (Power Apps trigger): `Compose - Placeholder` joins the paths; `Respond to a Power App or flow` runs after every error scope and the placeholder and returns `error_message` (blank, or the extractor's `errorinformation`); the run succeeds; the flow writes **no** log row (the app logs it).
 - **MUST** A flow nobody waits on (Dataverse or Recurrence trigger): `Compose - Flow ID` first; on errors, a job flow sets its job row to Failed, then one `{{APP}}_Errors` row per entry (Source Type `Cloud Flow`, Location = `Compose - Flow ID`), then `Terminate - Failed`.
 
@@ -50,6 +50,7 @@ When editing an existing flow, keep its existing names and patterns unless asked
 |---|---|
 | Naming a flow, an action, a trigger or a variable | [references/naming.md](references/naming.md) |
 | Building any flow; adding a stage; handling a failure; writing the log row | [references/error-handling.md](references/error-handling.md) |
+| Calling the extractor with extra fields, or building it in a new environment | [references/extractor-flow.md](references/extractor-flow.md) and [templates/Util_ExtractErrorInformation.definition.json](templates/Util_ExtractErrorInformation.definition.json) |
 | Building a flow a canvas app calls, or the roles flow | [references/canvas-contract.md](references/canvas-contract.md) |
 | Moving long-running work out of the app | [references/jobs.md](references/jobs.md) |
 
@@ -58,7 +59,6 @@ When editing an existing flow, keep its existing names and patterns unless asked
 Our team has not decided these. Say so, follow Microsoft's power-automate skills and Microsoft Learn, and flag the choice you made in your reply:
 - Connection references: names, owners, and how a flow's connections are set up in a solution.
 - The job table: columns, status values, the trigger that starts the processing flow, retries, and what "slow" means in seconds.
-- How the extractor flow is built inside (only its contract is the standard).
 - Concurrency, pagination and retry policies.
 
 ## Where we differ from Microsoft's power-automate skill

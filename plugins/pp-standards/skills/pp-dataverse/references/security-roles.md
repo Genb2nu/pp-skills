@@ -1,5 +1,7 @@
 # Security roles
 
+Pattern: only when the project's `AGENTS.md` → *Design* → Security roles is yes. The first rule below (*Every role … can write the error log*) applies to every app, roles or not.
+
 The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to create roles and assign them is Microsoft's (`dv-security`, Microsoft Learn).
 
 ### Role names are copied exactly into the app; a rename changes both sides
@@ -17,7 +19,7 @@ The splash sends a user with none of the app's roles to `scr_NonAuthorized`. Eve
 Bad: relying on a general role (for example the environment's basic role) to let people in; the app does not know it and shows them no access.
 
 ### Every role of the app can write the error log and read the config
-Whatever else a role allows, every role the app checks can create rows in `{{APP}}_Errors` and read `{{APP}}_Configs` and `Users`.
+Whatever else a role allows, every role the app checks can create rows in `{{APP}}_Errors` and read `{{APP}}_Configs` and `Users`. An app with no roles of its own still needs this from whatever role its users hold: say which role grants it, or ask.
 
 Why: the app writes its log rows, reads its config row and finds the signed-in user with the user's own Dataverse access (Microsoft Learn: [Share a canvas app — Manage table permissions for Dataverse](https://learn.microsoft.com/power-apps/maker/canvas-apps/share-app#manage-table-permissions-for-dataverse)). A role that cannot do so breaks the splash or loses the error record, and the failed log is itself a failure nobody can see.
 

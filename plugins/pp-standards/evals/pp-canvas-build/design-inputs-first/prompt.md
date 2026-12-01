@@ -19,6 +19,7 @@ Our team's build phase. The project's `AGENTS.md` says:
 | Design system | `design/system.md` |
 | Component library | no |
 | Breakpoints | |
+| Security roles | yes |
 | Maintenance screen | no |
 | Status colours | |
 | Navigation per breakpoint | |

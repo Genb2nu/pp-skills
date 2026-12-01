@@ -21,6 +21,7 @@ The project's `AGENTS.md` says:
 | Design system | `design/system.md` |
 | Component library | no |
 | Breakpoints | |
+| Security roles | yes |
 | Maintenance screen | no |
 | Status colours | |
 | Navigation per breakpoint | bottom tab bar on phone; left side rail on tablet and wider |

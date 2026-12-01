@@ -48,19 +48,20 @@ The standard formulas read things outside `App.Formulas`:
 
 | Dependency | Read by |
 |---|---|
-| `{{APP}}_Configs` table, with the standard columns (*fxConfig* below) | `fxConfig`, the splash routing |
-| the roles utility flow (`{{ORG}}_Util_GetSecurityRolesforUser`) and the `Users` table | `colUserRoles` (filled by the splash), `fxUser`, the role flags |
+| `{{APP}}_Configs` table, with Key and the columns of the patterns the project has (*fxConfig* below) | `fxConfig`, the splash routing |
+| the `Users` table | `fxUser` |
+| with Security roles: the roles utility flow (`{{ORG}}_Util_GetSecurityRolesforUser`) | `colUserRoles` (filled by the splash), the role flags |
 | `{{APP}}_Errors` table | `fnPatchError`, `fnPatchErrorFromErrorsObject`, `App.OnError` |
 | the logo image in Media | `fxAppDefaults.App.Logo`, the splash |
-| `scr_Splash`, `scr_NonAuthorized`, `scr_Home` (every app), and `scr_Maintenance` when the project has it (`AGENTS.md` → *Design*) | `StartScreen`, the splash routing, `fxMenuItems` |
+| `scr_Splash`, `scr_Home` (every app); `scr_NonAuthorized` with Security roles; `scr_Maintenance` with Maintenance (`AGENTS.md` → *Design*) | `StartScreen`, the splash routing, `fxMenuItems` |
 
-`scr_Splash` and `scr_NonAuthorized` are always built; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
+`scr_Splash` and `scr_Home` are always built; `scr_NonAuthorized` and `scr_Maintenance` only with their pattern; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
-- no-access image not supplied yet: an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
+- no-access image not supplied yet (Security roles): an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;
 - an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start it from the template; one it doesn't have: leave out its menu row and route.
 
-Bad: leaving out `scr_NonAuthorized`; a `scr_NonAuthorized` that reads a table or `fxConfig`; building `scr_Maintenance` for a project without maintenance mode; or pasting formulas that reference a table that isn't in the app and reporting "set up".
+Bad: leaving out `scr_NonAuthorized` in an app with Security roles, or building it in one without; a `scr_NonAuthorized` that reads a table or `fxConfig`; building `scr_Maintenance` for a project without maintenance mode; or pasting formulas that reference a table that isn't in the app and reporting "set up".
 
 ---
 
@@ -108,7 +109,7 @@ fxAppDefaults = {
 
 - `DateFormat.FlowFormat` is always `yyyy-mm-dd`. Dates sent to a flow use it; a locale-formatted date breaks the flow.
 - **Standard** date pickers can't take a custom format such as `ShortDate` (the library `cmp_Datepicker` can: `pp-canvas-components`): give them the closest built-in format, and accept that a picker and a label may show a date slightly differently.
-- `Roles` holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
+- `Roles` (Security roles only) holds security role names exactly as in Dataverse. A typo silently denies everyone, so copy, don't type.
 - `Placeholders` (only when a feature needs it) holds tokens substituted into configurable text, e.g. `Substitute(fxConfig.'Word Limit Message', fxAppDefaults.Placeholders.WordCount, Text(tmpCount))`.
 - `App` holds what the design shows on the splash and no-access screens (name, logo; an owner credit only when the design shows one).
 - `Layout` holds every fixed pixel value a screen needs, each a Tablet-layout base value times `fxDesignScale`. The values come from the project's design. Add the app's own values (row heights, widths, a content width cap) here, never as literals in a screen. In a library project, `SubPageHeaderHeight` sizes `cmp_SubPageHeader` and `MenuMaxExpandedHeight` sets `cmp_MenuHeader`'s `MaxExpandedHeight`; leave them out otherwise.
@@ -133,13 +134,13 @@ fxConfig = LookUp(
 );
 ```
 
-Every config table has at least these columns; add the app's own business settings beside them:
+Every config table has Key; a pattern adds its column only when the project has that pattern; add the app's own business settings beside them:
 
-| Column | Type | Holds |
-|---|---|---|
-| Key | text | identifies the row; matches `fxAppDefaults.EnvironmentVariables.ConfigKey` |
-| Maintenance Mode | yes/no | on: the splash sends everyone except admins to `scr_Maintenance` |
-| Environment is UAT | yes/no | on only in test environments; shows the persona switch |
+| Column | Type | Kind | Holds |
+|---|---|---|---|
+| Key | text | baseline | identifies the row; matches `fxAppDefaults.EnvironmentVariables.ConfigKey` |
+| Maintenance Mode | yes/no | pattern: Maintenance | on: the splash sends everyone (except admins, with Security roles) to `scr_Maintenance` |
+| Environment is UAT | yes/no | pattern: Persona switch | on only in test environments; shows the persona switch |
 
 Read values as `fxConfig.'Column Display Name'`. If a value needs parsing (split a list, trim), derive it once as its own named formula next to `fxConfig`, not at every use.
 
@@ -165,6 +166,8 @@ If(fxConfig.'Environment is UAT', …)                    // a choice used as a 
 ## `fxUser` and role flags
 
 ### Identify the user by Entra object ID and expose one flag per role
+Every app has `fxUser`. The role flags, `Roles` in `fxAppDefaults` and `colUserRoles` come with Security roles only.
+
 ```powerfx
 fxUser = LookUp(Users, 'Azure AD Object ID' = User().EntraObjectId);
 

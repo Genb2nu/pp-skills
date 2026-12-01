@@ -51,6 +51,10 @@ An agent reads down these layers and stops when it has what it needs:
 
 **Description:** third person. What it does, then "Use when…", key trigger words first (the listing truncates). Name the matching Microsoft skill so both load together.
 
+**Baseline or pattern** (decision 0011). Every rule is one of two kinds:
+- **Baseline:** every app has it, whatever its design (error logging, the flow frame, the splash as start screen).
+- **Pattern:** "when the project has X, this is how we build X" (security roles, maintenance, a persona switch, a job table). It is recorded so nobody reinvents it, and built **only** when the project's design (`AGENTS.md` → *Design*) or requirements ask. Write it under *When the project has…*, starting with "Only when …", and give it an eval in both directions: built when asked for, not built when the design says no. Mark pattern-only lines in templates `// ONLY WHEN: <pattern>`.
+
 **`SKILL.md` order** (under 500 lines; most important first):
 1. One-paragraph purpose and "if Microsoft's skill and ours disagree, ours wins".
 2. Standing rules.
