@@ -115,6 +115,7 @@ Screens:
                 Properties:
                   Image: =fxSpinnerImage
                   AccessibleLabel: =fxAppDefaults.Strings.Loading
+                  TabIndex: =-1
                   Visible: =!ctxRolesLoadFailed
                   FillPortions: =0
                   Width: =fxAppDefaults.Layout.SpinnerSize

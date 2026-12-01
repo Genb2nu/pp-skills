@@ -19,22 +19,22 @@ The order of work for building a canvas app from its design. Do the steps in ord
 ## 2. Check the dependencies → verify: each one is "exists" or "placeholder, listed"
 1. List what the app reads: tables (config with Key and its patterns' columns, errors, the design's data), flows (the roles flow with Security roles, and any in the input), roles (with Security roles), images (logo; the no-access image with Security roles), the component library when *Design* says yes. The standard set is in `pp-canvas` → `references/app-formulas.md` (*What App.Formulas depends on*).
 2. Check each with Microsoft's canvas tools (`list_data_sources`, `get_data_source_schema`, `list_apis`, `list_controls`). Never assume it exists.
-3. Ask the user about every missing one; data sources and flows are added by the user in Studio ([limitations.md](limitations.md)). The `Users` table always exists in Dataverse; if it is not in the app yet, ask the user to add it as a data source. A whole table or the roles flow missing: use the placeholder recipes in `pp-canvas` → `references/app-formulas.md`. If the user cannot supply it now, keep the app compiling with the `// TODO:` placeholder patterns in `app-formulas.md`; for anything it has no pattern for, a `// TODO:` that names what is missing. Keep a running list of placeholders: it goes in your reply and in the handover.
-4. A missing component library: ask the user to import it in Studio. Only if they say it is unavailable, use the stand-in rule in [tools.md](tools.md) (*The team component library*).
+3. Ask the user about every missing one; data sources and flows are added by the user in Studio (`limitations.md`). The `Users` table always exists in Dataverse; if it is not in the app yet, ask the user to add it as a data source. A whole table or the roles flow missing: use the placeholder recipes in `pp-canvas` → `references/app-formulas.md`. If the user cannot supply it now, keep the app compiling with the `// TODO:` placeholder patterns in `app-formulas.md`; for anything it has no pattern for, a `// TODO:` that names what is missing. Keep a running list of placeholders: it goes in your reply and in the handover.
+4. A missing component library: ask the user to import it in Studio. Only if they say it is unavailable, use the stand-in rule in `tools.md` (*The team component library*).
 
 ## 3. Set up the app → verify: `compile_canvas` clean
 1. The *Before you build* checklist in `SKILL.md`, at least Responsive and modern controls and themes; wait for the user's confirmation.
 2. `App.Formulas` and `App.pa.yaml` from the `pp-canvas` templates (`templates/App.Formulas.fx`, `templates/App.pa.yaml`): only the entries this app uses (`app-formulas.md`, *Load only what the app uses*).
 3. `fxTheme` from the project's palette, only the colours the design uses (`pp-canvas-components` → `references/theme.md`). Never copy palette values from a template or another project.
 4. `scr_Splash` (and `scr_NonAuthorized` with Security roles) from their templates; their look from the design, their method unchanged. Delete the template lines marked `// ONLY WHEN:` for a pattern the project doesn't have. Delete the default `Screen1`; the start screen is `scr_Splash`.
-5. Write the YAML from our templates; use Microsoft's tools to describe controls (`describe_control`) and compile. Do not run Microsoft's staged CREATE agents for this step ([tools.md](tools.md)).
+5. Write the YAML from our templates; use Microsoft's tools to describe controls (`describe_control`) and compile. Do not run Microsoft's staged CREATE agents for this step (`tools.md`).
 6. Compile. Fix until clean.
 
 ## 4. Build the screens → verify: each screen compiles before the next starts
 For each screen in the list from step 1, one at a time, follow `SKILL.md` → *4.2 A screen*:
-1. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`; follow `pp-canvas` for naming, errors, layout and responsive, `pp-canvas-components` for components (library or the project's own, per *Design*), `pp-canvas-visuals` for charts, icons and graphics, and [practices.md](practices.md) for data work.
+1. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`; follow `pp-canvas` for naming, errors, layout and responsive, `pp-canvas-components` for components (library or the project's own, per *Design*), `pp-canvas-visuals` for charts, icons and graphics, and `practices.md` for data work.
 2. Look and structure come from the design: header, navigation, cards, status colours. Where the design is silent: the stated default, or ask. No colour or size literals; tokens only.
-3. If you use Microsoft's builder agents for a feature screen, brief them as [tools.md](tools.md) says, and correct what comes back to our standards.
+3. If you use Microsoft's builder agents for a feature screen, brief them as `tools.md` says, and correct what comes back to our standards.
 4. Compile. Fix until clean, then the next screen.
 
 ## 5. Verify → verify: every check below is run, or recorded "not run" with the reason

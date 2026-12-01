@@ -30,5 +30,5 @@ Output that comes back with default names, literal colours or an unchecked `Patc
 In a project that uses the team component library (`AGENTS.md` → *Design*), before placing **any** button, input, header, modal or spinner, check `pp-canvas-components` → `references/library-catalog.md`. A project with its own design builds these to that design.
 
 1. Confirm with `list_controls` and `describe_control` that the library's components are in the app, and take the library's unique name from there.
-2. If they are missing, ask the user to import the component library in Studio ([limitations.md](limitations.md)), and wait.
+2. If they are missing, ask the user to import the component library in Studio (`limitations.md`), and wait.
 3. Only if the user says it is unavailable, build with standard controls as stand-ins: the rule is `pp-canvas-components` (*Consuming a component*: the `// TODO: replace with library cmp_<Name>` marker). Give each stand-in a width budget (`Width: =If(fxIsMobileLayout, Parent.Width, <fxAppDefaults.Layout value>)`, Microsoft's `QACHK-ACTION-LABEL-FIT`) and list the stand-ins in your reply.
