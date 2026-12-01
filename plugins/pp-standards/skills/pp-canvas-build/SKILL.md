@@ -135,7 +135,7 @@ Process:
 
 A clean compile is not a pass: layout and rendering defects compile.
 1. `compile_canvas`: clean.
-2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Record each accepted one.
+2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on a non-interactive image our templates set to `TabIndex: =-1` (the loading spinner, the logo, the no-access or maintenance image). Record each accepted one.
 3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
 4. After the last fix, `compile_canvas` once more: the final state is the one that must compile.
 5. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.
@@ -146,7 +146,7 @@ Your reply: what you built, the placeholders and stand-ins left, the checks (pas
 
 | Microsoft's canvas-apps skill says | Our way |
 |---|---|
-| Every whole-app creation request runs the staged CREATE workflow (`references/CreateWorkflow.md`) | A whole app is written from our templates (`references/whole-app.md`); the CREATE agents are not run for the setup or the required screens. Later feature screens may use the EDIT builders (`references/EditWorkflow.md`), briefed with our decisions |
+| Every whole-app creation request runs the staged CREATE workflow (`references/CreateWorkflow.md`) | A whole app is written from our templates (`references/whole-app.md`); the CREATE agents are not run for the setup or the required screens. Later feature screens may use the EDIT builders (`references/EditWorkflow.md`), briefed with our decisions. Adding a screen to an existing app is EDIT for Microsoft too; we still start it from our skeleton (*4.2*) |
 | The checkers (`check_app`, `check_accessibility`) are for EDIT only; not called during CREATE (`skills/canvas-app/SKILL.md`) | We run both checkers on every build, whole app included, and fix or record each result (*5. Check and report*) |
 | The final successful `compile_canvas` is the last tool call; finish right after it (`references/ValidationWorkflow.md`, `references/EditWorkflow.md`) | The save, a fresh sync and the screenshots come after a clean compile and before the final one; any fix they lead to is followed by another compile, so the final compile is still last |
 | Every EDIT goes through `assess_edit_execution` before editing (`references/EditWorkflow.md`) | A change to an existing app syncs, reads what the change touches and follows *4.4*; use `assess_edit_execution` when you hand the change to Microsoft's EDIT builders |

@@ -392,7 +392,7 @@ Screens:
             #       X: =(XX_con_ConfirmationModal.Width - Self.Width) / 2
             #       Y: =(XX_con_ConfirmationModal.Height - Self.Height) / 2
             #       Children: XX_lbl_ModalTitle (ctxConfirmationModalDetails.ModalTitle), XX_lbl_ModalBody (.ModalBody),
-            #         XX_galh_ModalButtons (Items: =ctxConfirmationModalDetails.Buttons, one ModernButton per row;
+            #         XX_galh_ModalButtons (TabIndex: =0, AccessibleLabel from the modal title; Items: =ctxConfirmationModalDetails.Buttons, one ModernButton per row;
             #         rows {Label, EventParameter, Style}, Style a value you add to fxEnum (e.g. ButtonStyles); the Danger style uses
             #         fxTheme.Colors.Danger). The button's OnSelect closes the modal (ctxShowConfirmationModal: false),
             #         then runs the same Switch on ThisItem.EventParameter as Events below.
