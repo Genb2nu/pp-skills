@@ -94,6 +94,8 @@ Mark rules that must never be broken with **MUST** in the heading. Keep examples
 
 Format: `claude plugin eval` (`plugins/<plugin>/evals/<skill>/<case>/case.yaml`, `prompt.md`, `graders/*.md`).
 
+Always run with **`--judge-model sonnet`** (and `--no-publish`). The default judge, Haiku, failed correct answers on long criteria lists; the judge model can only be set on the command line, not in a grader file. Read the answers before changing a grader or a skill for a low score.
+
 ## Improvement loop
 
 1. The AI gets something wrong twice → add a rule.
