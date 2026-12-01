@@ -180,7 +180,6 @@ fxTheme = {
         Link: ColorValue("#225588"),       // Primary100
         Action: ColorValue("#225588"),     // Primary100: primary actions
         Danger: ColorValue("#AA2222"),     // Error100: destructive actions (the design's destructive colour, else its error colour)
-        Transparent: RGBA(0, 0, 0, 0),    // hidden fills and borders, e.g. the tappable gallery-row button
         ModalBG: RGBA(0, 0, 0, 0.4),
         SpinnerBG: RGBA(0, 0, 0, 0.1)
     },
@@ -233,7 +232,7 @@ fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
 // Power Fx string escaping applies before the regex engine sees the pattern.
 // Feature: Word is an example (word counting); keep only the patterns this app uses.
 fxRegex = {
-    Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*"
+    Word: "[^\r\n\t\s/.,]+[\r\n\t\s/.,]*"
 };
 
 //-----Screen Abbreviations-----//
@@ -250,7 +249,7 @@ fxRegex = {
 typeValidationError := Type([
     { Key: Text, ErrorMessage: Text, IsError: Boolean }
 ]);
-// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text, DueDate: Date });
+// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text, DueDate: Date, Priority: Text });
 
 //-----User Defined Functions-----//
 

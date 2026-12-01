@@ -23,7 +23,7 @@ A flow a canvas app calls writes no row: it returns the failure, and the app log
 | Function | text, 4,000 | what the app was doing ("Submit request") | the failed action's name (the extractor's `Source`) |
 | Location | text, 4,000 | the screen name | `<flow display name>_<UTC time>` (the flow's `Compose - Flow ID`) |
 | Source Type | choice: `Power Apps` / `Cloud Flow` | `Power Apps` | `Cloud Flow` |
-| Timestamp | date and time | `Now()` | `utcNow()` |
+| Timestamp | date and time, behaviour User local (stored in UTC) | `Now()` | `utcNow()` |
 | User | lookup to `Users` | `fxUser` (the signed-in user's `Users` row) | left empty |
 | Additional Details | multiple lines of text, maximum length | error kind or extra context | left empty |
 

@@ -60,7 +60,7 @@ The screen owns the query and the filters; the component only draws. The same co
 | `ChartData` | Table | all | pie: `{Label, Value, Color}`; bar: `{Label, Series, Value}` |
 | `Labels` | Table | bars | `{Label}` — category order on the x axis |
 | `SeriesConfig` | Table | bars | `{Series, Color}` — series order and colour; a blank `Color` takes the theme palette. Default: literal rows, e.g. `Table({Series: "Series 1", Color: ""})` |
-| `DefaultColors` | Table | pie | `{Color}` hex text — used, in order, for rows with no `Color`. Default `Table({Color: ""})`: blank takes the theme palette |
+| `DefaultColors` | Table | pie | `{Color}` hex text — used, in order, for rows with no `Color`. Default `Table({Color: ""})`: blank takes the theme palette. An instance that omits it passes an empty table, so the drawing formula checks `CountRows` before cycling through it (see [Pie and donut geometry](#pie-and-donut-geometry)) |
 | `ChartTitle`, `ChartSubtitle` | Text | all | blank hides the line |
 | `EmptyText` | Text | all | shown when there is no data |
 | `ShowTitle` | Boolean | all | draws the title and subtitle lines |
@@ -117,6 +117,26 @@ Bad:
 ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.Submitted, Value: 12, Color: "#2E7D32"}, …)
 ```
 
+### A chart by status reads its colours from `fxStatusStyles`
+Statuses map to colours once, in `fxStatusStyles` (`pp-canvas-components` → `references/theme.md`). A chart that picks its own token per status is a second home, and a badge and a donut on the same dashboard drift apart.
+
+The map's `Fill` is the hue's pale tint and its `Text` the darkest step; neither suits a slice or bar. Add a `Chart` column to the project's map holding the hue's `100` step (in the example vocabulary), and read it by status.
+
+Good:
+```powerfx
+// fxStatusStyles row, with the chart step next to the badge colours
+{Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200, Chart: fxTheme.Colors.Success100, BadgeStatus: "Success"}
+
+// chart row
+{Label: fxAppDefaults.Strings.ChartLabels.Approved, Value: …, Color: fnColorToHex(LookUp(fxStatusStyles, Status = 'Status (Requests)'.Approved).Chart)}
+```
+
+Bad:
+```powerfx
+// the status's colour chosen again in the chart
+{Label: fxAppDefaults.Strings.ChartLabels.Approved, Value: …, Color: fnColorToHex(fxTheme.Colors.Success100)}
+```
+
 ### **MUST** Chart chrome colours come from the component's `AppTheme`
 Background, title, axis, grid and legend text follow the app theme like every other control. A `Theme: "Light"/"Dark"` input with literal hex inside the component is a second, unmanaged palette.
 
@@ -170,6 +190,7 @@ Good:
                     // legend row pitch follows the legend text, so rows never touch
                     {rowH: legendTextSize * 1.6},
                     With(
+                        // n legend rows plus one row of space between the pie and the legend
                         {legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * rowH, 0)},
                         With(
                             // pie fills the height left after header and legend, capped by width
@@ -287,7 +308,8 @@ slices: ForAll(
             // row colour, then DefaultColors, then the theme palette (blank strings are skipped)
             color: Coalesce(
                 row.Color,
-                Index(cmp_PieChart.DefaultColors, Mod(idx - 1, CountRows(cmp_PieChart.DefaultColors)) + 1).Color,
+                // an omitted DefaultColors is an empty table: Mod(…, 0) would error and the whole chart would vanish
+                If(CountRows(cmp_PieChart.DefaultColors) > 0, Index(cmp_PieChart.DefaultColors, Mod(idx - 1, CountRows(cmp_PieChart.DefaultColors)) + 1).Color),
                 Index(palette, Mod(idx - 1, CountRows(palette)) + 1).Color
             ),
             percent: If(total > 0, row.Value / total * 100, 0),
@@ -409,7 +431,8 @@ Good:
 ```powerfx
 If(
     n < 1 || (total <= 0 && !cmp_PieChart.ShowEmptyRing),
-    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & SubColor & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
+    // SubColor, fnt and titleSize come from the outer With layers
+    "<svg …><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' fill='" & SubColor & "' font-family='" & fnt & "' font-size='" & titleSize & "'>" & Substitute(Substitute(cmp_PieChart.EmptyText, "&", "&amp;"), "<", "&lt;") & "</text></svg>",
     …
 )
 ```
@@ -466,7 +489,7 @@ AD_cmp_StatusDonut.ChartData: =Table({Label: fxAppDefaults.Strings.ChartLabels.C
 ```
 
 - Reading a loaded collection or variable in the chart input is fine; querying the data source there is not (Bad above).
-- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)), and the app checker reports `CollectingReadOnlyTable` on a collection that is filled and never updated (as `pp-canvas` notes for `colUserRoles`). Derive read-only chart data in a named formula or in the `ChartData` input itself, from data the screen already shows.
+- Do not copy data into a collection only to chart it: Microsoft advises reading read-only data natively rather than through a collection ([Microsoft Learn: optimize app load](https://learn.microsoft.com/power-apps/maker/canvas-apps/fast-app-page-load#load-data-fast)), and the app checker reports `CollectingReadOnlyTable` on a collection that is filled and never updated (as `pp-canvas` notes for `colUserRoles`). If the screen already shows the rows, derive the chart data from them in `ChartData`. Otherwise aggregate once in a named formula (for example `fxRequestStatusCounts`) that queries the source with delegable functions, and pass that formula. Never query inside the chart input.
 
 ### Size a chart from its container
 The chart fills the card it sits in; its height is the card's height minus padding, its width the container's width minus padding. Never a literal pixel size.
@@ -475,7 +498,7 @@ A chart instance in an auto-layout container defaults to a 640 × 640 minimum (`
 
 Good:
 ```powerfx
-Width:           =AD_conv_DonutCard.Width - 2 * fxTheme.Spacing.'2XL'
+Width:           =Parent.Width - Parent.PaddingLeft - Parent.PaddingRight
 Height:          =Parent.Height - Parent.PaddingTop - Parent.PaddingBottom
 LayoutMinWidth:  =0
 LayoutMinHeight: =0

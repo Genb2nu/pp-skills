@@ -33,7 +33,10 @@
 #       XX_<sub-page title>     DESIGN: title / back slot (library: cmp_SubPageHeader)
 #       XX_conv_Section         DESIGN: card look. Fields: one input per field (library: cmp_TextInput,
 #                               cmp_Dropdown, cmp_Datepicker; pp-canvas-components library-catalog.md),
-#                               ErrorMessage by Key, OnChange: =UpdateContext({ctxIsDirty: true})
+#                               ErrorMessage by Key, and (a record, so a |- block):
+#                                 OnChange: |-
+#                                   =UpdateContext({ctxIsDirty: true})
+#                               Plain variant (no library): the commented field in XX_conv_Section.
 #       XX_conh_Actions         DESIGN: button placement
 #   XX_con_ConfirmationModal    overlay, ctxShowConfirmationModal; DESIGN: modal (library: cmp_Modal)
 #   XX_cmp_LoadingSpinner       overlay, ctxShowLoading (always last); DESIGN: spinner overlay
@@ -80,6 +83,8 @@ Screens:
                   OnSelect: |-
                     =UpdateContext({ctxShowLoading: true});
                     fnCollectThings();
+                    // Details screen: reload the selected record too, so inputs reset after a save show the saved values.
+                    // TODO: UpdateContext({ctxSelectedThing: LookUp({{APP}}_Things, '<primary key column>' = ctxSelectedThing.'<primary key column>')});
                     UpdateContext({ctxShowLoading: false})
             # Back and Cancel select this when ctxIsDirty: asks Stay or Leave in the confirmation modal.
             - XX_btn_NavigateDirty:
@@ -129,8 +134,8 @@ Screens:
                 ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                 Properties:
                   AppTheme: =fxTheme
-                  ComponentStyle: |-
-                    =// TODO: paste cmp_MenuHeader's default ComponentStyle record (Studio-inserted instance, then sync)
+                  # TODO: ComponentStyle: paste cmp_MenuHeader's default record from an instance inserted in Studio (then sync).
+                  # Leave it unset until then: a blank or comment-only value crashes compile_canvas.
                   MenuItems: =fxCurrentUserMenuItems
                   DisplayedMenuItem: |-
                     =// This screen's menu item. Blank (an empty circle) means the user's role doesn't include this screen.
@@ -217,6 +222,19 @@ Screens:
                         RadiusBottomLeft: =fxTheme.BorderRadius.Card
                         RadiusBottomRight: =fxTheme.BorderRadius.Card
                       Children:
+                        # Fields. Library variant: one cmp_ input per field (tree above). Plain variant (no library;
+                        # modern inputs have ValidationState, no ErrorMessage), per field, in this order:
+                        #   - XX_lbl_TitleLabel:     ModernText; Text: =fxAppDefaults.Strings.FieldLabels.Title (the app's own group); AutoHeight: =true
+                        #   - XX_txt_Title:          ModernTextInput; Default: =ctxSelectedThing.Title
+                        #       ValidationState: =If(IsBlank(LookUp(ctxValidationErrors, Key = fxEnum.ThingFields.Title && IsError)), "None", "Error")   # values: describe_control
+                        #       OnChange: |-
+                        #         =UpdateContext({ctxIsDirty: true})
+                        #   - XX_lbl_TitleError:     ModernText; AutoHeight: =true; Color: =fxTheme.Colors.Error100
+                        #       Text: =LookUp(ctxValidationErrors, Key = fxEnum.ThingFields.Title && IsError).ErrorMessage
+                        #       Visible: =!IsBlank(Self.Text)
+                        # The card's computed Height counts a conditionally visible child only when it is visible:
+                        #   ... + XX_lbl_TitleLabel.Height + Self.LayoutGap + XX_txt_Title.Height
+                        #   + If(XX_lbl_TitleError.Visible, XX_lbl_TitleError.Height + Self.LayoutGap, 0) + ...
                         # DESIGN: typography (colour, weight and size tokens for title and body)
                         - XX_lbl_SectionTitle:
                             Control: ModernText
@@ -289,8 +307,8 @@ Screens:
                             ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                             Properties:
                               AppTheme: =fxTheme
-                              ComponentStyle: |-
-                                =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
+                              # TODO: ComponentStyle: paste cmp_Button's default record from an instance inserted in Studio (then sync).
+                              # Leave it unset until then: a blank or comment-only value crashes compile_canvas.
                               Text: =fxAppDefaults.Strings.Buttons.Cancel
                               ButtonType: =Self.ButtonTypes.PrimaryOutline
                               DisplayMode: =DisplayMode.Edit
@@ -310,8 +328,8 @@ Screens:
                             ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                             Properties:
                               AppTheme: =fxTheme
-                              ComponentStyle: |-
-                                =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
+                              # TODO: ComponentStyle: paste cmp_Button's default record from an instance inserted in Studio (then sync).
+                              # Leave it unset until then: a blank or comment-only value crashes compile_canvas.
                               Text: =fxAppDefaults.Strings.Buttons.Submit
                               ButtonType: =Self.ButtonTypes.PrimaryFilled
                               DisplayMode: =DisplayMode.Edit
@@ -332,7 +350,7 @@ Screens:
                                 }});
                                 UpdateContext({ctxValidationErrors: fnValidateThing(ctxThing)});
                                 // DESIGN: confirmation before submit is per design. Without it, save here instead:
-                                // UpdateContext({ctxShowLoading: true}); If(fnSaveThing(ctxThing), ...); UpdateContext({ctxShowLoading: false})
+                                // UpdateContext({ctxShowLoading: true}); If(fnSaveThing(ctxThing), Select(XX_btn_Initialize)); UpdateContext({ctxShowLoading: false})
                                 If(
                                     IsEmpty(Filter(ctxValidationErrors, IsError)),
                                     UpdateContext({
@@ -364,7 +382,7 @@ Screens:
           Children:
             # DESIGN: modal slot. Library variant below (cmp_Modal and the body label in its slot); otherwise the
             # project's own in-app modal. Keep: sized from the wrapper by name, no close-by-overlay for decisions,
-            # the Switch on fxEnum.ModalActions, save-then-reload. Never Confirm().
+            # the Switch on fxEnum.ModalActions, save-then-Initialize. Never Confirm().
             # The modal paints fxTheme.Colors.ModalBG behind itself (its ComponentStyle default).
             # Plain variant (no library): the wrapper gets Fill: =fxTheme.Colors.ModalBG and holds a centred panel:
             #   - XX_conv_ModalPanel:              GroupContainer AutoLayout, vertical; DESIGN: fill, radius, padding
@@ -386,10 +404,10 @@ Screens:
                 ComponentLibraryUniqueName: '{{PREFIX}}_<componentlibraryname>'
                 Properties:
                   AppTheme: =fxTheme
-                  ComponentStyle: |-
-                    =// TODO: paste cmp_Modal's default ComponentStyle record (Studio-inserted instance, then sync)
-                  ButtonTypeStyles: |-
-                    =// TODO: paste cmp_Modal's default ButtonTypeStyles table (Studio-inserted instance, then sync)
+                  # TODO: ComponentStyle: paste cmp_Modal's default record from an instance inserted in Studio (then sync).
+                  # Leave it unset until then: a blank or comment-only value crashes compile_canvas.
+                  # TODO: ButtonTypeStyles: paste cmp_Modal's default table from an instance inserted in Studio (then sync).
+                  # Leave it unset until then: a blank or comment-only value crashes compile_canvas.
                   Title: =ctxConfirmationModalDetails.ModalTitle
                   Subtitle: =""
                   Buttons: =ctxConfirmationModalDetails.Buttons
@@ -403,12 +421,9 @@ Screens:
                         ButtonParam,
                         fxEnum.ModalActions.Confirm,
                             UpdateContext({ctxShowLoading: true});
-                            // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
-                            If(
-                                fnSaveThing(ctxThing),
-                                UpdateContext({ctxIsDirty: false});
-                                Select(XX_btn_RefreshData)
-                            );
+                            // Only when the save worked: Initialize resets the inputs, dirty flag and validation, then
+                            // reloads, so a second Save cannot create a duplicate. A failed save keeps the input.
+                            If(fnSaveThing(ctxThing), Select(XX_btn_Initialize));
                             UpdateContext({ctxShowLoading: false}),
                         // Select runs XX_btn_Leave after this formula, so the modal closes first.
                         fxEnum.ModalActions.Leave,

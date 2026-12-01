@@ -212,7 +212,7 @@ AppTheme:
     {
         Colors: { /* … the project's colour tokens, as in fxTheme … */ },
         Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
-        BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+        BorderRadius: { S: 4, M: 8, L: 16, XL: 24, Button: 8, Component: 8, Card: 16 },
         Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
         Other: { PxToPtConversionFactor: 0.75, BorderWidth: 2 }
     }
@@ -245,7 +245,7 @@ ComponentStyle:
         TextFont: Self.AppTheme.Typography.FontFamily,
         TextFontSize: Self.AppTheme.Typography.Size.BodyMD,
         Fill: Self.AppTheme.Colors.Neutral00,
-        BorderRadius: Self.AppTheme.BorderRadius.M,
+        BorderRadius: Self.AppTheme.BorderRadius.Card,
         Padding: { Top: Self.AppTheme.Spacing.L, Left: Self.AppTheme.Spacing.L,
                    Bottom: Self.AppTheme.Spacing.L, Right: Self.AppTheme.Spacing.L }
     }
@@ -322,7 +322,7 @@ Height: =240      # error message gets clipped
 
 The consumer then sets `Height: =Self.ComponentHeight` on the instance. A component whose width depends on its content (a badge that hugs its text) outputs `ComponentWidth` the same way; the instance sets `Width: =Self.ComponentWidth`.
 
-The container whose height feeds `ComponentHeight` centres its children on the cross axis, never stretches them (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
+In a horizontal container whose height feeds `ComponentHeight`, children use `AlignInContainer.Start` or `Center`, never `Stretch`. In a vertical container the cross axis is the width, so `Stretch` is fine (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
 
 ### Compute `ComponentHeight` and "has data" outputs from the input, never from a gallery
 Microsoft's skill forbids driving a height or an empty state from a gallery's `AllItems` / `AllItemsCount` (`references/CreateGalleryLayout.md`, `QACHK-HIDDEN-BOUNDED-LIST`; `references/LayoutGuide.md`). Inside a component, count the input table: `CountRows(Self.Items)` or `CountRows(Filter(Self.Items, …))`.

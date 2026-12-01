@@ -39,7 +39,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 - The no-access wording is never in the config table: `scr_NonAuthorized` (Security roles) reads no data source.
 
 ### Access (every app)
-- **MUST** Whatever roles the app's users hold let them create rows in `{{APP}}_Errors` and read `{{APP}}_Configs` and `Users`. An app with no roles of its own still needs this: say which role grants it, or ask.
+- **MUST** Whatever roles the app's users hold let them create rows in `{{APP}}_Errors` with Append (a log row sets the User lookup), Append To on `Users`, and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this: say which role grants it, or ask.
 
 ### Security roles (pattern: only when *Design* → Security roles is yes) — [references/security-roles.md](references/security-roles.md)
 - Role names are copied exactly into the app's `fxAppDefaults.Roles`; renaming a role means changing every app that reads it, in the same change.
@@ -77,7 +77,7 @@ Our team has not decided these. Say so, follow Microsoft's dataverse skills and 
 
 | Microsoft's dataverse skills say | Our rule |
 |---|---|
-| Take the solution and prefix from the project's `.env` (`SOLUTION_NAME`, `dv-metadata`) | Take them from the project `AGENTS.md` → *This project*; if `.env` disagrees, `AGENTS.md` wins and you tell the user |
-| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs` |
+| Take the solution from the project's `.env` (`SOLUTION_NAME`, `dv-metadata`); the prefix from asking or the publisher lookup | Take them from the project `AGENTS.md` → *This project*; if `.env` disagrees, `AGENTS.md` wins and you tell the user |
+| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs`, through `dv-metadata`'s Web API path (`DisplayCollectionName`); the singular display name is not decided |
 
 Otherwise Microsoft's rules in `dv-metadata` and `dv-solution` apply unchanged: create every table and column inside a solution, use the publisher prefix on every custom schema name and never the default `new` prefix, ask before creating a publisher, and report the actual logical names after creating columns. We add only where the prefix and solution are written down: the project `AGENTS.md`.

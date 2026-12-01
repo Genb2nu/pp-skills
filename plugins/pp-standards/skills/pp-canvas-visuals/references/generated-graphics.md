@@ -35,7 +35,7 @@ Do not lay out graphics as absolutely positioned `<div>`s in an HTML text contro
 ### A progress bar is an SVG with a label, a track and a clamped fill
 Generated SVG gives a rounded, theme-coloured bar with its label at any row height. Clamping stops a bad count drawing past the track.
 
-This is for values in tables and dashboards. Progress through the steps of a form or wizard is a stepper (the library's `cmp_Stepper` in a library project, see `pp-canvas-components`; otherwise the project's), not an SVG bar. If the project has neither, build the stepper to the design, or ask for it.
+This is for values in tables and dashboards. Progress through the steps of a form or wizard is a stepper (the library's `cmp_Stepper` in a library project, see `pp-canvas-components`; otherwise the project's), not an SVG bar. If the project has neither, build the stepper to the design, or ask for it. When the user asked for a progress bar and you used a stepper, tell them, and why.
 
 The clamp, the `viewBox` and the structure are the standard. The colour tokens, `barH`, the corner radius (`rx`) and the label position are `// DESIGN:` defaults: take them from the project's design.
 
@@ -76,6 +76,9 @@ Good:
         )
     )
 )
+// the label states the value; the image is not interactive
+AccessibleLabel: =ThisItem.Title & " " & ThisItem.Done & " / " & ThisItem.Total
+TabIndex:        =-1
 ```
 
 Bad:
@@ -166,7 +169,7 @@ Width: =160                          // clips longer text, leaves gaps around sh
 
 - Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
 - A badge repeated in gallery or form rows can't be a component (components can't be placed there; see `pp-canvas-components`). Build it in the gallery template, with its colours from one map in `App.Formulas` (for a status: `fxStatusStyles`, `pp-canvas-components` → `references/theme.md`).
-- In a badge component (outside gallery and form rows), follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
+- In a badge component (outside gallery and form rows), follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output; when the status comes from data, set it from the `fxStatusStyles` map's `BadgeStatus` (`pp-canvas-components` → `references/theme.md`). `StatusTypes` has one member per status hue in the project's `fxTheme` (for example `Success`, `Warning`, `Error`, `Info`); add a missing hue to `fxTheme` from the design first. One `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
 - Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
 
 ---
@@ -216,7 +219,7 @@ Good:
 RD_htm_HeaderGradient.HtmlText: =$"<div style='height:{fxTheme.Spacing.XS}px; width:{Self.Width}px; background:linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary100)} 5%, {fnColorToHex(fxTheme.Colors.Secondary100)} 100%)'></div>"
 
 // gradient border round a card: the control sits behind the card's content, same size
-RD_htm_CardBorder.HtmlText: =$"<div style='height:{Self.Height}px; width:{Self.Width}px; border-radius:{fxTheme.BorderRadius.L}px; border:2px solid transparent;
+RD_htm_CardBorder.HtmlText: =$"<div style='height:{Self.Height}px; width:{Self.Width}px; border-radius:{fxTheme.BorderRadius.L}px; border:{fxTheme.Other.BorderWidth * 2}px solid transparent;
     background-image:linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary10)}99 5%, {fnColorToHex(fxTheme.Colors.Secondary10)}99 100%),
                      linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary50)}99 5%, {fnColorToHex(fxTheme.Colors.Secondary50)}99 100%);
     background-origin:border-box; background-clip:padding-box, border-box;'></div>"
@@ -291,10 +294,10 @@ Badges, pills and labels that hug their text need its rendered width, and charac
 
 Good:
 ```powerfx
-// RD_htm_StatusBadgeWidthCalc — inside the badge's parent, transparent text
+// RD_htm_StatusBadgeWidthCalc — on a screen, in RD_conv_HiddenControls (takes no space in the layout); in a component, at its root; transparent text
 AutoHeight: =true
 Color:      =Color.Transparent
-Width:      =Parent.Width         // wider than any line of text; never visible
+Width:      =RD_conv_Screen.Width   // wider than any line of text; never visible (in a component: Parent.Width)
 Font:       =RD_lbl_StatusBadge.Font
 Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor   // ModernText label
 // Classic/Label: Size: =RD_lbl_StatusBadge.Size (it already carries the factor)
@@ -315,6 +318,7 @@ RD_lbl_StatusBadge.Width: =Len(RD_lbl_StatusBadge.Text) * 9
 
 - Copy font, size and weight from the label being measured, so a theme change updates both. Font and size go on the control (size with the factor), not in the HTML.
 - Put padding on the badge container, not in the measurement.
+- Not yet live-checked: that `AutoHeight` still measures inside the hidden `RD_conv_HiddenControls` (`Visible: false`). Check the measured width in Studio before relying on it, and keep the control there only if it does.
 
 ### Colour inline text with `fnColorToHex`
 Mixed-colour text (a required-field asterisk, an over-limit word count) is one HTML text control instead of two labels that must be aligned.

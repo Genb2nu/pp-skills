@@ -59,7 +59,7 @@ Decide this first. It depends on how often the visual is used, not on how comple
 
 ### Progress bars, badges, separators, spinners and HTML text — [references/generated-graphics.md](references/generated-graphics.md)
 - Progress bars for values in tables and dashboards are an SVG track plus a clamped fill (`frac` between 0 and 1); ends and label position per the design (default: rounded ends, label above).
-- Progress through the steps of a form or wizard is a stepper, not an SVG bar: the library's `cmp_Stepper` in a library project (see `pp-canvas-components`), otherwise the project's stepper. If the project has neither, build the stepper to the design, or ask for it; never an SVG bar.
+- Progress through the steps of a form or wizard is a stepper, not an SVG bar: the library's `cmp_Stepper` in a library project (see `pp-canvas-components`), otherwise the project's stepper. If the project has neither, build the stepper to the design, or ask for it; never an SVG bar. Tell the user you used a stepper instead of the bar they asked for, and why.
 - Do not show 100% until the work is actually complete.
 - Status badges are a container and label, shaped per the design (default pill, radius `Height / 2`), with the hue's light tint as fill and, as text, the darkest step of the same hue the design gives; the pair must reach 4.5:1 contrast, otherwise ask the design owner.
 - Gradient separators and gradient borders are an HTML text control; plain dividers are a rectangle with a theme fill.

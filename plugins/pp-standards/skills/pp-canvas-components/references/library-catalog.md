@@ -4,7 +4,7 @@ Read this only when the project uses the team component library (`AGENTS.md` →
 
 What the team's component library already provides. **In a project that uses the library, check here before building anything.** Import from the library; build new only when nothing here fits (see [using-a-component.md](using-a-component.md#deciding-to-build-one)).
 
-**Follow the project's design.** The library carries one look. Use it when the project's design is that look, or when the project has chosen it; a project with its own design builds its controls to that design, with the same contract, theme and naming rules. The project's `AGENTS.md` records which (*This project*); if it doesn't say, ask the user. Never assume every app uses the library.
+**Follow the project's design.** The library carries one look. Use it when the project's design is that look, or when the project has chosen it; a project with its own design builds its controls to that design, with the same contract, theme and naming rules. The project's `AGENTS.md` records which (*Design* → Component library); if it doesn't say, ask the user. Never assume every app uses the library.
 
 Every component below takes `AppTheme` (pass `fxTheme`) and `ComponentStyle` unless stated otherwise; those two are not repeated in the tables. The tables say which component to use and how our team wires it. Before setting properties on an instance, take the property list and the creation keywords (`Control`, `ComponentName`, `ComponentLibraryUniqueName`) from `describe_control`, as Microsoft's `canvas-app` skill describes; where it differs from a table here, `describe_control` wins — then update this catalog. `{{PREFIX}}_<componentlibraryname>` in the examples is a placeholder for that value, never a name to type.
 
@@ -126,8 +126,18 @@ Dialogs and confirmations. Place inside a full-screen container that is the last
 `ModalBody` has no modal input: a screen text control in the body slot shows it (`X`/`Y`/`Width` from `BodyContentX`/`BodyContentY`/`BodyContentWidth`; pass its height to `BodyContentHeight`). The modal paints `fxTheme.Colors.ModalBG` behind itself; the wrapper container has no fill. Full pattern: `pp-canvas` → `references/screens-and-layout.md` (*Modals*; *Navigation* for the Stay / Leave modal) and `templates/screen-skeleton.pa.yaml`.
 
 ```yaml
+AppTheme: =fxTheme
+ComponentStyle: |-
+  =// TODO: paste cmp_Modal's default ComponentStyle record (Studio-inserted instance, then sync)
+ButtonTypeStyles: |-
+  =// TODO: paste cmp_Modal's default ButtonTypeStyles table (Studio-inserted instance, then sync)
 Title: =ctxConfirmationModalDetails.ModalTitle
+Subtitle: =""
 Buttons: =ctxConfirmationModalDetails.Buttons
+EnableCloseIcon: =false
+EnableCloseFromSelectingOverlay: =false
+ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
+BodyContentHeight: =XX_lbl_ConfirmationBody.Height
 Events: |-
   =Switch(ButtonParam,
       fxEnum.ModalActions.Confirm,

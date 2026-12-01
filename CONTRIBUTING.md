@@ -118,3 +118,4 @@ Test a skill in a fresh session inside a git worktree of this repo, reading the 
 - `claude plugin validate .` and `claude plugin validate plugins/<plugin>` pass.
 - Search the diff for organisation, client and app names — and for real brand colours. Example palettes use neutral sample hex values, never a client's palette.
 - `CHANGELOG.md` updated; bump `version` (one version for the whole marketplace).
+- `templates/project/AGENTS.md` changed? Copy it to `plugins/pp-standards/skills/pp-canvas-build/templates/project-AGENTS.md` too: the plugin ships only `plugins/pp-standards/`, so that copy is the one an agent in a client project can hand over. The two must stay identical.

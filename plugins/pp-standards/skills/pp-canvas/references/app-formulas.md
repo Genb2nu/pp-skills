@@ -55,11 +55,12 @@ The standard formulas read things outside `App.Formulas`:
 | the logo image in Media | `fxAppDefaults.App.Logo`, the splash |
 | `scr_Splash`, `scr_Home` (every app); `scr_NonAuthorized` with Security roles; `scr_Maintenance` with Maintenance (`AGENTS.md` → *Design*) | `StartScreen`, the splash routing, `fxMenuItems` |
 
+`Users` has no placeholder: it always exists in Dataverse, and `fxUser` is read by the splash and every error log. If it is not in the app yet, ask the user to add it as a data source before you paste `App.Formulas`.
+
 `scr_Splash` and `scr_Home` are always built; `scr_NonAuthorized` and `scr_Maintenance` only with their pattern; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
 - no-access image not supplied yet (Security roles): an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
 - config table missing: a stand-in record with Key and only the columns this app's patterns read, `fxConfig = { Key: fxAppDefaults.EnvironmentVariables.ConfigKey }; // TODO: create {{APP}}_Configs, then restore the LookUp` (add `'Maintenance Mode': false` with Maintenance);
-- `Users` not in the app yet (it always exists in Dataverse; the user adds it as a data source): `fxUser = { FullName: User().FullName, EntraObjectId: User().EntraObjectId }; // TODO: add Users, then restore the LookUp`;
 - Errors table missing: `fnPatchError`, `fnPatchErrorFromErrorsObject` and `App.OnError` keep their shape and `Collect` into a collection `colErrorLog` with the same column names instead of `{{APP}}_Errors`, each with `// TODO: add {{APP}}_Errors, then write to it again`; say in your reply that errors are kept only for the session until the table exists;
 - roles flow missing (Security roles): in `SS_btn_Initialize`, replace the flow call with an empty `colUserRoles`, `ClearCollect(colUserRoles, Filter(Table({ Name: "", Role: GUID() }), false)); // TODO: replace with the {{ORG}}_Util_GetSecurityRolesforUser call`; say in your reply that until then every user is routed to `scr_NonAuthorized`;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;
@@ -228,7 +229,7 @@ fxCurrentUserMenuItems = ShowColumns(Filter(fxMenuItems, IsVisible), MenuName, M
 One home per pattern. Remember that Power Fx string escaping applies before the regex sees it.
 
 ```powerfx
-fxRegex = { Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*" };
+fxRegex = { Word: "[^\r\n\t\s/.,]+[\r\n\t\s/.,]*" };
 ```
 
 ---
@@ -252,7 +253,7 @@ Use `$"…{expression}…"` interpolation instead of `&` chains for readable tex
 |---|---|
 | `StartScreen` | `scr_Splash` |
 | `ConfirmExit` | `true`, with `ConfirmExitMessage` from `fxAppDefaults.Strings`. Deliberately always on: the dirty flag is a screen-scoped `ctxIsDirty`, which `App.ConfirmExit` cannot read, so we accept the prompt on every exit |
-| `MinScreenWidth` / `MinScreenHeight` | `360` / `360` |
+| `MinScreenWidth` / `MinScreenHeight` | `360 * fxDesignScale` / `360 * fxDesignScale` (the app's coordinates, doubled in a Phone-layout app) |
 | Display settings | Scale to fit **off**, lock aspect ratio **off**, lock orientation **off** |
 | `OnError` | see `error-handling.md` |
 

@@ -52,7 +52,7 @@ ComponentDefinitions:
                       Button: 28, Caption: 24, Link: 28, Email: 28
                   }
               },
-              BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+              BorderRadius: { S: 4, M: 8, L: 16, XL: 24, Button: 8, Component: 8, Card: 16 },
               Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
               Other: { PxToPtConversionFactor: 0.75, BorderWidth: 2 }
           }
@@ -87,7 +87,7 @@ ComponentDefinitions:
               TextFont: Self.AppTheme.Typography.FontFamily,
               Fill: Self.AppTheme.Colors.Neutral00,
               BorderColor: Self.AppTheme.Colors.Neutral40,
-              BorderRadius: Self.AppTheme.BorderRadius.M,
+              BorderRadius: Self.AppTheme.BorderRadius.Card,
               Gap: Self.AppTheme.Spacing.S,
               Padding: {
                   Top: Self.AppTheme.Spacing.L,
@@ -107,7 +107,7 @@ ComponentDefinitions:
                   FontSize: Self.AppTheme.Typography.Size.Button,
                   Width: Self.AppTheme.Spacing.'3XL' * 5,
                   Height: Self.AppTheme.Spacing.'3XL' * 2.75,   // tap target: 44 x fxDesignScale
-                  BorderRadius: Self.AppTheme.BorderRadius.M,
+                  BorderRadius: Self.AppTheme.BorderRadius.Button,
                   Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
                   TextColor: { Normal: Self.AppTheme.Colors.Neutral00, Pressed: Self.AppTheme.Colors.Neutral00, Disabled: Self.AppTheme.Colors.Neutral120 }
               }
@@ -123,7 +123,7 @@ ComponentDefinitions:
         DisplayName: On Button Select
         Description: Raised when an action button is selected. EventParameter is that button's EventParameter; switch on fxEnum values.
         ReturnType: None
-        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false)
+        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, fnSaveThing(ctxThing), fxEnum.ModalActions.Cancel, false)
         Parameters:
           - EventParameter:
               Description: EventParameter of the selected button, from the Buttons input.
@@ -165,6 +165,8 @@ ComponentDefinitions:
             X: =0
             Y: =0
             Width: =Parent.Width
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
             Height: |-
               =Self.PaddingTop + conh_ComponentHeader.Height
                   + If(galh_ComponentButtons.Visible, Self.LayoutGap + galh_ComponentButtons.Height, 0)
@@ -178,7 +180,7 @@ ComponentDefinitions:
             PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, cmp_Component.AppTheme.Spacing.L)
             PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)
             PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, cmp_Component.AppTheme.Spacing.L)
-            RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+            RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.Card)
             RadiusTopRight: =Self.RadiusTopLeft
             RadiusBottomLeft: =Self.RadiusTopLeft
             RadiusBottomRight: =Self.RadiusTopLeft
@@ -190,6 +192,8 @@ ComponentDefinitions:
                   DropShadow: =DropShadow.None
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
                   Height: =Max(lbl_ComponentTitle.Height, ico_ComponentOpen.Height)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutAlignItems: =LayoutAlignItems.Center
@@ -213,6 +217,7 @@ ComponentDefinitions:
                         Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
                         AccessibleLabel: =cmp_Component.OpenAccessibleLabel
                         TabIndex: =0
+                        FillPortions: =0
                         # Tap target 44 x fxDesignScale; padding keeps the glyph at the icon size.
                         Width: =cmp_Component.AppTheme.Spacing.'3XL' * 2.75
                         Height: =Self.Width
@@ -264,7 +269,7 @@ ComponentDefinitions:
                         DisabledColor: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Disabled, cmp_Component.AppTheme.Colors.Neutral120)
                         BorderColor: =Color.Transparent
                         BorderThickness: =0
-                        RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.Button.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+                        RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.Button.BorderRadius, cmp_Component.AppTheme.BorderRadius.Button)
                         RadiusTopRight: =Self.RadiusTopLeft
                         RadiusBottomLeft: =Self.RadiusTopLeft
                         RadiusBottomRight: =Self.RadiusTopLeft

@@ -62,4 +62,4 @@ Good: `[{"Key":"ErrorMessage","ValuePaths":["outputs/body/error/message","messag
 Bad: passing only `[{"Key":"RequestId", …}]`, so every row has no message.
 
 ### Building it in a new environment
-If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). Then call it from one flow and check a forced failure returns `errorinformation` with a message.
+If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. One per environment; add it to every solution whose flows call it, so the child flow travels with its parents (Microsoft Learn: parent and child flows are in the same solution). Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). Then call it from one flow and check a forced failure returns `errorinformation` with a message.

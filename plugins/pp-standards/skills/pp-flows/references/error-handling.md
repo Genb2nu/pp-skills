@@ -11,18 +11,17 @@ Standing rule: every failure is recorded. How depends on who started the flow: a
 - The log row a flow writes
 
 ### **MUST** Every flow has the same frame
-In this order:
+In this order (a flow nobody waits on starts with `Compose - Flow ID`, *The log row a flow writes*):
 1. `Initialize variable - <Name>` for each variable, including the one that collects errors: `vErrorMessages` (array) in a flow nobody waits on; `vErrorMessage` (text) in a flow the app calls.
 2. `Compose - Flow Values`: the trigger inputs and the flow's constants (status values, role names, limits) in one record. Later actions read `outputs('Compose_-_Flow_Values')?['…']`, never the trigger or a literal again.
 3. The work in stage scopes, in order: `Scope - Get Information` (reads), then any other stages, then `Scope - Do Action` (writes). Each stage runs after the previous one succeeded.
 4. After each stage, its error scope (next rule).
 5. The end: a response (app-called) or the log-and-terminate block (background), below.
 
-Background flows also start with `Compose - Flow ID` (*The log row a flow writes*).
-
 Why: every flow reads the same way, the failing stage is named in the run history and in the log, and a constant lives in one place.
 
 ```text
+Compose - Flow ID                      (flow nobody waits on only)
 Initialize variable - vErrorMessages
 Compose - Flow Values
 Scope - Get Information
@@ -36,7 +35,9 @@ Scope - Error - Do Action              runAfter: Scope - Do Action Failed, Timed
 `Scope - Error - <Stage>` runs after `Scope - <Stage>` has failed or timed out. Inside it:
 1. `Run a Child Flow - Error - <Stage>` calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))`.
 2. The result (`errorinformation`) is appended to `vErrorMessages` (`Append to array variable - <Stage> Errors`), or set into `vErrorMessage` in a flow the app calls.
-3. `Set variable - <Stage> Error Fallback` runs after the child flow call **Failed or TimedOut** and stores `@{string(result('Scope_-_<Stage>'))}` unparsed, so a failure is never lost when the extractor itself fails.
+3. A fallback runs after the child flow call **Failed or TimedOut** and keeps `@{string(result('Scope_-_<Stage>'))}` unparsed, so a failure is never lost when the extractor itself fails: `Append to array variable - <Stage> Error Fallback` into `vErrorMessages` in a flow nobody waits on; `Set variable - <Stage> Error Fallback` into `vErrorMessage` in a flow the app calls.
+
+Read the extractor's result as `body('Run_a_Child_Flow_-_Error_-_<Stage>')?['errorinformation']`.
 
 How to call the child flow in a definition: `extractor-flow.md` (*Calling it*).
 
@@ -75,11 +76,11 @@ Bad: logging the error and letting the run end as succeeded; a job left In Progr
 
 | Column | Holds |
 |---|---|
-| Error Message | `json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage']` |
+| Error Message | `coalesce(json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage'], 'Error extractor failed: see Error Trace')` |
 | Error Trace | `json(items('Apply_to_each_-_vErrorMessages'))?[0]` (the extractor's object for the first failed action, including its `result`) |
 | Function | `json(items('Apply_to_each_-_vErrorMessages'))?[0]?['Source']` (the failed action) |
 | Location | `outputs('Compose_-_Flow_ID')`: the flow's name and the run's start time |
-| Source Type | `Cloud Flow` |
+| Source Type | the option value of `Cloud Flow` in the local choice `Source Type ({{APP}}_Errors)`: the Dataverse connector takes the number, not the label (look it up with `dv-metadata`) |
 | Timestamp | `utcNow()` |
 
 User and Additional Details are left empty by a flow.

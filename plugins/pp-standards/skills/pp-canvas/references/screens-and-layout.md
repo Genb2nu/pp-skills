@@ -219,6 +219,8 @@ Bad:
 
 In a vertical container the cross axis is the width, so `Stretch` there is safe and is still the default.
 
+A computed `Height` counts a conditionally visible child only when it is visible, because a hidden child takes no space: a form card adds each field's error label as `+ If(RD_lbl_TitleError.Visible, RD_lbl_TitleError.Height + Self.LayoutGap, 0)`. Counting it always leaves a gap under every valid field; leaving it out clips the card when the message shows.
+
 Don't branch `AlignInContainer` on `fxIsMobileLayout` for a child whose height the container reads (`If(fxIsMobileLayout, AlignInContainer.Stretch, AlignInContainer.Start)`): it looks compliant, but the child still collapses. Use `AlignInContainer.Start` and give the phone case its width through `Width` (`If(fxIsMobileLayout, Parent.Width, …)`).
 
 ---
@@ -245,12 +247,9 @@ Switch(
     ButtonParam,
     fxEnum.ModalActions.Confirm,
         UpdateContext({ctxShowLoading: true});
-        // Clear the dirty flag and reload only when the save worked; a failed save keeps the input.
-        If(
-            fnSaveThing(ctxThing),
-            UpdateContext({ctxIsDirty: false});
-            Select(XX_btn_RefreshData)
-        );
+        // Only when the save worked: Initialize resets the inputs, dirty flag and validation, then reloads,
+        // so a second Save cannot create a duplicate. A failed save keeps the input.
+        If(fnSaveThing(ctxThing), Select(XX_btn_Initialize));
         UpdateContext({ctxShowLoading: false}),
     // Unsaved-changes modal (Navigation); Select runs after this formula, so the modal closes first.
     fxEnum.ModalActions.Leave,
@@ -338,7 +337,7 @@ Why: without the flag being set the guard never fires and edits are lost without
 Bad: a dirty flag that is only ever cleared; Cancel navigating with no guard; app navigation that navigates directly and skips the guard; a separate exit modal per screen when the confirmation modal can carry Stay / Leave.
 
 ### A tappable gallery row is a transparent button over the row
-Make the last child of the gallery template a button sized to the template (`X: =0`, `Y: =0`, `Width: =Parent.TemplateWidth`, `Height: =Parent.TemplateHeight`), drawn transparent, that owns `OnSelect`. Its `Text` is the row's accessible name, built from `fxAppDefaults.Strings` and the row (a `Classic/Button` reads its name from `Text`; transparent text, fill and border colours, in every state, hide it). Keep a visible focus border from a theme token, and `TabIndex: =0`.
+Make the last child of the gallery template a button sized to the template (`X: =0`, `Y: =0`, `Width: =Parent.TemplateWidth`, `Height: =Parent.TemplateHeight`), drawn transparent, that owns `OnSelect`. Its `Text` is the row's accessible name, built from `fxAppDefaults.Strings` and the row (a `Classic/Button` reads its name from `Text`; transparent text, fill and border colours, in every state, hide it; transparent is `Color.Transparent`, a platform constant, not a palette colour). Keep a visible focus border from a theme token, and `TabIndex: =0`.
 
 ```yaml
 - RL_btn_OpenRequest:                 # last child of the template
@@ -346,14 +345,15 @@ Make the last child of the gallery template a button sized to the template (`X: 
     Properties:
       Text: =$"{fxAppDefaults.Strings.AccessibleLabels.OpenRequest} {ThisItem.Title}"   # AccessibleLabels.OpenRequest: the project's own string in fxAppDefaults.Strings
       TabIndex: =0
-      OnSelect: =Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})
+      OnSelect: |-
+        =Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})
       X: =0
       Y: =0
       Width: =Parent.TemplateWidth
       Height: =Parent.TemplateHeight
-      Color: =fxTheme.Colors.Transparent           # the same for HoverColor and PressedColor
-      Fill: =fxTheme.Colors.Transparent            # the same for HoverFill and PressedFill
-      BorderColor: =fxTheme.Colors.Transparent     # the same for HoverBorderColor and PressedBorderColor
+      Color: =Color.Transparent           # the same for HoverColor and PressedColor
+      Fill: =Color.Transparent            # the same for HoverFill and PressedFill
+      BorderColor: =Color.Transparent     # the same for HoverBorderColor and PressedBorderColor
       FocusedBorderColor: =fxTheme.Colors.Action
       BorderThickness: =0
 ```

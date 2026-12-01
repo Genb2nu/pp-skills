@@ -59,9 +59,17 @@ The modal sits in a full-screen container that is the last child of the screen, 
 Good:
 ```yaml
 AppTheme: =fxTheme
+ComponentStyle: |-
+  =// TODO: paste cmp_Modal's default ComponentStyle record (Studio-inserted instance, then sync)
+ButtonTypeStyles: |-
+  =// TODO: paste cmp_Modal's default ButtonTypeStyles table (Studio-inserted instance, then sync)
 Title: =ctxConfirmationModalDetails.ModalTitle
+Subtitle: =""
 Buttons: =ctxConfirmationModalDetails.Buttons
+EnableCloseIcon: =false
+EnableCloseFromSelectingOverlay: =false
 ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
+BodyContentHeight: =XX_lbl_ConfirmationBody.Height
 Width: =XX_con_ConfirmationModal.Width
 Height: =XX_con_ConfirmationModal.Height
 Events: |-
@@ -104,7 +112,7 @@ Good:
 Bad:
 ```yaml
       AppTheme: |-
-        ={ Colors: { Primary100: ColorValue("#0F6CBD"), … } }
+        ={ Colors: { Primary100: ColorValue("#336699"), … } }
 ```
 
 ### **MUST** Set every input an instance relies on — an omitted input is blank, not its default

@@ -12,8 +12,9 @@ App:
     StartScreen: =scr_Splash
     ConfirmExit: =true
     ConfirmExitMessage: =fxAppDefaults.Strings.ConfirmExitMessage
-    MinScreenWidth: =360
-    MinScreenHeight: =360
+    # In the app's coordinates, which a Phone-layout app doubles (Learn, "Create responsive layouts").
+    MinScreenWidth: =360 * fxDesignScale
+    MinScreenHeight: =360 * fxDesignScale
     Theme: =PowerAppsTheme
     # Replace the comment line below with the whole of App.Formulas.fx, keeping the leading "=".
     Formulas: |-

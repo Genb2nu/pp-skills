@@ -17,7 +17,7 @@ You only build. If a requirement is unclear or missing, ask; never invent a requ
 
 Go through this with the user. You cannot do these yourself: ask, then wait for the user to confirm each one. The reasons and how-to are in [references/limitations.md](references/limitations.md) (*Only the user can do*).
 
-- [ ] The project has an `AGENTS.md`. If it has none, give the user the template (`templates/project/AGENTS.md` in our repo) and ask for each *Design* entry the task needs.
+- [ ] The project has an `AGENTS.md`. If it has none, give the user the template [templates/project-AGENTS.md](templates/project-AGENTS.md) and ask for *This project* and each *Design* entry the task needs.
 - [ ] The app exists, is saved in the right environment, and co-authoring is on. The user gives you the Studio URL; you connect the canvas tools (Microsoft's `configure-canvas-mcp`).
 - [ ] Settings → Display → App layout is **Responsive** (scale to fit, lock aspect ratio and lock orientation off).
 - [ ] Settings → Updates → New → **Modern controls and themes** is on.
@@ -87,7 +87,7 @@ Process: design inputs → dependencies → setup → screens one by one → ver
 Process:
 1. Pick the screen name and its abbreviation (`naming.md`); check the abbreviation is not taken.
 2. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`. Data work goes in hidden buttons (`practices.md`). A repeated row (a gallery or form row) is built from controls, never a component instance (`limitations.md`); say so when the request asks for one.
-3. Write it, describing each control first; compile; fix until clean.
+3. Write it, describing each control first; any formula with a record `{a: b}` or a `//` comment is a `|-` block (Microsoft's `references/YamlSyntax.md`). Compile; fix until clean.
 4. Run the checks in *5. Check and report*.
 
 | Outputs | Where |
@@ -148,5 +148,5 @@ Your reply: what you built, the placeholders and stand-ins left, the checks (pas
 |---|---|
 | Every whole-app creation request runs the staged CREATE workflow (`references/CreateWorkflow.md`) | A whole app is written from our templates (`references/whole-app.md`); the CREATE agents are not run for the setup or the required screens. Later feature screens may use the EDIT builders (`references/EditWorkflow.md`), briefed with our decisions |
 | The checkers (`check_app`, `check_accessibility`) are for EDIT only; not called during CREATE (`skills/canvas-app/SKILL.md`) | We run both checkers on every build, whole app included, and fix or record each result (*5. Check and report*) |
-| The final successful `compile_canvas` is the last tool call; finish right after it (`references/ValidationWorkflow.md`, `references/EditWorkflow.md`) | After the final compile we still ask the user to save and take screenshots, which change nothing in the app; any fix found then is followed by another compile |
+| The final successful `compile_canvas` is the last tool call; finish right after it (`references/ValidationWorkflow.md`, `references/EditWorkflow.md`) | The save, a fresh sync and the screenshots come after a clean compile and before the final one; any fix they lead to is followed by another compile, so the final compile is still last |
 | Every EDIT goes through `assess_edit_execution` before editing (`references/EditWorkflow.md`) | A change to an existing app syncs, reads what the change touches and follows *4.4*; use `assess_edit_execution` when you hand the change to Microsoft's EDIT builders |

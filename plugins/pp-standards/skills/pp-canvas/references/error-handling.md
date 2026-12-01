@@ -114,13 +114,13 @@ fnSaveRequest(scpRequest: typeRequest): Boolean = {
     )
 };
 ```
-- The save takes the validated record that Submit built (Validation, below). To update instead of create, pass the row's ID too and `Patch` the `LookUp({{APP}}_Requests, {{APP}}_Requests = scpRequestId)` instead of `Defaults(…)`.
+- The save takes the validated record that Submit built (Validation, below). To update instead of create, pass the row's ID too and `Patch` the `LookUp({{APP}}_Requests, '<primary key column>' = scpRequestId)` instead of `Defaults(…)`. Compare the primary key column, never the table: in canvas it shows as the table's singular display name (`'Request'`); check it with `get_data_source_schema`.
 - `IfError` handles the error, so it does not also reach `App.OnError`: the failure is logged once and the user sees one message. An unwrapped `Patch` returns an error that bubbles up to `App.OnError` even when you check `Errors()`, so it is logged and notified twice.
 - `Errors(<source>)` is used only to build the log rows inside the error branch.
 - `Function` names the user action in plain words, so the log is readable.
 - `RecordData` keeps what was being saved; `Record` itself is dropped because it does not serialise cleanly.
-- The screen clears its inputs and dirty flag only when the save returns `true`, so a failed save keeps the user's input:
-  `If(fnSaveRequest(…), UpdateContext({ctxIsDirty: false}); Select(XX_btn_RefreshData))`.
+- Only when the save returns `true` does the screen run `<Abbr>_btn_Initialize`, which resets the inputs, dirty flag and validation and reloads, so a second Save cannot create a duplicate; a failed save keeps the user's input:
+  `If(fnSaveRequest(…), Select(XX_btn_Initialize))`.
 - The success `Notify` is the save confirmation; we add no in-screen receipt.
 
 Bad: a bare `Patch` followed by `If(!IsEmpty(Errors(…)), …)`; an `fnSave<Thing>` that returns `Void`, so the screen cannot tell whether it worked.
@@ -217,10 +217,34 @@ If(
     Notify(fxAppDefaults.Strings.Notifications.ValidationFailed, NotificationType.Warning, fxAppDefaults.NotificationTimeOut)
 )
 ```
-The modal's Confirm then runs `fnSaveRequest(ctxRequest)`.
+The modal's Confirm then runs `If(fnSaveRequest(ctxRequest), Select(RD_btn_Initialize))` (*Saving data*).
 
 - Save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 - Messages come from `fxAppDefaults.Strings.ErrorMessages`, one member per rule.
 - Each field shows its own message from `ctxValidationErrors`, matched by `Key`. Input components display the message; the screen decides it.
 - Keys are `fxEnum.<Thing>Fields` members holding the Dataverse logical column names (`fxEnum.RequestFields.Title`), because the validation function and every field compare them: `ErrorMessage: =LookUp(ctxValidationErrors, Key = fxEnum.RequestFields.Title && IsError).ErrorMessage`.
 - `<Abbr>_btn_Initialize` clears old messages with `UpdateContext({ctxValidationErrors: Blank()})`.
+
+A plain field (no component library; a modern input has `ValidationState`, no `ErrorMessage`) is a label, the input and its error label, in the card:
+```yaml
+- RD_lbl_TitleLabel:
+    Control: ModernText
+    Properties:
+      Text: =fxAppDefaults.Strings.FieldLabels.Title   # FieldLabels: the app's own group in fxAppDefaults.Strings
+      AutoHeight: =true
+- RD_txt_Title:
+    Control: ModernTextInput
+    Properties:
+      Default: =ctxSelectedRequest.Title
+      ValidationState: =If(IsBlank(LookUp(ctxValidationErrors, Key = fxEnum.RequestFields.Title && IsError)), "None", "Error")   # values: describe_control
+      OnChange: |-
+        =UpdateContext({ctxIsDirty: true})
+- RD_lbl_TitleError:
+    Control: ModernText
+    Properties:
+      Text: =LookUp(ctxValidationErrors, Key = fxEnum.RequestFields.Title && IsError).ErrorMessage
+      Visible: =!IsBlank(Self.Text)
+      Color: =fxTheme.Colors.Error100
+      AutoHeight: =true
+```
+The card's computed `Height` adds the error label only when it is visible: `+ If(RD_lbl_TitleError.Visible, RD_lbl_TitleError.Height + Self.LayoutGap, 0)` (`screens-and-layout.md`, *Containers, not coordinates*).
