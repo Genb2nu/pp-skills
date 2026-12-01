@@ -40,6 +40,8 @@ Screens:
                     // without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
                     // ONLY WHEN: Security roles for the roles load and role routing; ONLY WHEN: Maintenance for the maintenance line.
                     // Leave out the maintenance line when the project has no scr_Maintenance.
+                    // Maintenance only (no Security roles, so no fxIsUserAdmin): replace everything below with
+                    //   If(fxConfig.'Maintenance Mode', Navigate(scr_Maintenance, ScreenTransition.None), Navigate(scr_Home, ScreenTransition.None))
                     // OnVisible only selects this button: never Navigate from the start screen's OnVisible.
                     UpdateContext({ctxRolesLoadFailed: false});
                     IfError(

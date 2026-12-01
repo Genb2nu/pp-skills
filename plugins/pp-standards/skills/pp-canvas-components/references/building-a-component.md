@@ -20,7 +20,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 ## Components stay sealed
 
 ### **MUST** Everything a component needs comes in through its inputs; "Access app scope" stays off
-Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`. User-facing text, accessible labels included, comes in through Text inputs too: the default is an English placeholder for the library editor, and every instance passes a string from `fxAppDefaults.Strings`.
+Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`. Text comes in through Text inputs too. Fixed UI text (titles, button labels, accessible labels) comes from `fxAppDefaults.Strings`: the input's default is an English placeholder for the library editor, and every instance passes the string. Data text (a status's display name, a record title) comes from the data.
 
 Why: the same component then works on any screen, in any app, and can move into the component library without rework. What a component can and cannot reach is Microsoft's platform behaviour — see [Canvas component overview: Scope](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#scope) (library components can never use app scope).
 
@@ -196,8 +196,8 @@ SeriesConfig:
 
 ## Standard inputs: AppTheme and ComponentStyle
 
-### **MUST** Every component has an `AppTheme` input (Record) whose default is the full theme record
-Components stay sealed (see above), so the theme is passed in. The default must be the full record so the component renders correctly in the library editor, where no app theme exists. Keep the first-line comment telling the consumer what to pass.
+### **MUST** Every component has an `AppTheme` input (Record) whose default is a theme record with all five groups and every token the component reads
+Components stay sealed (see above), so the theme is passed in. The default is a theme record with all five groups and every token the component reads (a library component: every token the library reads), so the component renders correctly in the library editor, where no app theme exists. Keep the first-line comment telling the consumer what to pass.
 
 Good:
 ```yaml
@@ -208,7 +208,8 @@ AppTheme:
   DataType: Record
   Default: |-
     =//Replace with fxTheme (defined in App.Formulas)
-    // A copy of the project's fxTheme at Phone scale (the library's tokens for a library component); values here are placeholders.
+    // The project's fxTheme at Phone scale: all five groups and every token the component reads (a library component:
+    // every token the library reads); values here are placeholders.
     {
         Colors: { /* … the project's colour tokens, as in fxTheme … */ },
         Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
@@ -258,7 +259,7 @@ Default: |-
 ```
 
 ### Read `ComponentStyle` with a theme-token fallback
-Consumers pass partial records; a missing field would otherwise render as blank. The fallback is always a theme token, never a literal.
+Consumers pass partial records; a missing field would otherwise render as blank. The fallback is always a theme token, never a literal. A Coalesce fallback is the same expression as that field's default, so an instance that leaves `ComponentStyle` unset looks like the default (`If(cmp_<Name>.IsMobileLayout, …)` when the default reads `Self.IsMobileLayout`).
 
 Good:
 ```powerfx
@@ -295,6 +296,8 @@ Icon:    { Size: Self.AppTheme.Spacing.'3XL' },     // the default icon size (th
 Button:  { Width: Self.AppTheme.Spacing.'3XL' * 5 },
 TapArea: Self.AppTheme.Spacing.'3XL' * 2.75          // 44 x fxDesignScale
 ```
+
+`* 2.75` gives 44 only when the design's `'3XL'` is 16; if it is not, use `<that step> * 44 / 16`.
 
 Bad:
 ```powerfx

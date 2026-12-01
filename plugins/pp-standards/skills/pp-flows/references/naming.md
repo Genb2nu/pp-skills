@@ -26,6 +26,8 @@ Good: `Get a row - Request`, `List rows - Approvers`, `Compose - Flow Values`, `
 
 Bad: `Get a row` (default name), `Get the request` (original name lost), `Compose 3`.
 
+Exception: a flow's one `Respond to a Power App or flow` keeps its default name.
+
 ### Triggers are named `<Original trigger name> - <Event>`
 Good: `When a row is added, modified or deleted - Request Submitted`, `Recurrence - Daily 6am`.
 

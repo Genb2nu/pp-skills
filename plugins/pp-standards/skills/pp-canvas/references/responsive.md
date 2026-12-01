@@ -76,7 +76,7 @@ One `LayoutDirection` on a container beats twenty branched children.
 |---|---|
 | Side by side on desktop, stacked on phone | `LayoutDirection: If(fxIsMobileLayout, LayoutDirection.Vertical, LayoutDirection.Horizontal)` |
 | A pane in a row that stays horizontal: fixed width on desktop, fills the row on phone | `FillPortions: If(fxIsMobileLayout, 1, 0)` |
-| Children of a container whose `LayoutDirection` switches to vertical on phone | `FillPortions: If(fxIsMobileLayout, 0, 1)`, with a fixed `Height` and `AlignInContainer: AlignInContainer.Stretch`; `FillPortions` sizes along the layout direction, so `1` on phone splits the container's height |
+| Children of a container whose `LayoutDirection` switches to vertical on phone | `FillPortions: If(fxIsMobileLayout, 0, 1)`, with a fixed `Height` and `AlignInContainer: AlignInContainer.Stretch` (`AlignInContainer.Start` when that container's `Height` is computed from these children, `screens-and-layout.md`); `FillPortions` sizes along the layout direction, so `1` on phone splits the container's height |
 | Release a desktop minimum on phone | `LayoutMinWidth: If(fxIsMobileLayout, 0, fxAppDefaults.Layout.ListMinWidth)` |
 | Tighter gutters on phone | `LayoutGap: If(fxIsMobileLayout, fxTheme.Spacing.S, fxTheme.Spacing.L)` |
 | Full-width stacked buttons on phone | `LayoutAlignItems: If(fxIsMobileLayout, LayoutAlignItems.Stretch, LayoutAlignItems.Center)` |
@@ -156,7 +156,7 @@ Height: =96 + 24
 ```
 
 ### No `X`/`Y` in a responsive screen, except on full-screen overlays
-Absolute coordinates do not reflow. Overlays (a `con_` manual container or the loading spinner) sit at `X: 0`, `Y: 0` and fill the screen.
+Absolute coordinates do not reflow. Overlays (a `con_` manual container or the loading spinner) sit at `X: 0`, `Y: 0` and fill the screen; the controls inside them are placed with `X`/`Y` too. In a gallery template only the row shell and the transparent row button take `X: 0`, `Y: 0` (`screens-and-layout.md`, *Containers, not coordinates*).
 
 ---
 

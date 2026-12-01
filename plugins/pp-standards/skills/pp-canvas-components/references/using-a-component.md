@@ -107,6 +107,8 @@ Good:
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
     Properties:
       AppTheme: =fxTheme
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
 ```
 
 Bad:
@@ -125,6 +127,8 @@ Good:
     ComponentName: cmp_PieChart
     Properties:
       AppTheme: =fxTheme
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
       ShowLegend: =true
       ShowLabels: =true
       Animate: =true
@@ -142,6 +146,17 @@ Bad:
 
 After the first push, sync and search the instance YAML for `: =` with nothing after it; decide for each hit whether blank is safe.
 
+### A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0`
+Why: a component instance's default minimum is 640 × 640, so in an auto-layout container it never shrinks below that and overflows on phone.
+
+Good:
+```yaml
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
+```
+
+Bad: both left out, so the instance keeps its 640 × 640 minimum.
+
 ### Set enum inputs from the instance's own enum output
 Self-referencing the enum keeps the value valid when the component changes, and reads clearly.
 
@@ -150,6 +165,8 @@ Good:
 ButtonType: =Self.ButtonTypes.PrimaryFilled
 IconPlacement: =Self.IconPlacementTypes.Left
 ```
+
+Live-check: two instances on one screen setting an input from their own enum output (Microsoft Learn lists a circular-reference warning for input-from-output bindings across instances); switch to `fxEnum` members if Studio warns.
 
 Bad:
 ```powerfx

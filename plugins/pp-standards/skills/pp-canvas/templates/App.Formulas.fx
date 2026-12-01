@@ -188,7 +188,7 @@ fxTheme = {
         Size: {                            // DESIGN: sizes (placeholders)
             BodyXS: 10 * fxDesignScale, BodySM: 12 * fxDesignScale, BodyMD: 14 * fxDesignScale, BodyLG: 16 * fxDesignScale, BodyXL: 18 * fxDesignScale,
             HeadingXS: 10 * fxDesignScale, HeadingSM: 12 * fxDesignScale, HeadingMD: 14 * fxDesignScale, HeadingLG: 16 * fxDesignScale, HeadingXL: 18 * fxDesignScale,
-            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale
+            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale, Email: 14 * fxDesignScale
         }
     },
     BorderRadius: {                        // DESIGN: the project's radius scale and its semantic mapping (placeholders)
@@ -249,7 +249,7 @@ fxRegex = {
 typeValidationError := Type([
     { Key: Text, ErrorMessage: Text, IsError: Boolean }
 ]);
-// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text, DueDate: Date, Priority: Text });
+// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: Number, Title: Text, DueDate: Date, Status: Text, Priority: Text });   // Id: GUID once the Dataverse table exists
 
 //-----User Defined Functions-----//
 

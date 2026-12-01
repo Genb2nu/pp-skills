@@ -56,4 +56,4 @@ Bad: the limit hard-coded in the app; a second settings table; a row per setting
 Bad: a `No Access Message` column on `{{APP}}_Configs`.
 
 ### Not decided
-How the config row reaches each environment (it is data, not a solution component), whether settings use Dataverse environment variables instead, the schema and logical names of the columns, and the format of Key have no standard yet. Ask the user and say in your reply what you assumed.
+Who may change the config row (Write on `{{APP}}_Configs`) and where they do it, how the config row reaches each environment (it is data, not a solution component), whether settings use Dataverse environment variables instead, the schema and logical names of the columns, and the format of Key have no standard yet. Ask the user and say in your reply what you assumed.

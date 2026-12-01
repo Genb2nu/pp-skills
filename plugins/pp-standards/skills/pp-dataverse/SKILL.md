@@ -1,6 +1,6 @@
 ---
 name: pp-dataverse
-description: Our team standards for Dataverse tables - the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, and the publisher prefix and solution from the project AGENTS.md. Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-security, dv-solution).
+description: Dataverse tables, columns, choices and security roles for our apps - our team standards: the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, and the publisher prefix and solution from the project AGENTS.md. Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-security, dv-solution).
 ---
 
 # Dataverse standards (our team)
@@ -38,8 +38,8 @@ Baseline (every app): the error log table, the config table with Key, and access
 - Environment is UAT, when the project has it, is on only in test environments; off in production.
 - The no-access wording is never in the config table: `scr_NonAuthorized` (Security roles) reads no data source.
 
-### Access (every app)
-- **MUST** Whatever roles the app's users hold let them create rows in `{{APP}}_Errors` with Append (a log row sets the User lookup), Append To on `Users`, and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this: say which role grants it, or ask.
+### Access (every app) — [references/security-roles.md](references/security-roles.md) (*Every role of the app can write the error log and read the config*)
+- **MUST** Whatever roles the app's users hold let them create and read their own rows in `{{APP}}_Errors` (User-level Read: creating a row you own needs Read too) with Append (a log row sets the User lookup), Append To on `Users`, and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this: say which role grants it, or ask.
 
 ### Security roles (pattern: only when *Design* → Security roles is yes) — [references/security-roles.md](references/security-roles.md)
 - Role names are copied exactly into the app's `fxAppDefaults.Roles`; renaming a role means changing every app that reads it, in the same change.
@@ -59,6 +59,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 | Creating or checking the error log table, or a column a log row fills | [references/error-log-table.md](references/error-log-table.md) |
 | Creating or checking the config table, adding a business setting, setting up a new environment's row | [references/config-table.md](references/config-table.md) |
 | Designing, naming, renaming or checking the app's security roles | [references/security-roles.md](references/security-roles.md) |
+| Deciding what access the app's users need (every app, roles or not) | [references/security-roles.md](references/security-roles.md) (*Every role of the app can write the error log and read the config*) |
 
 ## No standard yet
 
@@ -69,6 +70,7 @@ Our team has not decided these. Say so, follow Microsoft's dataverse skills and 
 - Security role names and the set of roles (the canvas template's `{{ORG}}_{{APP}} Admin` and `Approver` are examples), the privileges and access levels of each role beyond the minimum above, and whether roles are given to users directly or through teams.
 - The job table: columns, statuses beyond In Progress, Completed and Failed, ownership, retries.
 - Table ownership (user or organisation), auditing, and how long error rows are kept.
+- Who may change the config row (Write on `{{APP}}_Configs`) and where they do it (a model-driven app, an admin screen, the maker portal).
 - How the config row reaches each environment (it is data, not a solution component), and whether settings use Dataverse environment variables instead.
 - Which solution each table, choice and role goes in when a project has more than one solution.
 - Relationships, cascade behaviour, alternate keys, forms, views and model-driven apps over our tables.

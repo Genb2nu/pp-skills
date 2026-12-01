@@ -85,7 +85,7 @@ Process: design inputs → dependencies → setup → screens one by one → ver
 | Project `AGENTS.md` | *Design* | Header, navigation, cards |
 
 Process:
-1. Pick the screen name and its abbreviation (`naming.md`); check the abbreviation is not taken.
+1. Pick the screen name and its abbreviation (`naming.md`); check the abbreviation is not taken, and add it to the `//-----Screen Abbreviations-----//` block in `App.Formulas`.
 2. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`. Data work goes in hidden buttons (`practices.md`). A repeated row (a gallery or form row) is built from controls, never a component instance (`limitations.md`); say so when the request asks for one.
 3. Write it, describing each control first; any formula with a record `{a: b}` or a `//` comment is a `|-` block (Microsoft's `references/YamlSyntax.md`). Compile; fix until clean.
 4. Run the checks in *5. Check and report*.
@@ -134,6 +134,7 @@ Process:
 ## 5. Check and report
 
 A clean compile is not a pass: layout and rendering defects compile.
+0. If a sync returned no files or `compile_canvas` warned *No active coauthoring … session*, the compile and both checkers are **not run**: nothing reached the app (`references/tools.md`).
 1. `compile_canvas`: clean.
 2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on a non-interactive image our templates set to `TabIndex: =-1` (the loading spinner, the logo, the no-access or maintenance image). Record each accepted one.
 3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.

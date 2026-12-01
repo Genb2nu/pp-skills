@@ -79,7 +79,7 @@ Every visible button in a library project. Variants come from `ButtonTypes`, so 
 | `Text` | Input | Text | label |
 | `ButtonType` | Input | Text | set from `Self.ButtonTypes` |
 | `ButtonTypes` | Output | Record | `PrimaryFilled`, `PrimaryOutline`, `SecondaryFilled`, `SecondaryOutline`, `Danger` |
-| `Icon` | Input | Text | built-in icon name, app image, or an `fxSVG` member; `""` for none |
+| `Icon` | Input | Text | `fnOverrideSVGColor(fxSVG.<Name>, fxTheme.Colors.<Token>)`, a built-in icon name or an app image; `""` for none |
 | `IconPlacement` | Input | Text | set from `Self.IconPlacementTypes`; blank for none |
 | `IconPlacementTypes` | Output | Record | `Left`, `Right` |
 | `DisplayMode` | Input | — | pass `DisplayMode.Edit` / `DisplayMode.Disabled` |
@@ -138,6 +138,8 @@ EnableCloseIcon: =false
 EnableCloseFromSelectingOverlay: =false
 ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
 BodyContentHeight: =XX_lbl_ConfirmationBody.Height
+Width: =XX_con_ConfirmationModal.Width
+Height: =XX_con_ConfirmationModal.Height
 Events: |-
   =Switch(ButtonParam,
       fxEnum.ModalActions.Confirm,
@@ -286,7 +288,7 @@ Title bar with a back action for detail screens.
 | Property | Kind | Type | Notes |
 |---|---|---|---|
 | `Title` | Input | Text | |
-| `LeftIcon`, `RightIcon` | Input | Text | built-in icon name or `fxSVG` member |
+| `LeftIcon`, `RightIcon` | Input | Text | `fnOverrideSVGColor(fxSVG.<Name>, fxTheme.Colors.<Token>)` or a built-in icon name |
 | `LeftIconOnSelect`, `RightIconOnSelect` | Event | | back action: `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))` (`pp-canvas` → `references/screens-and-layout.md`, *Navigation*) |
 
 The library version has no height output: set the instance's `Height` from `fxAppDefaults.Layout.SubPageHeaderHeight`. If `describe_control` shows a height output, bind to that instead.

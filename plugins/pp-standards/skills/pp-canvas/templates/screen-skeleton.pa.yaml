@@ -70,8 +70,9 @@ Screens:
                         ctxShowConfirmationModal: false,
                         ctxIsDirty: false,
                         ctxValidationErrors: Blank(),
-                        ctxLeaveTarget: scr_Home   // TODO: this screen's default exit (Back and Cancel)
+                        ctxDefaultExit: scr_Home   // TODO: this screen's default exit (Back and Cancel)
                     });
+                    UpdateContext({ctxLeaveTarget: ctxDefaultExit});   // a separate call, so it reads the new ctxDefaultExit
                     // Inputs keep what was typed on the last visit: reset every one.
                     // TODO: Reset(<each input>), e.g. Reset(XX_txt_Title); Reset(XX_dtp_DueDate);
                     Select(XX_btn_RefreshData)
@@ -189,7 +190,7 @@ Screens:
                         LeftIcon: ="ArrowLeft"
                         # Guard unsaved work: ask before leaving when ctxIsDirty.
                         LeftIconOnSelect: |-
-                          =UpdateContext({ctxLeaveTarget: scr_Home});   // TODO: this screen's default exit
+                          =UpdateContext({ctxLeaveTarget: ctxDefaultExit});
                           If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         AlignInContainer: =AlignInContainer.Stretch
                         LayoutMinWidth: =0
@@ -207,7 +208,7 @@ Screens:
                         LayoutMinHeight: =0
                         AlignInContainer: =AlignInContainer.Stretch
                         FillPortions: =0
-                        Height: =fxTheme.Spacing.'2XL' * 2 + XX_lbl_SectionTitle.Height + fxTheme.Spacing.S + XX_lbl_SectionBody.Height
+                        Height: =Self.PaddingTop + XX_lbl_SectionTitle.Height + Self.LayoutGap + XX_lbl_SectionBody.Height + Self.PaddingBottom
                         LayoutDirection: =LayoutDirection.Vertical
                         LayoutGap: =fxTheme.Spacing.S
                         Fill: =fxTheme.Colors.Neutral00
@@ -320,7 +321,7 @@ Screens:
                               Width: =Self.CalculatedButtonWidth
                               Height: =Self.CalculatedButtonHeight
                               OnSelect: |-
-                                =UpdateContext({ctxLeaveTarget: scr_Home});   // TODO: this screen's default exit
+                                =UpdateContext({ctxLeaveTarget: ctxDefaultExit});
                                 If(ctxIsDirty, Select(XX_btn_NavigateDirty), Select(XX_btn_Leave))
                         - XX_cmp_SubmitButton:
                             Control: CanvasComponent
@@ -345,6 +346,7 @@ Screens:
                                 =// Build from the inputs; never validate or save the loaded ctxSelectedThing.
                                 UpdateContext({ctxThing: {
                                     // TODO: one field per input, matching typeThing, e.g.
+                                    // Id: ctxSelectedThing.<primary key>,  (blank when creating)
                                     // Title: XX_cmp_Title.Text,
                                     // DueDate: DateValue(XX_cmp_DueDate.SelectedDate)
                                 }});

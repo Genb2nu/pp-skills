@@ -5,17 +5,19 @@
 #   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
 #   - The component never saves data, calls flows or logs errors: it raises events.
 #   - Read every ComponentStyle field with Coalesce(cmp_Component.ComponentStyle.X, <theme token>) in child controls
-#     (Self.X only in the component's own property formulas and custom-property defaults).
+#     (Self.X only in the component's own property formulas and custom-property defaults). The fallback is the same
+#     expression as that field's default, so an instance that leaves ComponentStyle unset looks like the default.
 #   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Fixed sizes (icon size, button width) are ComponentStyle defaults derived from Self.AppTheme tokens, never literals:
 #     the fxTheme the host passes already carries fxDesignScale.
 #   - Every control that shows content or takes input gets AccessibleLabel (Microsoft's QAChecks.md Check 18), except
 #     Classic/Button, where setting it fails the compile, so its Text is the label. Selectable controls get TabIndex: =0
-#     and a tap target of at least 44 x 44 at Tablet scale ('3XL' * 2.75; Check 42). Classic controls multiply Size by
-#     PxToPtConversionFactor; modern controls do not.
-#   - User-facing text (titles, button labels, accessible labels) comes in through Text inputs; the English default is
-#     for the library editor, and every instance passes a string from fxAppDefaults.Strings.
+#     and a tap target of at least 44 x 44 at Tablet scale (Check 42): '3XL' * 2.75 when the design's '3XL' is 16,
+#     otherwise <that step> * 44 / 16. Classic controls multiply Size by PxToPtConversionFactor; modern controls do not.
+#   - Text comes in through Text inputs. Fixed UI text (titles, button labels, accessible labels): the English default is
+#     for the library editor, and every instance passes a string from fxAppDefaults.Strings. Data text (a status's
+#     display name, a record title) comes from the data.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 #   - "# DESIGN:" (YAML) and "// DESIGN:" (in formulas) mark the project's look: the default theme values and the
 #     card and button look come from the project's design system; the values here are placeholders.
@@ -35,8 +37,8 @@ ComponentDefinitions:
         DataType: Record
         Default: |-
           =//Replace with fxTheme (defined in App.Formulas)
-          // DESIGN: paste the project's fxTheme here at Phone scale (the library's tokens for a library component),
-          // so the component renders in the library editor. The colours below are a made-up example, not a palette to copy.
+          // DESIGN: the project's fxTheme at Phone scale with all five groups and every token the component reads (a library
+          // component: every token the library reads), so the component renders in the library editor. The colours below are a made-up example, not a palette to copy.
           // Keep it in step with fxTheme when tokens are added or changed.
           {
               Colors: {
@@ -177,9 +179,9 @@ ComponentDefinitions:
             BorderColor: =Coalesce(cmp_Component.ComponentStyle.BorderColor, cmp_Component.AppTheme.Colors.Neutral40)
             BorderThickness: =cmp_Component.AppTheme.Other.BorderWidth   # DESIGN: border width token, or 0 with a shadow when the design's cards use one
             PaddingTop: =Coalesce(cmp_Component.ComponentStyle.Padding.Top, cmp_Component.AppTheme.Spacing.L)
-            PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, cmp_Component.AppTheme.Spacing.L)
+            PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, If(cmp_Component.IsMobileLayout, cmp_Component.AppTheme.Spacing.L, cmp_Component.AppTheme.Spacing.'2XL'))
             PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)
-            PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, cmp_Component.AppTheme.Spacing.L)
+            PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, If(cmp_Component.IsMobileLayout, cmp_Component.AppTheme.Spacing.L, cmp_Component.AppTheme.Spacing.'2XL'))
             RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.Card)
             RadiusTopRight: =Self.RadiusTopLeft
             RadiusBottomLeft: =Self.RadiusTopLeft

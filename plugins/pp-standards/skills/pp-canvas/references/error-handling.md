@@ -130,6 +130,7 @@ Until the real table exists (a prototype, a demo), the app works on sample data 
 
 ```powerfx
 // App.Formulas: the seed. TODO: replace with {{APP}}_Requests when the table exists.
+// fxEnum.RequestStatuses: the project's own example.
 fxSampleRequests = Table(
     { Id: 1, Title: "Sample request 1", Status: fxEnum.RequestStatuses.Open },
     { Id: 2, Title: "Sample request 2", Status: fxEnum.RequestStatuses.Closed }
@@ -195,7 +196,7 @@ This includes the logging code itself.
 ## Validation
 
 ### Validate before saving with a typed `fnValidate<Thing>` function
-At Submit, build the record from the inputs once, then validate it, and save that same record (from the confirmation modal's Confirm, when the design asks for a confirmation before submit). Never validate or save the record the screen loaded: it does not hold what the user typed.
+At Submit, build the record from the inputs once, then validate it, and save that same record (from the confirmation modal's Confirm, when the design asks for a confirmation before submit). Never validate or save the record the screen loaded: it does not hold what the user typed. Take only its Id from the loaded record.
 
 ```powerfx
 // One row per rule; IsError is true when the rule fails.
@@ -206,6 +207,7 @@ fnValidateRequest(scpRequest: typeRequest): typeValidationError = Table(
 
 // Submit: build from the inputs
 UpdateContext({ctxRequest: {
+    Id: ctxSelectedRequest.Id,   // blank on a new record; the only field not read from an input
     Title: RD_cmp_Title.Text,
     DueDate: DateValue(RD_cmp_DueDate.SelectedDate),
     Priority: RD_cmp_Priority.SelectedText

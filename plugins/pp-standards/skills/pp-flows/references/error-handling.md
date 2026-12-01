@@ -14,7 +14,7 @@ Standing rule: every failure is recorded. How depends on who started the flow: a
 In this order (a flow nobody waits on starts with `Compose - Flow ID`, *The log row a flow writes*):
 1. `Initialize variable - <Name>` for each variable, including the one that collects errors: `vErrorMessages` (array) in a flow nobody waits on; `vErrorMessage` (text) in a flow the app calls.
 2. `Compose - Flow Values`: the trigger inputs and the flow's constants (status values, role names, limits) in one record. Later actions read `outputs('Compose_-_Flow_Values')?['…']`, never the trigger or a literal again.
-3. The work in stage scopes, in order: `Scope - Get Information` (reads), then any other stages, then `Scope - Do Action` (writes). Each stage runs after the previous one succeeded.
+3. The work in stage scopes, in order: `Scope - Get Information` (reads), then any other stages, then `Scope - Do Action` (writes) — only when the flow writes; a read-only flow ends after `Scope - Get Information`. Each stage runs after the previous one succeeded.
 4. After each stage, its error scope (next rule).
 5. The end: a response (app-called) or the log-and-terminate block (background), below.
 
@@ -51,7 +51,7 @@ Every flow reads its errors through this one child flow, so every failure carrie
 ### **MUST** A flow the app calls returns the error; the app logs it
 A flow with the Power Apps (V2) trigger:
 - `Compose - Placeholder` runs after the last stage scope with every status (Succeeded, Failed, Skipped, TimedOut): the point where both paths meet.
-- `Respond to a Power App or flow` runs after **every** error scope (Succeeded, Failed, Skipped, TimedOut) and `Compose - Placeholder` (Succeeded, Skipped), so it never answers before an error has been recorded, and still answers when an error scope itself fails. Its `error_message` output is `vErrorMessage`: blank on success, the extractor's `errorinformation` on failure. The other outputs carry the data.
+- `Respond to a Power App or flow` runs after **every** error scope (Succeeded, Failed, Skipped, TimedOut) and `Compose - Placeholder` (Succeeded, Skipped), so it never answers before an error has been recorded, and still answers when an error scope itself fails. Its `error_message` output is `vErrorMessage`: blank on success, the extractor's `errorinformation` on failure. The other outputs carry the data, each from its own variable (`Initialize variable - v<Output>` in the frame, set as the last action of its stage): the response reads only variables, never an action inside a scope that may have failed or not run.
 - The run succeeds either way. The app always gets an answer.
 - The flow does **not** write a log row. The app checks `error_message` and logs it with `fnPatchError(tmpResponse.error_message, "<what the call was for>", JSON(tmpResponse), …)` (`pp-canvas` → `references/error-handling.md`, *Calling flows*).
 
@@ -63,7 +63,7 @@ Bad: a failed run with no response; the flow and the app each writing a row for 
 A flow with a Dataverse or Recurrence trigger has no one to answer. After its last error scope, `Condition - If Error Terminate Flow` runs after every stage and error scope (any status) and checks `length(variables('vErrorMessages'))`. If there are errors:
 1. A job-processing flow sets its job row's status to Failed, in its own `Scope - Update Status as Failed` with its own error scope.
 2. `Apply to each - vErrorMessages`: `Add a new row - Error Table`, one row per entry (next rule).
-3. `Terminate - Failed`: `runStatus` Failed, `runError` `{"code": "Error", "message": "@{join(variables('vErrorMessages'), ', ')}"}`.
+3. `Terminate - Failed` (run after the log loop with any status, so a failed log write still ends the run as failed): `runStatus` Failed, `runError` `{"code": "Error", "message": "@{join(variables('vErrorMessages'), ', ')}"}`.
 
 A job-processing flow sets its job row to In Progress as the first action of `Scope - Get Information`, and to Completed as the last action of `Scope - Do Action` (`jobs.md`).
 
@@ -76,8 +76,8 @@ Bad: logging the error and letting the run end as succeeded; a job left In Progr
 
 | Column | Holds |
 |---|---|
-| Error Message | `coalesce(json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage'], 'Error extractor failed: see Error Trace')` |
-| Error Trace | `json(items('Apply_to_each_-_vErrorMessages'))?[0]` (the extractor's object for the first failed action, including its `result`) |
+| Error Message | `string(coalesce(json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage'], 'Error extractor failed: see Error Trace'))` |
+| Error Trace | `items('Apply_to_each_-_vErrorMessages')` (the whole entry as text: the extractor's array, or the raw scope result from a fallback) |
 | Function | `json(items('Apply_to_each_-_vErrorMessages'))?[0]?['Source']` (the failed action) |
 | Location | `outputs('Compose_-_Flow_ID')`: the flow's name and the run's start time |
 | Source Type | the option value of `Cloud Flow` in the local choice `Source Type ({{APP}}_Errors)`: the Dataverse connector takes the number, not the label (look it up with `dv-metadata`) |

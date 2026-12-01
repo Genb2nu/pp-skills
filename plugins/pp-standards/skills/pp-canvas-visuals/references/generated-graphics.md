@@ -23,7 +23,7 @@ Token names are the example vocabulary (`pp-canvas-components` → `references/t
 | A colour gradient line, a gradient border round a card | HTML text control | one CSS rule (`linear-gradient`, `background-clip`) |
 | Text with mixed colours inline (a red required `*`) | HTML text control | `<font color=…>` inside the text |
 | Rich text from a data source | HTML text control | renders the stored markup |
-| The rendered width of a piece of text | hidden HTML text control | see [measuring text width](#measure-text-width-with-a-hidden-html-text-control) |
+| The rendered width of a piece of text | transparent HTML text control | see [measuring text width](#measure-text-width-with-a-transparent-html-text-control) |
 | A card, tile, row or badge | containers and labels | stays native, reflows, no markup |
 
 Do not lay out graphics as absolutely positioned `<div>`s in an HTML text control; that is a worse SVG.
@@ -93,14 +93,14 @@ AD_shp_Fill.Width: =AD_shp_Track.Width * ThisItem.Done / ThisItem.Total     // d
 - Compare rows against the same scale. For "share of the largest row" use `frac: ThisItem.Value / Max(Max(colStats, Value), 1)`.
 
 ### Do not show 100% until the work is actually complete
-Rounding turns 199 of 200 into "100%", which tells the user they are done when they are not.
+Rounding turns 199 of 200 into "100%", which tells the user they are done when they are not. A whole-number format rounds too (`Text(99.9, "[$-en-US]0")` is "100"), so round down first and cap unfinished work at 99.
 
 Good:
 ```powerfx
 // inside the inner With, where frac is in scope
 LabelText: With(
-    {tmpPct: Round(frac * 100, 1)},
-    Text(If(tmpPct >= 100 && !ThisItem.IsComplete, 99.9, tmpPct), "[$-en-US]0") & "%"   // fixed format with the project's locale tag, as in charts.md
+    {tmpPct: RoundDown(frac * 100, 0)},
+    Text(If(!ThisItem.IsComplete, Min(tmpPct, 99), tmpPct), "[$-en-US]0") & "%"   // fixed format with the project's locale tag, as in charts.md
 )
 ```
 
@@ -170,7 +170,7 @@ Width: =160                          // clips longer text, leaves gaps around sh
 - Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
 - A badge repeated in gallery or form rows can't be a component (components can't be placed there; see `pp-canvas-components`). Build it in the gallery template, with its colours from one map in `App.Formulas` (for a status: `fxStatusStyles`, `pp-canvas-components` → `references/theme.md`).
 - In a badge component (outside gallery and form rows), follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output; when the status comes from data, set it from the `fxStatusStyles` map's `BadgeStatus` (`pp-canvas-components` → `references/theme.md`). `StatusTypes` has one member per status hue in the project's `fxTheme` (for example `Success`, `Warning`, `Error`, `Info`); add a missing hue to `fxTheme` from the design first. One `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
-- Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
+- Size the badge to its text with the [measuring trick](#measure-text-width-with-a-transparent-html-text-control).
 
 ---
 
@@ -289,15 +289,21 @@ Size: =21
 
 Classic controls take the same factor; modern controls do not (`pp-canvas-components` → `references/theme.md`). Inside a component, read it from `AppTheme.Other.PxToPtConversionFactor`. Sizes written inside the HTML (`font-size:…px`) are pixels and take no factor.
 
-### Measure text width with a hidden HTML text control
+### Measure text width with a transparent HTML text control
 Badges, pills and labels that hug their text need its rendered width, and character counts guess wrong for proportional fonts. Rotate the text with `writing-mode:vertical-rl` in an auto-height HTML text control: its height is then the text's width.
 
 Good:
 ```powerfx
-// RD_htm_StatusBadgeWidthCalc — on a screen, in RD_conv_HiddenControls (takes no space in the layout); in a component, at its root; transparent text
+// RD_htm_StatusBadgeWidthCalc — visible, transparent text, outside the auto-layout flow so it takes no space:
+// badge on a screen: a screen-level sibling placed before RD_conv_Screen (beneath it), measuring that one badge
+// badge in a gallery row: inside the row template, before the row's container (beneath it), so each row measures its own text;
+//   never in the screen's hidden container, which can't see ThisItem
+// in a component: at its root, before the content
 AutoHeight: =true
 Color:      =Color.Transparent
-Width:      =RD_conv_Screen.Width   // wider than any line of text; never visible (in a component: Parent.Width)
+X:          =0
+Y:          =0
+Width:      =RD_conv_Screen.Width   // wider than any line of text (in a gallery row: RD_gal_Requests.TemplateWidth; in a component: its own width, cmp_StatusBadge.Width)
 Font:       =RD_lbl_StatusBadge.Font
 Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor   // ModernText label
 // Classic/Label: Size: =RD_lbl_StatusBadge.Size (it already carries the factor)
@@ -318,7 +324,7 @@ RD_lbl_StatusBadge.Width: =Len(RD_lbl_StatusBadge.Text) * 9
 
 - Copy font, size and weight from the label being measured, so a theme change updates both. Font and size go on the control (size with the factor), not in the HTML.
 - Put padding on the badge container, not in the measurement.
-- Not yet live-checked: that `AutoHeight` still measures inside the hidden `RD_conv_HiddenControls` (`Visible: false`). Check the measured width in Studio before relying on it, and keep the control there only if it does.
+- Keep the control visible. Microsoft Learn says a hidden modern Text control's `AutoHeight` height does not update when its text changes ([Text modern control](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/modern-controls/modern-control-text)). Moving it into a hidden container such as `RD_conv_HiddenControls` is an option only after a live check in Studio shows the measured width still follows the text.
 
 ### Colour inline text with `fnColorToHex`
 Mixed-colour text (a required-field asterisk, an over-limit word count) is one HTML text control instead of two labels that must be aligned.

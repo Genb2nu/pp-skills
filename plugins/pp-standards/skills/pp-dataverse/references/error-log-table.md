@@ -36,4 +36,4 @@ Good: Source Type as a **local** choice (defined on `{{APP}}_Errors`, not a glob
 Bad: Source Type as a global choice shared with other tables (its name in the app changes); Source Type as free text, or options labelled `PowerApps` / `Flow`: the app writes `'Source Type ({{APP}}_Errors)'.'Power Apps'` and no longer compiles. User as a text column holding an email: the app writes a `Users` record.
 
 ### Not decided
-The schema and logical names of the table and columns, the primary name column and what fills it, who can read or delete error rows, auditing, and how long rows are kept have no standard yet. Follow Microsoft's dataverse skills and say in your reply what you chose.
+The schema and logical names of the table and columns, the primary name column (a separate text column: Error Message stays multiple lines of text) and what fills it, who can read other people's error rows or delete them, auditing, and how long rows are kept have no standard yet. Follow Microsoft's dataverse skills and say in your reply what you chose.

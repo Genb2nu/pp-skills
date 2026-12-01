@@ -14,7 +14,7 @@ The canvas tools can't do these. Ask the user, then wait for them to confirm bef
 
 | What | Why you can't | Ask the user to… | Source |
 |---|---|---|---|
-| Create the app, save it, turn on co-authoring, connect the MCP | The tools work only on an app already open in Studio | Follow Microsoft's `configure-canvas-mcp` | Microsoft's `canvas-apps` (README, `configure-canvas-mcp`) |
+| Create the app (the canvas tools' experimental blank-app start is not used), save it, turn on co-authoring, connect the MCP | The tools work only on an app already open in Studio | Follow Microsoft's `configure-canvas-mcp` | Microsoft's `canvas-apps` (README, `configure-canvas-mcp`) |
 | Add data sources, connectors and flows | The tools can't add them | Add them through the Data panel in Studio | Microsoft's `canvas-apps` (`add-data-source`) |
 | Import code components | Done in Studio only | Import them in Studio | Microsoft's `canvas-apps` (`references/YamlSyntax.md`) |
 | Set App layout to **Responsive** | Display settings are not in the YAML and no tool sets them | Settings → Display: App layout Responsive; scale to fit, lock aspect ratio and lock orientation off | Found in our builds |
@@ -41,7 +41,7 @@ The platform or the tools don't support these. Build the alternative. (YAML synt
 
 | What happens | What to do instead | Source |
 |---|---|---|
-| A component can't be inserted into a gallery or a form | Build the row from controls inside the gallery template; a repeated row is never a component (`pp-canvas-components` → *Consuming a component*) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
+| A component can't be inserted into a gallery or a form | Build the row from controls inside the gallery template; a repeated row is never a component (`pp-canvas-components` → `references/using-a-component.md`, *Deciding to build one*) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
 | Components don't support `UpdateContext` | Use `Set` inside the component (variables named `var…`, `pp-canvas-components`) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
 | Flows can't be added or run inside a component library | The component raises an event; the screen calls the flow (`pp-canvas-components`: components never call flows) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
 | A fresh sync leaves out properties set to their default value and re-sorts the rest | Compare a pushed file with a synced one by value, not by text | Found in our builds |

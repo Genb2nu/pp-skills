@@ -340,7 +340,7 @@ Color: =Coalesce(LookUp(fxStatusStyles, Status = ThisItem.Status).Text, fxTheme.
 Status: =LookUp(fxStatusStyles, Status = ctxSelectedRequest.Status).BadgeStatus
 ```
 
-When the app has a badge component (`cmp_StatusBadge`), the map also holds each status's `BadgeStatus`: the value of the component's `StatusTypes` member for that hue (`App.Formulas` cannot read an instance's `Self.StatusTypes`). Instances set `Status: =LookUp(fxStatusStyles, Status = <value>).BadgeStatus`, so the map stays the one home and the badge never needs a second status list. Leave out `BadgeStatus` when the app has no badge component. A chart by status reads its colour from the map's `Chart` column (the hue's `100` step; `pp-canvas-visuals` → `references/charts.md`); leave `Chart` out when the app has no status chart.
+When the app has a badge component (`cmp_StatusBadge`), the map also holds each status's `BadgeStatus`: the value of the component's `StatusTypes` member for that hue (`App.Formulas` cannot read an instance's `Self.StatusTypes`). Instances set `Status: =LookUp(fxStatusStyles, Status = <value>).BadgeStatus`, so the map stays the one home and the badge never needs a second status list. Leave out `BadgeStatus` when the app has no badge component. Keep `Border` only when the design's badges have a border; the hue's `50` step must then be in `fxTheme`. A chart by status reads its colour from the map's `Chart` column (the hue's `100` step; `pp-canvas-visuals` → `references/charts.md`); leave `Chart` out when the app has no status chart.
 
 Bad:
 ```powerfx

@@ -30,12 +30,12 @@ When editing an existing app, keep its existing names and component versions unl
 - Library instances set every input `describe_control` lists as Required; older components get their default `ComponentStyle` record pasted from a Studio-inserted instance, never `={}` or `=Blank()`.
 - `compile_canvas` "unexpected error" with no control named: check for a library token missing from `fxTheme`, a `={}` or `=Blank()` record input, or a table input with different columns (`ShowColumns`) ([theme.md](references/theme.md)).
 - Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string (exception: the status-to-colour map in `App.Formulas` holds the member's text, `BadgeStatus: "Success"`, because `App.Formulas` cannot read an instance's output; see [theme.md](references/theme.md)).
-- **MUST** Components stay sealed: theme, style, layout, icons, data and user-facing text come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
+- **MUST** Components stay sealed: theme, style, layout, icons, data and user-facing text come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`; fixed UI text such as titles, button labels and accessible labels from `fxAppDefaults.Strings`, data text such as a status's display name from the data); "Access app scope" stays off.
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
 - Make something a component when it repeats three times on one screen, or twice across screens — never for something inside a gallery or form row; components can't go there.
 
 ### Building a component — [references/building-a-component.md](references/building-a-component.md)
-- **MUST** Inputs `AppTheme` (Record, full default theme) and `ComponentStyle` (Record, defaults derived from `Self.AppTheme`).
+- **MUST** Inputs `AppTheme` (Record; default is a theme record with all five groups and every token the component reads — a library component: every token the library reads) and `ComponentStyle` (Record, defaults derived from `Self.AppTheme`).
 - **MUST** Components never save data, call flows or log errors; they raise events and the host acts. They never run `Download` or `Launch` either: raise an event (`OnDownloadSelect`) and the screen acts.
 - Name `cmp_PascalCase`; controls inside `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`) with no screen abbreviation, because control names are unique across the whole app.
 - Variables inside a component are set with `Set` (components don't support `UpdateContext`) and named `var` + PascalCase.

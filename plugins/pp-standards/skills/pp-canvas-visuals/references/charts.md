@@ -22,7 +22,9 @@ Token names are the example vocabulary (`pp-canvas-components` → `references/t
 ### Dashboard charts are our SVG chart components
 Every chart in an app then shares the theme, fonts, legend layout and empty state, and a fix lands in every chart at once.
 
-The chart components are app components, not part of the component library. Build each one in the app that needs it, from this file and `pp-canvas-components` → `templates/cmp_Component.pa.yaml`, or copy it from another of our apps. Keep these names.
+The chart components are app components, not part of the component library. By default, copy the team's existing chart component (from the library project or another of our apps) and adapt it; build it from this file and `pp-canvas-components` → `templates/cmp_Component.pa.yaml` only when none exists. This file gives the rules and the geometry as bullet points, not a full `cmp_PieChart` image formula. Keep these names.
+
+Every token the chart reads (the neutrals it uses, each palette colour, any status `100` step) must be in the component's default `AppTheme`, so the component compiles on its own; the template's default lacks most of them.
 
 | Component | Draws | Data shape |
 |---|---|---|
@@ -122,18 +124,20 @@ Statuses map to colours once, in `fxStatusStyles` (`pp-canvas-components` → `r
 
 The map's `Fill` is the hue's pale tint and its `Text` the darkest step; neither suits a slice or bar. Add a `Chart` column to the project's map holding the hue's `100` step (in the example vocabulary), and read it by status.
 
+The label comes from the same place: the status choice's display name (`Text(<status>)`), not a separate list of per-status strings, so adding a status means editing one map.
+
 Good:
 ```powerfx
 // fxStatusStyles row, with the chart step next to the badge colours
 {Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200, Chart: fxTheme.Colors.Success100, BadgeStatus: "Success"}
 
 // chart row
-{Label: fxAppDefaults.Strings.ChartLabels.Approved, Value: …, Color: fnColorToHex(LookUp(fxStatusStyles, Status = 'Status (Requests)'.Approved).Chart)}
+{Label: Text('Status (Requests)'.Approved), Value: …, Color: fnColorToHex(LookUp(fxStatusStyles, Status = 'Status (Requests)'.Approved).Chart)}
 ```
 
 Bad:
 ```powerfx
-// the status's colour chosen again in the chart
+// the status's label and colour chosen again in the chart
 {Label: fxAppDefaults.Strings.ChartLabels.Approved, Value: …, Color: fnColorToHex(fxTheme.Colors.Success100)}
 ```
 
@@ -224,7 +228,7 @@ Pick each size by its role and read the design's name for it; the names in the e
 | Text | Size | Scaled |
 |---|---|---|
 | title | the design's section-heading size (`HeadingMD` in the examples) | no |
-| subtitle | the design's caption size (`BodySM` in the examples) | no |
+| subtitle | the design's caption size (`Caption` in the examples) | no |
 | axis, label, legend and value text | the design's smallest size (`BodyXS`) | yes, floored at the smallest size × 0.75 |
 
 Good:
@@ -246,7 +250,7 @@ Titles sit next to the screen's own headings and must match them whatever the ch
 Good:
 ```powerfx
 titleSize: cmp_PieChart.AppTheme.Typography.Size.HeadingMD,   // section-heading size
-subSize:   cmp_PieChart.AppTheme.Typography.Size.BodySM,      // caption size
+subSize:   cmp_PieChart.AppTheme.Typography.Size.Caption,     // caption size
 ```
 
 Bad:
