@@ -17,8 +17,25 @@ Every flow reads its errors through this one child flow (`error-handling.md`). T
 
 Change the contract only together with every flow that calls it.
 
+### Calling it
+In a flow definition, `Run a Child Flow - Error - <Stage>` is a `Workflow` action. The trigger's input keys are `text_1` (Error Scopes JSON) and `text_3` (Error Placeholder Information); a wrong key passes validation but sends nothing.
+
+```json
+"Run_a_Child_Flow_-_Error_-_Get_Information": {
+  "type": "Workflow",
+  "runAfter": {},
+  "inputs": {
+    "host": { "workflowReferenceName": "<the extractor flow's workflow ID in this environment>" },
+    "body": { "text_1": "@string(result('Scope_-_Get_Information'))" },
+    "retryPolicy": { "type": "none" }
+  }
+}
+```
+
 ### How it is built
-Trigger: Power Apps (V2) with the two text inputs above (`Run a Child Flow` calls flows with this trigger). The steps:
+Trigger: Power Apps (V2) with the two text inputs above. Microsoft's `build-flow` describes child flows with a manual trigger; ours keeps the Power Apps (V2) trigger, which works with `Run a Child Flow` (found in our builds; Microsoft Learn *Create child flows* now says a child flow must use *Manually trigger a flow*, while the 2019 release notes also listed the Power Apps trigger) (*Where we differ* in `SKILL.md`). Don't change it.
+
+The extractor is the one flow that doesn't follow our frame or variable naming in full: it has no stage scopes or error scopes of its own, because it is the error handler. The steps:
 
 1. `Scope - Input Values`: `Compose - Error Scopes JSON` (the first input as text) and `Compose - Placeholder Information` (the second input, or blank when not given).
 2. Variables: `vErrorScopes` (array), `vPlaceholderInformation` (array, the default keys below), `vErrorMessages` (array), `vErrorData` (object).
@@ -45,4 +62,4 @@ Good: `[{"Key":"ErrorMessage","ValuePaths":["outputs/body/error/message","messag
 Bad: passing only `[{"Key":"RequestId", …}]`, so every row has no message.
 
 ### Building it in a new environment
-If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). Then call it from one flow and check a forced failure returns `errorinformation` with a message.
+If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. One per environment, in the same solution as the flows that call it. Microsoft Learn's known issue says to create parent and child flows directly in that solution: a flow added to a solution later may behave unexpectedly. After an import, test one `Run a Child Flow` call. Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). Then call it from one flow and check a forced failure returns `errorinformation` with a message.

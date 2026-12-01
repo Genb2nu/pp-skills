@@ -24,6 +24,7 @@ Good:
     Properties:
       BackgroundColor: =fxTheme.Colors.SpinnerBG
       SpinnerImage: =fxSpinnerImage
+      SpinnerSize: =fxAppDefaults.Layout.SpinnerSize
       Visible: =ctxShowLoading
       Width: =Parent.Width
       Height: =Parent.Height
@@ -57,9 +58,18 @@ The modal sits in a full-screen container that is the last child of the screen, 
 
 Good:
 ```yaml
+AppTheme: =fxTheme
+ComponentStyle: |-
+  =// TODO: paste cmp_Modal's default ComponentStyle record (Studio-inserted instance, then sync)
+ButtonTypeStyles: |-
+  =// TODO: paste cmp_Modal's default ButtonTypeStyles table (Studio-inserted instance, then sync)
 Title: =ctxConfirmationModalDetails.ModalTitle
+Subtitle: =""
 Buttons: =ctxConfirmationModalDetails.Buttons
+EnableCloseIcon: =false
+EnableCloseFromSelectingOverlay: =false
 ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)
+BodyContentHeight: =XX_lbl_ConfirmationBody.Height
 Width: =XX_con_ConfirmationModal.Width
 Height: =XX_con_ConfirmationModal.Height
 Events: |-
@@ -97,12 +107,14 @@ Good:
     ComponentLibraryUniqueName: "{{PREFIX}}_<componentlibraryname>"
     Properties:
       AppTheme: =fxTheme
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
 ```
 
 Bad:
 ```yaml
       AppTheme: |-
-        ={ Colors: { Primary100: ColorValue("#0F6CBD"), … } }
+        ={ Colors: { Primary100: ColorValue("#336699"), … } }
 ```
 
 ### **MUST** Set every input an instance relies on — an omitted input is blank, not its default
@@ -115,6 +127,8 @@ Good:
     ComponentName: cmp_PieChart
     Properties:
       AppTheme: =fxTheme
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
       ShowLegend: =true
       ShowLabels: =true
       Animate: =true
@@ -132,6 +146,17 @@ Bad:
 
 After the first push, sync and search the instance YAML for `: =` with nothing after it; decide for each hit whether blank is safe.
 
+### A component instance in an auto-layout container sets `LayoutMinWidth: =0` and `LayoutMinHeight: =0`
+Why: a component instance's default minimum is 640 × 640, so in an auto-layout container it never shrinks below that and overflows on phone.
+
+Good:
+```yaml
+      LayoutMinWidth: =0
+      LayoutMinHeight: =0
+```
+
+Bad: both left out, so the instance keeps its 640 × 640 minimum.
+
 ### Set enum inputs from the instance's own enum output
 Self-referencing the enum keeps the value valid when the component changes, and reads clearly.
 
@@ -140,6 +165,8 @@ Good:
 ButtonType: =Self.ButtonTypes.PrimaryFilled
 IconPlacement: =Self.IconPlacementTypes.Left
 ```
+
+Live-check: two instances on one screen setting an input from their own enum output (Microsoft Learn lists a circular-reference warning for input-from-output bindings across instances); switch to `fxEnum` members if Studio warns.
 
 Bad:
 ```powerfx

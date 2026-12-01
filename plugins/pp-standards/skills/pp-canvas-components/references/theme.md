@@ -130,7 +130,7 @@ Aliases name a purpose and point at a ramp value. Prefer the alias where one exi
 | `ModalBG` | the semi-transparent overlay behind a modal |
 | `SpinnerBG` | the semi-transparent overlay behind the loading spinner |
 
-`ModalBG` and `SpinnerBG` are the only `RGBA` values in the theme, because they need alpha.
+`ModalBG` and `SpinnerBG` are the only `RGBA` values in the theme, because they need alpha. A fully transparent fill or border is `Color.Transparent`, not a theme token.
 
 ---
 
@@ -212,7 +212,7 @@ Tokens that start with a digit are written in single quotes: `fxTheme.Spacing.'2
 ## Rules
 
 ### **MUST** No colour literals in screen or control properties — colours come from `fxTheme`
-A literal is invisible to a theme change: the next rebrand misses it and the screen drifts. `RGBA(...)`, `ColorValue(...)`, hex strings and named colours (`Color.White`, `Color.Blue`) are all literals. `Color.Transparent` is allowed because it means "no colour".
+A literal is invisible to a theme change: the next rebrand misses it and the screen drifts. `RGBA(...)`, `ColorValue(...)`, hex strings and named colours (`Color.White`, `Color.Blue`) are all literals. `Color.Transparent` is allowed because it is a platform constant meaning "no colour", not a palette colour; never add a `Transparent` token to `fxTheme`.
 
 Good:
 ```powerfx
@@ -307,7 +307,7 @@ HtmlText: =$"<span style='color:{fnColorToHex(fxTheme.Colors.Link)}'>{ThisItem.U
 
 Bad:
 ```powerfx
-HtmlText: =$"<span style='color:#0F6CBD'>{ThisItem.Url}</span>"
+HtmlText: =$"<span style='color:#336699'>{ThisItem.Url}</span>"
 ```
 
 ### Use status ramps only for status
@@ -330,13 +330,17 @@ When more than one control shows a status (a badge in every gallery row, a detai
 ```powerfx
 // App.Formulas: the project's own map, one row per status
 fxStatusStyles = Table(
-    {Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200},
-    {Status: 'Status (Requests)'.Rejected, Fill: fxTheme.Colors.Error10,   Border: fxTheme.Colors.Error50,   Text: fxTheme.Colors.Error200}
+    {Status: 'Status (Requests)'.Approved, Fill: fxTheme.Colors.Success10, Border: fxTheme.Colors.Success50, Text: fxTheme.Colors.Success200, Chart: fxTheme.Colors.Success100, BadgeStatus: "Success"},
+    {Status: 'Status (Requests)'.Rejected, Fill: fxTheme.Colors.Error10,   Border: fxTheme.Colors.Error50,   Text: fxTheme.Colors.Error200,   Chart: fxTheme.Colors.Error100,   BadgeStatus: "Error"}
 );
 // badge in a gallery row
 Fill:  =Coalesce(LookUp(fxStatusStyles, Status = ThisItem.Status).Fill, fxTheme.Colors.Neutral20)
 Color: =Coalesce(LookUp(fxStatusStyles, Status = ThisItem.Status).Text, fxTheme.Colors.Neutral200)
+// a cmp_StatusBadge instance outside a gallery
+Status: =LookUp(fxStatusStyles, Status = ctxSelectedRequest.Status).BadgeStatus
 ```
+
+When the app has a badge component (`cmp_StatusBadge`), the map also holds each status's `BadgeStatus`: the value of the component's `StatusTypes` member for that hue (`App.Formulas` cannot read an instance's `Self.StatusTypes`). Instances set `Status: =LookUp(fxStatusStyles, Status = <value>).BadgeStatus`, so the map stays the one home and the badge never needs a second status list. Leave out `BadgeStatus` when the app has no badge component. Keep `Border` only when the design's badges have a border; the hue's `50` step must then be in `fxTheme`. A chart by status reads its colour from the map's `Chart` column (the hue's `100` step; `pp-canvas-visuals` → `references/charts.md`); leave `Chart` out when the app has no status chart.
 
 Bad:
 ```powerfx
@@ -354,7 +358,7 @@ A value that is not in the theme today will be needed again tomorrow. Add it onc
 Good:
 ```powerfx
 // fxTheme.Colors
-Highlight: ColorValue("#FFF4CE"),
+Highlight: ColorValue("#FFF4CE"),   // DESIGN: value from the project's design system (placeholder here)
 // screen
 Fill: =fxTheme.Colors.Highlight
 ```
@@ -365,6 +369,6 @@ Bad:
 Fill: =ColorValue("#FFF4CE")
 ```
 
-A new status colour gets a full status ramp, `<Status>10`, `50`, `100` and `200`, used in the same pairs as the other status ramps. First check whether an existing ramp fits (`Warning` for on hold, `Neutral` for inactive); add a new ramp only when none does. A project-specific ramp goes in the project's `fxTheme` and in the defaults of the project's own components, never in the library. Add the new status to the status-to-colour map (see "Use status ramps only for status"), and to the project's `fxEnum` if it is not a Dataverse choice.
+A new status colour gets the status steps the app uses, in the same roles as the other status ramps (`10` fill, `50` border or icon, `100` the colour, `200` text in the example vocabulary). Its values come from the project's design system; if the design has no colour for this status, ask the design owner — never pick hex values. First check whether an existing ramp fits (`Warning` for on hold, `Neutral` for inactive); add a new ramp only when none does. A project-specific ramp goes in the project's `fxTheme` and in the defaults of the project's own components, never in the library. Add the new status to the status-to-colour map (see "Use status ramps only for status"), and to the project's `fxEnum` if it is not a Dataverse choice. If the app has `cmp_StatusBadge`, add the hue to its `StatusTypes` output, its colour `Switch` and its default `AppTheme`.
 
 When a token is added to the standard theme or a standard value changes, update the library components' default `AppTheme` records in the same change. `fxSVG` icons hold only the `#000000` placeholder fill, so they never need updating.

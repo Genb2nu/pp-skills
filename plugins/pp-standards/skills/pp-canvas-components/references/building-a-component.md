@@ -20,7 +20,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 ## Components stay sealed
 
 ### **MUST** Everything a component needs comes in through its inputs; "Access app scope" stays off
-Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`.
+Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`. Text comes in through Text inputs too. Fixed UI text (titles, button labels, accessible labels) comes from `fxAppDefaults.Strings`: the input's default is an English placeholder for the library editor, and every instance passes the string. Data text (a status's display name, a record title) comes from the data.
 
 Why: the same component then works on any screen, in any app, and can move into the component library without rework. What a component can and cannot reach is Microsoft's platform behaviour — see [Canvas component overview: Scope](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#scope) (library components can never use app scope).
 
@@ -196,8 +196,8 @@ SeriesConfig:
 
 ## Standard inputs: AppTheme and ComponentStyle
 
-### **MUST** Every component has an `AppTheme` input (Record) whose default is the full theme record
-Components stay sealed (see above), so the theme is passed in. The default must be the full record so the component renders correctly in the library editor, where no app theme exists. Keep the first-line comment telling the consumer what to pass.
+### **MUST** Every component has an `AppTheme` input (Record) whose default is a theme record with all five groups and every token the component reads
+Components stay sealed (see above), so the theme is passed in. The default is a theme record with all five groups and every token the component reads (a library component: every token the library reads), so the component renders correctly in the library editor, where no app theme exists. Keep the first-line comment telling the consumer what to pass.
 
 Good:
 ```yaml
@@ -208,11 +208,12 @@ AppTheme:
   DataType: Record
   Default: |-
     =//Replace with fxTheme (defined in App.Formulas)
-    // A copy of the project's fxTheme at Phone scale (the library's tokens for a library component); values here are placeholders.
+    // The project's fxTheme at Phone scale: all five groups and every token the component reads (a library component:
+    // every token the library reads); values here are placeholders.
     {
         Colors: { /* … the project's colour tokens, as in fxTheme … */ },
         Typography: { FontFamily: Font.'Segoe UI', Size: { /* … */ } },
-        BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+        BorderRadius: { S: 4, M: 8, L: 16, XL: 24, Button: 8, Component: 8, Card: 16 },
         Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
         Other: { PxToPtConversionFactor: 0.75, BorderWidth: 2 }
     }
@@ -245,7 +246,7 @@ ComponentStyle:
         TextFont: Self.AppTheme.Typography.FontFamily,
         TextFontSize: Self.AppTheme.Typography.Size.BodyMD,
         Fill: Self.AppTheme.Colors.Neutral00,
-        BorderRadius: Self.AppTheme.BorderRadius.M,
+        BorderRadius: Self.AppTheme.BorderRadius.Card,
         Padding: { Top: Self.AppTheme.Spacing.L, Left: Self.AppTheme.Spacing.L,
                    Bottom: Self.AppTheme.Spacing.L, Right: Self.AppTheme.Spacing.L }
     }
@@ -258,7 +259,7 @@ Default: |-
 ```
 
 ### Read `ComponentStyle` with a theme-token fallback
-Consumers pass partial records; a missing field would otherwise render as blank. The fallback is always a theme token, never a literal.
+Consumers pass partial records; a missing field would otherwise render as blank. The fallback is always a theme token, never a literal. A Coalesce fallback is the same expression as that field's default, so an instance that leaves `ComponentStyle` unset looks like the default (`If(cmp_<Name>.IsMobileLayout, …)` when the default reads `Self.IsMobileLayout`).
 
 Good:
 ```powerfx
@@ -296,6 +297,8 @@ Button:  { Width: Self.AppTheme.Spacing.'3XL' * 5 },
 TapArea: Self.AppTheme.Spacing.'3XL' * 2.75          // 44 x fxDesignScale
 ```
 
+`* 2.75` gives 44 only when the design's `'3XL'` is 16; if it is not, use `<that step> * 44 / 16`.
+
 Bad:
 ```powerfx
 Icon:   { Size: 32 },
@@ -322,7 +325,7 @@ Height: =240      # error message gets clipped
 
 The consumer then sets `Height: =Self.ComponentHeight` on the instance. A component whose width depends on its content (a badge that hugs its text) outputs `ComponentWidth` the same way; the instance sets `Width: =Self.ComponentWidth`.
 
-The container whose height feeds `ComponentHeight` centres its children on the cross axis, never stretches them (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
+In a horizontal container whose height feeds `ComponentHeight`, children use `AlignInContainer.Start` or `Center`, never `Stretch`. In a vertical container the cross axis is the width, so `Stretch` is fine (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
 
 ### Compute `ComponentHeight` and "has data" outputs from the input, never from a gallery
 Microsoft's skill forbids driving a height or an empty state from a gallery's `AllItems` / `AllItemsCount` (`references/CreateGalleryLayout.md`, `QACHK-HIDDEN-BOUNDED-LIST`; `references/LayoutGuide.md`). Inside a component, count the input table: `CountRows(Self.Items)` or `CountRows(Filter(Self.Items, …))`.
@@ -371,8 +374,8 @@ ButtonsTable: =ForAll(Sequence(CountRows(Self.Buttons)), /* … */)
 
 Keep `*_Internal` tables narrow:
 - build one only from the component's inputs;
-- read it only inside the same component, through `Self.<Name>_Internal`;
-- never reference one output from another by component name (`cmp_ItemList.Items_Internal`): that broke the compile of every instance in the app, with misleading errors.
+- read it only inside the same component: `Self.<Name>_Internal` in the component's own properties, `cmp_<Name>.<Name>_Internal` in its child controls (a gallery's `Items`);
+- never reference one output from another output's formula by component name (`cmp_ItemList.Items_Internal` in another output): that broke the compile of every instance in the app, with misleading errors.
 
 An output `Table` has no declared schema. When you write the component as YAML, compile before relying on an `*_Internal` table; if it does not compile cleanly, compute the table where it is used (the gallery's `Items`) instead.
 

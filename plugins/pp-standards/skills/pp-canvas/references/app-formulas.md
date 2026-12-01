@@ -55,11 +55,16 @@ The standard formulas read things outside `App.Formulas`:
 | the logo image in Media | `fxAppDefaults.App.Logo`, the splash |
 | `scr_Splash`, `scr_Home` (every app); `scr_NonAuthorized` with Security roles; `scr_Maintenance` with Maintenance (`AGENTS.md` → *Design*) | `StartScreen`, the splash routing, `fxMenuItems` |
 
+`Users` has no placeholder: it always exists in Dataverse, and `fxUser` is read by the splash and every error log. If it is not in the app yet, ask the user to add it as a data source before you paste `App.Formulas`.
+
 `scr_Splash` and `scr_Home` are always built; `scr_NonAuthorized` and `scr_Maintenance` only with their pattern; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
 - no-access image not supplied yet (Security roles): an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
+- config table missing: a stand-in record with Key and only the columns this app's patterns read, `fxConfig = { Key: fxAppDefaults.EnvironmentVariables.ConfigKey }; // TODO: create {{APP}}_Configs, then restore the LookUp` (add `'Maintenance Mode': false` with Maintenance);
+- Errors table missing: `fnPatchError`, `fnPatchErrorFromErrorsObject` and `App.OnError` keep their shape and `Collect` into a collection `colErrorLog` with the same column names instead of `{{APP}}_Errors`, each with `// TODO: add {{APP}}_Errors, then write to it again`; say in your reply that errors are kept only for the session until the table exists;
+- roles flow missing (Security roles): in `SS_btn_Initialize`, replace the flow call with an empty `colUserRoles`, `ClearCollect(colUserRoles, Filter(Table({ Name: "", Role: GUID() }), false)); // TODO: replace with the {{ORG}}_Util_GetSecurityRolesforUser call`; say in your reply that until then every user is routed to `scr_NonAuthorized`;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;
-- an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start it from the template; one it doesn't have: leave out its menu row and route.
+- an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start `scr_Maintenance` from its template, `scr_FAQ` from the feature-screen skeleton; one it doesn't have: leave out its menu row and route.
 
 Bad: leaving out `scr_NonAuthorized` in an app with Security roles, or building it in one without; a `scr_NonAuthorized` that reads a table or `fxConfig`; building `scr_Maintenance` for a project without maintenance mode; or pasting formulas that reference a table that isn't in the app and reporting "set up".
 
@@ -175,7 +180,7 @@ fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
 fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
 ```
 - Match on object ID, never on email: email changes, object ID does not.
-- `colUserRoles` is filled by the splash screen from the roles utility flow. The app checker reports `CollectingReadOnlyTable` on that `ClearCollect` and suggests a named formula; a named formula cannot call a flow, so we accept the warning.
+- `colUserRoles` is filled by the splash screen from the roles utility flow. The app checker reports `CollectingReadOnlyTable` on that `ClearCollect` and suggests a named formula; a named formula cannot call a flow, so we accept the warning. The same warning on a sample-data loader (`error-handling.md`, *Sample data*) is accepted too, until the real table replaces it.
 - Screens test the flags, never `colUserRoles` directly.
 
 ---
@@ -224,7 +229,7 @@ fxCurrentUserMenuItems = ShowColumns(Filter(fxMenuItems, IsVisible), MenuName, M
 One home per pattern. Remember that Power Fx string escaping applies before the regex sees it.
 
 ```powerfx
-fxRegex = { Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*" };
+fxRegex = { Word: "[^\r\n\t\s/.,]+[\r\n\t\s/.,]*" };
 ```
 
 ---
@@ -248,7 +253,7 @@ Use `$"…{expression}…"` interpolation instead of `&` chains for readable tex
 |---|---|
 | `StartScreen` | `scr_Splash` |
 | `ConfirmExit` | `true`, with `ConfirmExitMessage` from `fxAppDefaults.Strings`. Deliberately always on: the dirty flag is a screen-scoped `ctxIsDirty`, which `App.ConfirmExit` cannot read, so we accept the prompt on every exit |
-| `MinScreenWidth` / `MinScreenHeight` | `360` / `360` |
+| `MinScreenWidth` / `MinScreenHeight` | `360 * fxDesignScale` / `360 * fxDesignScale` (the app's coordinates, doubled in a Phone-layout app) |
 | Display settings | Scale to fit **off**, lock aspect ratio **off**, lock orientation **off** |
 | `OnError` | see `error-handling.md` |
 

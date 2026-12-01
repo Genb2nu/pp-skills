@@ -4,14 +4,20 @@
 #     rename the "Component" part of conv_ComponentContent, lbl_ComponentTitle ... to the component's stem.
 #   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
 #   - The component never saves data, calls flows or logs errors: it raises events.
-#   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
+#   - Read every ComponentStyle field with Coalesce(cmp_Component.ComponentStyle.X, <theme token>) in child controls
+#     (Self.X only in the component's own property formulas and custom-property defaults). The fallback is the same
+#     expression as that field's default, so an instance that leaves ComponentStyle unset looks like the default.
 #   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Fixed sizes (icon size, button width) are ComponentStyle defaults derived from Self.AppTheme tokens, never literals:
 #     the fxTheme the host passes already carries fxDesignScale.
-#   - Text controls get AccessibleLabel: =Self.Text where describe_control lists AccessibleLabel; Classic/Button does not
-#     (setting it fails the compile), so its Text is the label. Classic controls multiply Size by PxToPtConversionFactor;
-#     modern controls do not.
+#   - Every control that shows content or takes input gets AccessibleLabel (Microsoft's QAChecks.md Check 18), except
+#     Classic/Button, where setting it fails the compile, so its Text is the label. Selectable controls get TabIndex: =0
+#     and a tap target of at least 44 x 44 at Tablet scale (Check 42): '3XL' * 2.75 when the design's '3XL' is 16,
+#     otherwise <that step> * 44 / 16. Classic controls multiply Size by PxToPtConversionFactor; modern controls do not.
+#   - Text comes in through Text inputs. Fixed UI text (titles, button labels, accessible labels): the English default is
+#     for the library editor, and every instance passes a string from fxAppDefaults.Strings. Data text (a status's
+#     display name, a record title) comes from the data.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 #   - "# DESIGN:" (YAML) and "// DESIGN:" (in formulas) mark the project's look: the default theme values and the
 #     card and button look come from the project's design system; the values here are placeholders.
@@ -31,8 +37,8 @@ ComponentDefinitions:
         DataType: Record
         Default: |-
           =//Replace with fxTheme (defined in App.Formulas)
-          // DESIGN: paste the project's fxTheme here at Phone scale (the library's tokens for a library component),
-          // so the component renders in the library editor. The colours below are a made-up example, not a palette to copy.
+          // DESIGN: the project's fxTheme at Phone scale with all five groups and every token the component reads (a library
+          // component: every token the library reads), so the component renders in the library editor. The colours below are a made-up example, not a palette to copy.
           // Keep it in step with fxTheme when tokens are added or changed.
           {
               Colors: {
@@ -48,7 +54,7 @@ ComponentDefinitions:
                       Button: 28, Caption: 24, Link: 28, Email: 28
                   }
               },
-              BorderRadius: { S: 4, M: 8, L: 16, XL: 24 },
+              BorderRadius: { S: 4, M: 8, L: 16, XL: 24, Button: 8, Component: 8, Card: 16 },
               Spacing: { '2XS': 2, XS: 4, S: 8, M: 12, L: 16, XL: 20, '2XL': 24, '3XL': 32 },
               Other: { PxToPtConversionFactor: 0.75, BorderWidth: 2 }
           }
@@ -83,7 +89,7 @@ ComponentDefinitions:
               TextFont: Self.AppTheme.Typography.FontFamily,
               Fill: Self.AppTheme.Colors.Neutral00,
               BorderColor: Self.AppTheme.Colors.Neutral40,
-              BorderRadius: Self.AppTheme.BorderRadius.M,
+              BorderRadius: Self.AppTheme.BorderRadius.Card,
               Gap: Self.AppTheme.Spacing.S,
               Padding: {
                   Top: Self.AppTheme.Spacing.L,
@@ -102,8 +108,8 @@ ComponentDefinitions:
               Button: {
                   FontSize: Self.AppTheme.Typography.Size.Button,
                   Width: Self.AppTheme.Spacing.'3XL' * 5,
-                  Height: Self.AppTheme.Typography.Size.Button + Self.AppTheme.Spacing.M * 2,
-                  BorderRadius: Self.AppTheme.BorderRadius.M,
+                  Height: Self.AppTheme.Spacing.'3XL' * 2.75,   // tap target: 44 x fxDesignScale
+                  BorderRadius: Self.AppTheme.BorderRadius.Button,
                   Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
                   TextColor: { Normal: Self.AppTheme.Colors.Neutral00, Pressed: Self.AppTheme.Colors.Neutral00, Disabled: Self.AppTheme.Colors.Neutral120 }
               }
@@ -119,7 +125,7 @@ ComponentDefinitions:
         DisplayName: On Button Select
         Description: Raised when an action button is selected. EventParameter is that button's EventParameter; switch on fxEnum values.
         ReturnType: None
-        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, fnSaveThing(ctxSelectedThing), fxEnum.ModalActions.Cancel, false)
+        Default: =//e.g. Switch(EventParameter, fxEnum.ModalActions.Confirm, fnSaveThing(ctxThing), fxEnum.ModalActions.Cancel, false)
         Parameters:
           - EventParameter:
               Description: EventParameter of the selected button, from the Buttons input.
@@ -131,6 +137,12 @@ ComponentDefinitions:
         Description: Raised when the open icon in the card header is selected.
         ReturnType: None
         Default: =//e.g. Navigate(scr_RequestDetails, ScreenTransition.None)
+      OpenAccessibleLabel:
+        PropertyKind: Input
+        DisplayName: Open Accessible Label
+        Description: Screen-reader name of the open icon. Pass a string from fxAppDefaults.Strings.
+        DataType: Text
+        Default: ="Open"
       Title:
         PropertyKind: Input
         DisplayName: Title
@@ -144,7 +156,7 @@ ComponentDefinitions:
       Fill: =Color.Transparent
       Height: =Self.ComponentHeight
       OnReset: =Set(varIsClosed, false)
-      Width: =640
+      Width: =Self.AppTheme.Spacing.'3XL' * 20   # default canvas width (640 with the default Phone-scale theme); every instance sets its own Width
     Children:
       - conv_ComponentContent:
           Control: GroupContainer
@@ -155,6 +167,8 @@ ComponentDefinitions:
             X: =0
             Y: =0
             Width: =Parent.Width
+            LayoutMinWidth: =0
+            LayoutMinHeight: =0
             Height: |-
               =Self.PaddingTop + conh_ComponentHeader.Height
                   + If(galh_ComponentButtons.Visible, Self.LayoutGap + galh_ComponentButtons.Height, 0)
@@ -165,10 +179,10 @@ ComponentDefinitions:
             BorderColor: =Coalesce(cmp_Component.ComponentStyle.BorderColor, cmp_Component.AppTheme.Colors.Neutral40)
             BorderThickness: =cmp_Component.AppTheme.Other.BorderWidth   # DESIGN: border width token, or 0 with a shadow when the design's cards use one
             PaddingTop: =Coalesce(cmp_Component.ComponentStyle.Padding.Top, cmp_Component.AppTheme.Spacing.L)
-            PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, cmp_Component.AppTheme.Spacing.L)
+            PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, If(cmp_Component.IsMobileLayout, cmp_Component.AppTheme.Spacing.L, cmp_Component.AppTheme.Spacing.'2XL'))
             PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)
-            PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, cmp_Component.AppTheme.Spacing.L)
-            RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+            PaddingRight: =Coalesce(cmp_Component.ComponentStyle.Padding.Right, If(cmp_Component.IsMobileLayout, cmp_Component.AppTheme.Spacing.L, cmp_Component.AppTheme.Spacing.'2XL'))
+            RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.BorderRadius, cmp_Component.AppTheme.BorderRadius.Card)
             RadiusTopRight: =Self.RadiusTopLeft
             RadiusBottomLeft: =Self.RadiusTopLeft
             RadiusBottomRight: =Self.RadiusTopLeft
@@ -180,6 +194,8 @@ ComponentDefinitions:
                   DropShadow: =DropShadow.None
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
+                  LayoutMinWidth: =0
+                  LayoutMinHeight: =0
                   Height: =Max(lbl_ComponentTitle.Height, ico_ComponentOpen.Height)
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutAlignItems: =LayoutAlignItems.Center
@@ -201,18 +217,27 @@ ComponentDefinitions:
                       Properties:
                         Icon: =Icon.ChevronRight
                         Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
-                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')
+                        AccessibleLabel: =cmp_Component.OpenAccessibleLabel
+                        TabIndex: =0
+                        FillPortions: =0
+                        # Tap target 44 x fxDesignScale; padding keeps the glyph at the icon size.
+                        Width: =cmp_Component.AppTheme.Spacing.'3XL' * 2.75
                         Height: =Self.Width
+                        PaddingTop: =(Self.Width - Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')) / 2
+                        PaddingBottom: =Self.PaddingTop
+                        PaddingLeft: =Self.PaddingTop
+                        PaddingRight: =Self.PaddingTop
                         OnSelect: =cmp_Component.OnSelect()
             - galh_ComponentButtons:
                 Control: Gallery
                 Variant: Horizontal
                 Properties:
                   Items: =cmp_Component.Buttons
+                  AccessibleLabel: =cmp_Component.Title
                   Visible: =!IsEmpty(cmp_Component.Buttons)
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
-                  Height: =Coalesce(cmp_Component.ComponentStyle.Button.Height, cmp_Component.AppTheme.Typography.Size.Button + cmp_Component.AppTheme.Spacing.M * 2)
+                  Height: =Coalesce(cmp_Component.ComponentStyle.Button.Height, cmp_Component.AppTheme.Spacing.'3XL' * 2.75)
                   ShowScrollbar: =false
                   TemplatePadding: =0
                   TemplateSize: |-
@@ -246,7 +271,7 @@ ComponentDefinitions:
                         DisabledColor: =Coalesce(cmp_Component.ComponentStyle.Button.TextColor.Disabled, cmp_Component.AppTheme.Colors.Neutral120)
                         BorderColor: =Color.Transparent
                         BorderThickness: =0
-                        RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.Button.BorderRadius, cmp_Component.AppTheme.BorderRadius.M)
+                        RadiusTopLeft: =Coalesce(cmp_Component.ComponentStyle.Button.BorderRadius, cmp_Component.AppTheme.BorderRadius.Button)
                         RadiusTopRight: =Self.RadiusTopLeft
                         RadiusBottomLeft: =Self.RadiusTopLeft
                         RadiusBottomRight: =Self.RadiusTopLeft

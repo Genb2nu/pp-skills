@@ -22,9 +22,10 @@ Decide this first. It depends on how often the visual is used, not on how comple
 | **In more than one app** | A component in the component library: `cmp_Stepper` | Same parameters as an app component, plus the full contract (real descriptions, defaults, an `EmptyText` input) |
 
 - Never paste the same SVG formula onto several screens; the second copy is the signal to make a component.
+- Exception: a visual repeated in gallery or form rows can't be a component (components can't be placed there; see `pp-canvas-components`). Build it in the gallery template, with its colours from one map in `App.Formulas` (for a status: `fxStatusStyles`, `pp-canvas-components` → `references/theme.md`).
 - The icon set always lives in `fxSVG` at app level. Screens use it directly; components receive the icon as a parameter.
 - The component contract (inputs, outputs, events, naming) is in `pp-canvas-components`.
-- Exception: the chart components are app components, built in each app that needs them (see [references/charts.md](references/charts.md)), not taken from the component library.
+- Exception: dashboard charts are always our chart components, even when used once. They are app components, copied from another of our apps or built in each app that needs them (see [references/charts.md](references/charts.md)), not taken from the component library.
 
 ## Must-follow rules
 
@@ -40,31 +41,31 @@ Decide this first. It depends on how often the visual is used, not on how comple
 ### Icons — [references/svg-icons.md](references/svg-icons.md)
 - Icons live in `fxSVG` in `App.Formulas`, one member per icon, named for meaning (`Search`, `Save`), never for colour.
 - **MUST** Recolour at the point of use: `fnOverrideSVGColor(fxSVG.Save, fxTheme.Colors.Primary100)`. No colour-variant members.
-- One icon set per app, from the design (default: Fluent UI System Icons, 20px regular, `viewBox='0 0 20 20'`), with a single placeholder fill. For the default set, get and convert icons with `scripts/fluent_icon.py` in this skill's folder: `python <skill folder>/scripts/fluent_icon.py "<icon name>"`.
+- One icon set per app, from the design (default: Fluent UI System Icons, 20px regular, `viewBox='0 0 20 20'`), with a single placeholder fill. For the default set, first check `fxSVG` (the starter has `Home`, `Help`, `Dismiss`), then get and convert missing icons with `scripts/fluent_icon.py` in this skill's folder: `python <skill folder>/scripts/fluent_icon.py "<icon name>"`.
 - Component icon inputs accept a built-in icon name, an SVG data URI or an app image; the caller recolours. The component's default icon is a recognisable icon in a neutral fill, never a plain shape.
 - Icon images are square (`Height: =Self.Width`). On screens they are the design's icon size, default 16 × `fxDesignScale`, read from the spacing token that holds it (`'3XL'` in the example scale); inside a component, the `ComponentStyle.Icon.Size` field (default: that token from `Self.AppTheme`), read with `Coalesce` as in the component template.
 - An icon the user taps keeps its drawing at that size but sits in a tap area of at least `44 * fxDesignScale` in each dimension (Microsoft's `references/LayoutPolicies.md`, "TouchTarget44"), with `TabIndex: =0` and an `AccessibleLabel`. Decorative icons have `TabIndex: =-1` and `AccessibleLabel: =""`; the accessibility checker flags them and we accept it.
 
 ### Charts — [references/charts.md](references/charts.md)
-- Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`. They are not in the component library: build them in the app from the chart reference and the `pp-canvas-components` component template, or copy them from another of our apps.
+- Dashboard charts are our SVG chart components: `cmp_PieChart` (pie and donut), `cmp_GroupedBarChart`, `cmp_StackedBarChart`. Use one even for a single chart. They are not in the component library: copy them from another of our apps by default, and build them from the chart reference and the `pp-canvas-components` component template only when none exists.
 - One component per chart type; variants (axis range, donut, labels) are inputs, never copied components.
 - Data in through table inputs (`ChartData`, `Labels`, `SeriesConfig`); the screen prepares data and passes series colours from `fxTheme`. `Table` input defaults are literal rows; theme colours fill blanks inside the drawing formula.
 - **MUST** Chart instances set every input they rely on (`ShowLegend`, `ShowLabels` …) and `LayoutMinWidth: =0`, `LayoutMinHeight: =0`; otherwise the inputs are blank and the instance keeps a 640 × 640 minimum.
 - Chart chrome (background, text, grid) comes from the component's `AppTheme`, not a `"Light"`/`"Dark"` switch with literal hex.
-- Scale axis, label, legend and value text from a base size with `Min(vbW / BaseW, vbH / BaseH)` and floor every text size. Size by role, not by token name: the title is the design's section-heading size and the subtitle its caption size, both unscaled; labels and legend start from the smallest size, floored at the smallest size × 0.75.
+- Scale axis, label, legend and value text from a base size with `Min(vbW / BaseW, vbH / BaseH)` (base and chart geometry in theme units) and floor every text size. Size by role, not by token name: the title is the design's section-heading size and the subtitle its caption size, both unscaled; labels and legend start from the smallest size, floored at the smallest size × 0.75.
 - Numbers in chart text use a fixed format with the project's locale tag (default `en-US`): `Text(v, "[$-en-US]#,##0")`.
 - Bars: grouped bars share the slot width; stacked bars are wider; `TopPad` leaves room for the top axis value; `EnableRoundedBars` rounds only the top corners, with a path.
 - Empty data draws "No data" or an empty ring with a zero legend — never a blank box.
 
 ### Progress bars, badges, separators, spinners and HTML text — [references/generated-graphics.md](references/generated-graphics.md)
 - Progress bars for values in tables and dashboards are an SVG track plus a clamped fill (`frac` between 0 and 1); ends and label position per the design (default: rounded ends, label above).
-- Progress through the steps of a form or wizard is a stepper, not an SVG bar: the library's `cmp_Stepper` in a library project (see `pp-canvas-components`), otherwise the project's stepper.
+- Progress through the steps of a form or wizard is a stepper, not an SVG bar: the library's `cmp_Stepper` in a library project (see `pp-canvas-components`), otherwise the project's stepper. If the project has neither, build the stepper to the design, or ask for it; never an SVG bar. Tell the user you used a stepper instead of the bar they asked for, and why.
 - Do not show 100% until the work is actually complete.
 - Status badges are a container and label, shaped per the design (default pill, radius `Height / 2`), with the hue's light tint as fill and, as text, the darkest step of the same hue the design gives; the pair must reach 4.5:1 contrast, otherwise ask the design owner.
 - Gradient separators and gradient borders are an HTML text control; plain dividers are a rectangle with a theme fill.
 - The loading spinner is one animated SVG named formula, `fxSpinnerImage`, coloured from the theme. Screens pass it to the overlay component; the splash shows it directly.
 - **MUST** HTML text control `Size` is a theme size times `fxTheme.Other.PxToPtConversionFactor`.
-- Need the rendered width of text? Measure it with a hidden HTML text control; never guess from character count.
+- Need the rendered width of text? Measure it with a transparent HTML text control outside the layout flow; never guess from character count.
 - Replay an SVG animation by changing a comment in the SVG (`"<!--r" & ctxProgressReplay & "-->"`).
 
 ## When there is no control for it
@@ -99,6 +100,7 @@ Climb one rung at a time and stop at the first that works. Rung 4 is the most co
 | High-level controls are "easy to miss and expensive to reinvent with primitives"; charts are styled with `ItemColorSet` (`references/ControlGuide.md`) | Dashboard charts use our SVG chart components so every chart shares the theme, legend layout and empty state; the screen passes series colours from `fxTheme` |
 | Status badges use `ModernBadge` with `ThemeColor: =BadgeColor.Success` (`references/ControlGuide.md`); building a badge from primitives without checking the control inventory is listed as an anti-pattern (`references/DesignGuide.md`) | Status badges are a container and label (shape per the design) coloured from our `fxTheme` status tokens, so they match the rest of the app |
 | Progress is a `ModernProgressBar` (`BasePaletteColor`, `FillColor`, `TrackColor`, and shape and thickness enums), and building one from primitives without checking the control inventory is an anti-pattern (`references/ControlGuide.md`, `references/DesignGuide.md`) | Progress bars for values in tables and dashboards are SVG with a theme-coloured track and fill, so they follow the theme, keep their label and shape at any row height, show completion and can replay their animation. Wizard progress is a stepper (`cmp_Stepper` in a library project) |
-| Purely decorative controls are not labelled (`references/QAChecks.md`, Check 18 exception); the canvas tools' accessibility checker (`get_accessibility_errors`) still reports them | We keep `TabIndex: =-1` on charts, progress bars and gauges, `TabIndex: =-1` with `AccessibleLabel: =""` on decorative images, icons and rectangles, `TabIndex: =-1` on a modal's tap-to-close overlay (keyboard users close the modal with its X), and `TabIndex: =-1` on a spinner image (labelled `fxAppDefaults.Strings.Loading`). The checker reports `TabIndexShouldBeDefinedForInteractiveControl` and `AccessibleLabelNeeded` on these; we accept those results and do not count them as failures. Every other checker result is fixed |
+| Size a badge or status pill with `FillPortions: =0` and a fixed `Width` (or `LayoutMinWidth`) that fits the longest value it can display (`references/LayoutGuide.md`, "Give labelled controls room for their longest value") | Status badges hug their text: the width is measured with a transparent HTML text control (`references/generated-graphics.md`, *Measure text width*), so short values leave no gap and long ones never clip |
+| Purely decorative controls are not labelled (`references/QAChecks.md`, Check 18 exception); the accessibility checker (`get_accessibility_errors` in the canvas tools; `check_accessibility` in Microsoft's canvas-app skill) still reports them | We keep `TabIndex: =-1` on charts, progress bars and gauges, `TabIndex: =-1` with `AccessibleLabel: =""` on decorative images, icons and rectangles, `TabIndex: =-1` on a modal's tap-to-close overlay (keyboard users close the modal with its X), and `TabIndex: =-1` on a spinner image (labelled `fxAppDefaults.Strings.Loading`). The checker reports `TabIndexShouldBeDefinedForInteractiveControl` and `AccessibleLabelNeeded` on these; we accept those results and do not count them as failures. Every other checker result is fixed |
 
 When you hand a visual to Microsoft's builder agents, tell them which of our components or which reference file to follow, and give colours as `fxTheme` tokens.

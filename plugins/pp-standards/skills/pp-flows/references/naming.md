@@ -15,7 +15,7 @@ The organisation code, the app, the area the flow works on, then what it does. E
 | The table or feature it works on | the flow works on one table or feature | `{{ORG}}_{{APP}}_Request_SubmitForApproval` |
 | `<Thing>Jobs` | the flow processes a job table's rows | `{{ORG}}_{{APP}}_NotificationJobs_SendNotification` |
 | `Scheduled` | the flow runs on a Recurrence trigger | `{{ORG}}_{{APP}}_Scheduled_CloseOverdueRequests` |
-| `Util` (no app code) | a helper any app or flow can call | `{{ORG}}_Util_ExtractErrorInformation`, `{{ORG}}_Util_GetSecurityRolesforUser` |
+| `Util` (no app code) | a helper any app or flow can call | `{{ORG}}_Util_ExtractErrorInformation`, `{{ORG}}_Util_GetSecurityRolesforUser` (the lower-case `for` is its established name; keep it) |
 
 Bad: `Get roles`, `Flow 2`, `{{APP}} - submit request`, `{{ORG}}_SubmitRequest` (no app or area).
 
@@ -25,6 +25,8 @@ Keep the action's original name (its type, as the designer gives it) first, then
 Good: `Get a row - Request`, `List rows - Approvers`, `Compose - Flow Values`, `Scope - Get Information`, `Scope - Error - Get Information`, `Add a new row - Error Table`, `Run a Child Flow - Error - Do Action`.
 
 Bad: `Get a row` (default name), `Get the request` (original name lost), `Compose 3`.
+
+Exception: a flow's one `Respond to a Power App or flow` keeps its default name.
 
 ### Triggers are named `<Original trigger name> - <Event>`
 Good: `When a row is added, modified or deleted - Request Submitted`, `Recurrence - Daily 6am`.

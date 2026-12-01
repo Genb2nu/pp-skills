@@ -10,7 +10,7 @@
 # "# DESIGN:" marks the project's look: what the splash shows, its layout, tokens and button come from the
 # project's design system (AGENTS.md > Design); the values here are placeholders. Unmarked lines are method:
 # the hidden SS_btn_Initialize, the roles-first routing, the roles-failed message and Retry.
-# Patterns: the roles load, the role routing, SS_lbl_RolesLoadFailed and Retry are ONLY WHEN Security roles;
+# Patterns: the roles load, the role routing, the spinner's Visible, SS_lbl_RolesLoadFailed and Retry are ONLY WHEN Security roles;
 # the maintenance line is ONLY WHEN Maintenance. With neither, SS_btn_Initialize is Navigate(scr_Home, ScreenTransition.None)
 # (screens-and-layout.md, "The splash screen bootstrap").
 Screens:
@@ -40,6 +40,8 @@ Screens:
                     // without knowing the user's roles. Then: maintenance -> home (has a role) -> non-authorized.
                     // ONLY WHEN: Security roles for the roles load and role routing; ONLY WHEN: Maintenance for the maintenance line.
                     // Leave out the maintenance line when the project has no scr_Maintenance.
+                    // Maintenance only (no Security roles, so no fxIsUserAdmin): replace everything below with
+                    //   If(fxConfig.'Maintenance Mode', Navigate(scr_Maintenance, ScreenTransition.None), Navigate(scr_Home, ScreenTransition.None))
                     // OnVisible only selects this button: never Navigate from the start screen's OnVisible.
                     UpdateContext({ctxRolesLoadFailed: false});
                     IfError(
@@ -115,6 +117,8 @@ Screens:
                 Properties:
                   Image: =fxSpinnerImage
                   AccessibleLabel: =fxAppDefaults.Strings.Loading
+                  TabIndex: =-1
+                  # ONLY WHEN: Security roles. Without roles: Visible: =true
                   Visible: =!ctxRolesLoadFailed
                   FillPortions: =0
                   Width: =fxAppDefaults.Layout.SpinnerSize
@@ -144,8 +148,8 @@ Screens:
                   AppTheme: =fxTheme
                   # Older library component: ComponentStyle is required. Paste its default record from an
                   # instance inserted in Studio (then sync) and change only what you need; never ={}.
-                  ComponentStyle: |-
-                    =// TODO: paste cmp_Button's default ComponentStyle record (Studio-inserted instance, then sync)
+                  # TODO: ComponentStyle: paste cmp_Button's default record here. Leave it unset until then:
+                  # a blank or comment-only value crashes compile_canvas.
                   Text: =fxAppDefaults.Strings.Buttons.Retry
                   ButtonType: =Self.ButtonTypes.PrimaryFilled
                   DisplayMode: =DisplayMode.Edit

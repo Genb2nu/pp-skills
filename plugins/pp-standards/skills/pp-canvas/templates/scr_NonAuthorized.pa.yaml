@@ -1,4 +1,4 @@
-# No-access screen starter: required in every app. The splash routes here when the user has no role.
+# No-access screen starter. Pattern: Security roles: build it only when AGENTS.md > Design > Security roles is yes. The splash routes here when the user has no role.
 # It reads no data source: the user has no access, so any data call fails. Its wording is hard-coded in the app
 # (fxAppDefaults.Strings, never a config table) and its image comes from Media (fxAppDefaults.App.NonAuthorizedImage).
 # No navigation menu: it would lead to screens the user cannot use.

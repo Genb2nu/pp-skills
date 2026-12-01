@@ -92,7 +92,7 @@ fxAppDefaults = {
         // TODO: one title per screen
         ScreenTitles: {
             Home: "Home",
-            FAQ: "Frequently asked questions",
+            FAQ: "Frequently asked questions",   // ONLY WHEN: FAQ
             Maintenance: "Under maintenance",   // ONLY WHEN: Maintenance
             NonAuthorized: "No access",   // ONLY WHEN: Security roles
             Thing: "Thing details"
@@ -135,7 +135,7 @@ fxIsMobileLayout = (fxAppScreenSize = fxEnum.ScreenSizes.Mobile);
 
 //-----ENUM-----//
 fxEnum = {
-    MenuNames: { Home: "Home", FAQ: "FAQ" },
+    MenuNames: { Home: "Home", FAQ: "FAQ" },   // ONLY WHEN: FAQ for the FAQ member
     ModalActions: { Cancel: "Cancel", Confirm: "Confirm", Leave: "Leave" },
     // TODO: one <Thing>Fields record per validated record: the validation Keys, holding Dataverse logical column names, e.g.
     // RequestFields: { Title: "{{PREFIX}}_title", DueDate: "{{PREFIX}}_duedate" },
@@ -151,7 +151,7 @@ fxEnum = {
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home, MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_Home, TargetLink: "" },
-    // Optional: delete this row if the app has no scr_FAQ.
+    // ONLY WHEN: FAQ (delete this row if the app has no scr_FAQ).
     { MenuName: fxEnum.MenuNames.FAQ,  MenuIcon: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_FAQ,  TargetLink: "" }
 );
@@ -188,7 +188,7 @@ fxTheme = {
         Size: {                            // DESIGN: sizes (placeholders)
             BodyXS: 10 * fxDesignScale, BodySM: 12 * fxDesignScale, BodyMD: 14 * fxDesignScale, BodyLG: 16 * fxDesignScale, BodyXL: 18 * fxDesignScale,
             HeadingXS: 10 * fxDesignScale, HeadingSM: 12 * fxDesignScale, HeadingMD: 14 * fxDesignScale, HeadingLG: 16 * fxDesignScale, HeadingXL: 18 * fxDesignScale,
-            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale
+            Button: 14 * fxDesignScale, Caption: 12 * fxDesignScale, Link: 14 * fxDesignScale, Email: 14 * fxDesignScale
         }
     },
     BorderRadius: {                        // DESIGN: the project's radius scale and its semantic mapping (placeholders)
@@ -232,7 +232,7 @@ fxSpinnerImage = "data:image/svg+xml;utf8," & EncodeUrl(
 // Power Fx string escaping applies before the regex engine sees the pattern.
 // Feature: Word is an example (word counting); keep only the patterns this app uses.
 fxRegex = {
-    Word: "[^\r\n\t\s/\.\,]+[\r\n\t\s/\.\,]*"
+    Word: "[^\r\n\t\s/.,]+[\r\n\t\s/.,]*"
 };
 
 //-----Screen Abbreviations-----//
@@ -241,7 +241,7 @@ fxRegex = {
 // scr_Home           HS
 // scr_NonAuthorized  NA   (ONLY WHEN: Security roles)
 // scr_Maintenance    MS   (ONLY WHEN: Maintenance)
-// scr_FAQ            FS
+// scr_FAQ            FS   (ONLY WHEN: FAQ)
 // TODO: add each feature screen, e.g. scr_RequestDetails  RD
 
 //-----User Defined Types-----//
@@ -249,7 +249,7 @@ fxRegex = {
 typeValidationError := Type([
     { Key: Text, ErrorMessage: Text, IsError: Boolean }
 ]);
-// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text });
+// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: Number, Title: Text, DueDate: Date, Status: Text, Priority: Text });   // Id: GUID once the Dataverse table exists
 
 //-----User Defined Functions-----//
 
@@ -329,3 +329,8 @@ fnPatchErrorFromErrorsObject(scpErrorsJSON: Text): Void = {
 //   fnCollect<Thing>(…): Void                       data loaders
 //   fnSave<Thing>(…): Boolean                       saves, with the IfError save idiom from error-handling; true on success
 //   fnValidate<Thing>(scp<Thing>: type<Thing>): typeValidationError
+//       one row per rule; IsError is true when the rule fails, e.g. (fxEnum.RequestFields is the TODO example in fxEnum):
+//       fnValidateRequest(scpRequest: typeRequest): typeValidationError = Table(
+//           { Key: fxEnum.RequestFields.Title,   ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.Title) },
+//           { Key: fxEnum.RequestFields.DueDate, ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.DueDate) }
+//       );

@@ -23,6 +23,7 @@ Written by the build phase. The test phase reads this file.
 | App checker | <n fixed, n accepted> / not run | accepted results, each with its name |
 | Accessibility checker | <n fixed, n accepted> / not run | accepted results, each with its name |
 | Display settings confirmed Responsive by the user | yes / no | |
+| Modern controls and themes confirmed on by the user | yes / no | |
 | Saved in Studio by the user | yes / no | |
 | Blank-input search (`: =`) | clean / <hits and why safe> / not run | |
 | Content-sized heights stable | yes / <screen> / not run | |
