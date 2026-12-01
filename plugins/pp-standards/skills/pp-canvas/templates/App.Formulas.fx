@@ -6,6 +6,8 @@
 // Before pasting, check the dependencies exist (app-formulas.md, "What App.Formulas depends on").
 // `// DESIGN:` lines are the project's look: take their values from the project's design system (AGENTS.md > Design);
 // the values shown are neutral placeholders or the stated defaults. Unmarked lines are method.
+// `// ONLY WHEN: <pattern>` lines belong to a pattern (pp-canvas SKILL.md, "When the project has..."):
+// delete them when the project does not have that pattern.
 
 //-----Configs-----//
 // Developer constants: text, formats, timeouts, layout numbers. Business settings go in fxConfig.
@@ -14,7 +16,7 @@ fxAppDefaults = {
         Name: "{{APP}}",
         Logo: "",                   // TODO: add the logo to Media and reference it here, e.g. 'main_icon'
         // DESIGN: add an owner credit (e.g. Owner: "{{PUBLISHER}}") only when the design shows one.
-        // TODO: replace with the no-access image from Media, per the design (scr_NonAuthorized).
+        // ONLY WHEN: Security roles. TODO: replace with the no-access image from Media, per the design (scr_NonAuthorized).
         // Until then a neutral icon, because "" shows nothing. DESIGN: the neutral token.
         NonAuthorizedImage: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral60)
     },
@@ -42,7 +44,7 @@ fxAppDefaults = {
         MaxDetailContainerWidth: 344 * fxDesignScale
     },
     NotificationTimeOut: 5000,
-    Roles: {
+    Roles: {   // ONLY WHEN: Security roles
         // TODO: copy the security role names from Dataverse, do not type them
         Admin: "{{ORG}}_{{APP}} Admin",
         Approver: "{{ORG}}_{{APP}} Approver"
@@ -55,11 +57,11 @@ fxAppDefaults = {
         ConfirmExitMessage: "You may have unsaved changes. Are you sure you want to leave?",
         ErrorLogFailed: "Failed to report the error.",
         Loading: "Loading",
-        MaintenanceMessage: "The app is down for maintenance. Please try again later.",
+        MaintenanceMessage: "The app is down for maintenance. Please try again later.",   // ONLY WHEN: Maintenance
         NoItemsMessage: "No items to display.",
         // Hard-coded on purpose: scr_NonAuthorized reads no data source, so never move this to a config table.
-        NonAuthorizedMessage: "You don't have access to this app. Contact an administrator to request access.",
-        RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",
+        NonAuthorizedMessage: "You don't have access to this app. Contact an administrator to request access.",   // ONLY WHEN: Security roles
+        RolesLoadFailed: "We couldn't load your access. Please try again, or contact an administrator if this keeps happening.",   // ONLY WHEN: Security roles
         // TODO: one message per rule in fnValidate<Thing>; validation ErrorMessage values come from here.
         ErrorMessages: {
             Required: "This field is required."
@@ -91,8 +93,8 @@ fxAppDefaults = {
         ScreenTitles: {
             Home: "Home",
             FAQ: "Frequently asked questions",
-            Maintenance: "Under maintenance",
-            NonAuthorized: "No access",
+            Maintenance: "Under maintenance",   // ONLY WHEN: Maintenance
+            NonAuthorized: "No access",   // ONLY WHEN: Security roles
             Thing: "Thing details"
         },
         SectionTitles: {
@@ -113,7 +115,7 @@ fxConfig = LookUp(
 //-----User Information-----//
 fxUser = LookUp(Users, 'Azure AD Object ID' = User().EntraObjectId);
 
-// One flag per role in fxAppDefaults.Roles. Screens test these, never colUserRoles.
+// ONLY WHEN: Security roles. One flag per role in fxAppDefaults.Roles. Screens test these, never colUserRoles.
 fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
 fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
 
@@ -237,8 +239,8 @@ fxRegex = {
 // Every screen and its abbreviation. Controls are <Abbr>_<type>_<PascalName>.
 // scr_Splash         SS
 // scr_Home           HS
-// scr_NonAuthorized  NA
-// scr_Maintenance    MS   (only when the project has maintenance mode)
+// scr_NonAuthorized  NA   (ONLY WHEN: Security roles)
+// scr_Maintenance    MS   (ONLY WHEN: Maintenance)
 // scr_FAQ            FS
 // TODO: add each feature screen, e.g. scr_RequestDetails  RD
 

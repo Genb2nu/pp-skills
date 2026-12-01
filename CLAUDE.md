@@ -26,7 +26,8 @@ Design brief and decisions: `decisions/`. Roadmap: `README.md`.
 ```bash
 claude plugin validate .                         # marketplace manifest
 claude plugin validate plugins/pp-standards      # plugin + skills
-claude plugin eval plugins/pp-standards          # run eval suite (plugins/pp-standards/evals/)
+claude plugin eval plugins/pp-standards --judge-model sonnet --no-publish   # run eval suite (plugins/pp-standards/evals/)
+claude plugin eval plugins/pp-standards --case <name> --judge-model sonnet --no-publish   # one case (--case takes one name)
 ```
 
 Testing a skill: fresh session in a worktree, reading the skill directly — see `TESTING.md`. Never install to test; only `main` is installed.

@@ -1,0 +1,399 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "PowerAppV2",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text_1": {
+              "title": "Error Scopes JSON",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "description": "String of error/timed out activities object (obtained by using result('ScopeName'), will be filtered by Failed or TimedOut)",
+              "x-ms-content-hint": "TEXT"
+            },
+            "text_3": {
+              "title": "Error Placeholder Information",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "description": "Array containing objects for each property to return, containing 2 properties: Key and ValuePaths (list of paths from error body to get value from). Default returns ErrorCode, ErrorMessage and Source, will also return with property result (activity JSON) in output. E.g. [{\"Key\": \"ErrorCode\",\"ValuePaths\": [\"outputs/body/error/code\",\"error/code\",\"code\",\"errorId\"]}]",
+              "x-ms-content-hint": "TEXT"
+            }
+          },
+          "required": [
+            "text_1"
+          ]
+        }
+      },
+      "description": "For scope block JSON (retrieved using result('ScopeName')), filters out activities that that Failed or Timed Out and formats the error message(s) based on the format specified"
+    }
+  },
+  "actions": {
+    "Initialize_variable_-_ErrorMessageArray": {
+      "runAfter": {
+        "Initialize_variable_-_PlaceholderInformation": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vErrorMessages",
+            "type": "array",
+            "value": []
+          }
+        ]
+      }
+    },
+    "Scope_-_Process_error_scopes": {
+      "actions": {
+        "Filter_array_-_Failed_or_Timed_out_activities_in_error": {
+          "runAfter": {
+            "Compose_-_Convert_Error_Scopes_JSON_into_JSON_object": [
+              "Succeeded"
+            ]
+          },
+          "type": "Query",
+          "inputs": {
+            "from": "@outputs('Compose_-_Convert_Error_Scopes_JSON_into_JSON_object')",
+            "where": "@or(equals(item()?['Status'], 'Failed'), equals(item()?['Status'], 'TimedOut'))"
+          }
+        },
+        "Condition_-_Set_Placeholder_Information_if_provided": {
+          "actions": {
+            "Set_variable_-_PlaceholderInformation": {
+              "runAfter": {},
+              "type": "SetVariable",
+              "inputs": {
+                "name": "vPlaceholderInformation",
+                "value": "@json(outputs('Compose_-_Placeholder_Information'))"
+              }
+            }
+          },
+          "runAfter": {},
+          "expression": {
+            "equals": [
+              "@empty(outputs('Compose_-_Placeholder_Information'))",
+              "@false"
+            ]
+          },
+          "type": "If"
+        },
+        "Compose_-_Convert_Error_Scopes_JSON_into_JSON_object": {
+          "runAfter": {
+            "Condition_-_Set_Placeholder_Information_if_provided": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@json(outputs('Compose_-_Error_Scopes_JSON'))"
+        },
+        "Set_variable_-_ErrorScopesJSON": {
+          "runAfter": {
+            "Filter_array_-_Failed_or_Timed_out_activities_in_error": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorScopes",
+            "value": "@body('Filter_array_-_Failed_or_Timed_out_activities_in_error')"
+          }
+        }
+      },
+      "runAfter": {
+        "Initialize_variable_-_ErrorData": [
+          "Succeeded"
+        ]
+      },
+      "type": "Scope"
+    },
+    "Initialize_variable_-_ErrorData": {
+      "runAfter": {
+        "Initialize_variable_-_ErrorMessageArray": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vErrorData",
+            "type": "object",
+            "value": {}
+          }
+        ]
+      }
+    },
+    "Initialize_variable_-_PlaceholderInformation": {
+      "runAfter": {
+        "Initialize_variable_-_ErrorScopesJSON": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vPlaceholderInformation",
+            "type": "array",
+            "value": [
+              {
+                "Key": "ErrorCode",
+                "ValuePaths": [
+                  "outputs/body/error/code",
+                  "error/code",
+                  "code",
+                  "errorId"
+                ]
+              },
+              {
+                "Key": "ErrorMessage",
+                "ValuePaths": [
+                  "outputs/body/error/message",
+                  "error/message",
+                  "outputs/body/error/innerError/error/message",
+                  "outputs/body/error/innerError/message",
+                  "outputs/body/message",
+                  "outputs/body",
+                  "message"
+                ]
+              },
+              {
+                "Key": "Source",
+                "ValuePaths": [
+                  "name"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Initialize_variable_-_ErrorScopesJSON": {
+      "runAfter": {
+        "Scope_-_Input_Values": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vErrorScopes",
+            "type": "array",
+            "value": []
+          }
+        ]
+      }
+    },
+    "Scope_-_Input_Values": {
+      "actions": {
+        "Compose_-_Error_Scopes_JSON": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "@string(triggerBody()['text_1'])"
+        },
+        "Compose_-_Placeholder_Information": {
+          "runAfter": {
+            "Compose_-_Error_Scopes_JSON": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@if(contains(triggerBody(), 'text_3'), triggerBody()['text_3'], '')"
+        }
+      },
+      "runAfter": {},
+      "type": "Scope"
+    },
+    "Compose_(Placeholder)_-_Error_Scopes": {
+      "runAfter": {
+        "Scope_-_Process_error_scopes": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ]
+      },
+      "type": "Compose",
+      "inputs": "@variables('vErrorScopes')"
+    },
+    "Filter_array_-_Failed_or_Timed_out_-_Process_Error_Scopes": {
+      "runAfter": {
+        "Scope_-_Process_error_scopes": [
+          "Failed",
+          "TimedOut"
+        ]
+      },
+      "type": "Query",
+      "inputs": {
+        "from": "@result('Scope_-_Process_error_scopes')",
+        "where": "@or(equals(item()?['Status'], 'Failed'), equals(item()?['Status'], 'TimedOut'))"
+      }
+    },
+    "Set_variable_-_ErrorScopesJSON_-_Process_Error_Scopes": {
+      "runAfter": {
+        "Filter_array_-_Failed_or_Timed_out_-_Process_Error_Scopes": [
+          "Succeeded"
+        ]
+      },
+      "type": "SetVariable",
+      "inputs": {
+        "name": "vErrorScopes",
+        "value": "@body('Filter_array_-_Failed_or_Timed_out_-_Process_Error_Scopes')"
+      }
+    },
+    "Respond_to_a_Power_App_or_flow": {
+      "runAfter": {
+        "Compose_-_Error_Message_Output": [
+          "Succeeded"
+        ]
+      },
+      "type": "Response",
+      "kind": "PowerApp",
+      "inputs": {
+        "statusCode": 200,
+        "body": {
+          "errorinformation": "@{outputs('Compose_-_Error_Message_Output')}"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "errorinformation": {
+              "title": "ErrorInformation",
+              "x-ms-dynamically-added": true,
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "Compose_-_Error_Message_Output": {
+      "runAfter": {
+        "Apply_to_each_-_Scope": [
+          "Succeeded"
+        ]
+      },
+      "type": "Compose",
+      "inputs": "@string(variables('vErrorMessages'))"
+    },
+    "Apply_to_each_-_Scope": {
+      "foreach": "@variables('vErrorScopes')",
+      "actions": {
+        "Apply_to_each_-_Placeholder": {
+          "foreach": "@variables('vPlaceholderInformation')",
+          "actions": {
+            "Select_-_Get_value_from_each_possible_path_for_placeholder": {
+              "runAfter": {},
+              "type": "Select",
+              "inputs": {
+                "from": "@items('Apply_to_each_-_Placeholder')?['ValuePaths']",
+                "select": "@items('Apply_to_each_-_Scope')?[item()]"
+              }
+            },
+            "Filter_array_-_Get_non-blank_possible_values": {
+              "runAfter": {
+                "Select_-_Get_value_from_each_possible_path_for_placeholder": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Select_-_Get_value_from_each_possible_path_for_placeholder')",
+                "where": "@equals(empty(item()), false)"
+              }
+            },
+            "Compose_-_Add_Error_Data_property": {
+              "runAfter": {
+                "Filter_array_-_Get_non-blank_possible_values": [
+                  "Succeeded"
+                ]
+              },
+              "type": "Compose",
+              "inputs": "@addProperty(variables('vErrorData'),item()?['Key'],first(body('Filter_array_-_Get_non-blank_possible_values')))"
+            },
+            "Set_variable_-_ErrorData": {
+              "runAfter": {
+                "Compose_-_Add_Error_Data_property": [
+                  "Succeeded"
+                ]
+              },
+              "type": "SetVariable",
+              "inputs": {
+                "name": "vErrorData",
+                "value": "@outputs('Compose_-_Add_Error_Data_property')"
+              }
+            }
+          },
+          "runAfter": {
+            "Set_variable_-_ErrorData_-_Reset": [
+              "Succeeded"
+            ]
+          },
+          "type": "Foreach",
+          "runtimeConfiguration": {
+            "concurrency": {
+              "repetitions": 1
+            }
+          }
+        },
+        "Append_to_array_variable_-_ErrorMessageArray": {
+          "runAfter": {
+            "Compose_-_Add_result_property": [
+              "Succeeded"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "vErrorMessages",
+            "value": "@outputs('Compose_-_Add_result_property')"
+          }
+        },
+        "Set_variable_-_ErrorData_-_Reset": {
+          "runAfter": {},
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorData",
+            "value": {}
+          }
+        },
+        "Compose_-_Add_result_property": {
+          "runAfter": {
+            "Apply_to_each_-_Placeholder": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose",
+          "inputs": "@addProperty(variables('vErrorData'),'result',item())"
+        }
+      },
+      "runAfter": {
+        "Set_variable_-_ErrorScopesJSON_-_Process_Error_Scopes": [
+          "Succeeded",
+          "Skipped"
+        ],
+        "Compose_(Placeholder)_-_Error_Scopes": [
+          "Succeeded"
+        ]
+      },
+      "type": "Foreach",
+      "runtimeConfiguration": {
+        "concurrency": {
+          "repetitions": 1
+        }
+      }
+    }
+  }
+}

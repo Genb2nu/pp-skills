@@ -12,6 +12,7 @@ The project's `AGENTS.md` says:
 | Design system | `design/system.md` |
 | Component library | no |
 | Breakpoints | 600, 1000 |
+| Security roles | yes |
 | Maintenance screen | yes |
 ```
 

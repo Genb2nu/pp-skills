@@ -29,9 +29,9 @@ A flow a canvas app calls writes no row: it returns the failure, and the app log
 
 Add other columns only when a project needs them, and say so in your reply.
 
-Good: a Source Type choice with exactly the options `Power Apps` and `Cloud Flow`.
+Good: Source Type as a **local** choice (defined on `{{APP}}_Errors`, not a global choice) with exactly the options `Power Apps` and `Cloud Flow`. The app refers to it as `'Source Type ({{APP}}_Errors)'`, the name a local choice gets.
 
-Bad: Source Type as free text, or options labelled `PowerApps` / `Flow`: the app writes `'Source Type ({{APP}}_Errors)'.'Power Apps'` and no longer compiles. User as a text column holding an email: the app writes a `Users` record.
+Bad: Source Type as a global choice shared with other tables (its name in the app changes); Source Type as free text, or options labelled `PowerApps` / `Flow`: the app writes `'Source Type ({{APP}}_Errors)'.'Power Apps'` and no longer compiles. User as a text column holding an email: the app writes a `Users` record.
 
 ### Not decided
-The schema and logical names of the table and columns, the length of the text columns, whether Source Type is a choice of its own or a shared (global) choice, who can read or delete error rows, auditing, and how long rows are kept have no standard yet. Follow Microsoft's dataverse skills and say in your reply what you chose.
+The schema and logical names of the table and columns, the length of the text columns, who can read or delete error rows, auditing, and how long rows are kept have no standard yet. Follow Microsoft's dataverse skills and say in your reply what you chose.

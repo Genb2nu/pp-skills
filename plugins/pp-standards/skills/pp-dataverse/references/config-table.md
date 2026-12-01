@@ -8,18 +8,20 @@ fxConfig = LookUp({{APP}}_Configs, Key = fxAppDefaults.EnvironmentVariables.Conf
 
 How to create the table and its columns is Microsoft's (`dv-metadata`).
 
-### **MUST** Every app has `{{APP}}_Configs` with the standard columns
-Named so the app refers to it as `{{APP}}_Configs`, with at least:
+### **MUST** Every app has `{{APP}}_Configs` with Key; patterns add their columns
+Named so the app refers to it as `{{APP}}_Configs`. Key is every app's; a pattern's column is added only when the project has that pattern:
 
-| Column | Type | Holds |
-|---|---|---|
-| Key | text | identifies the row; equals the app's `fxAppDefaults.EnvironmentVariables.ConfigKey` |
-| Maintenance Mode | yes/no | on: the splash sends everyone except admins to `scr_Maintenance` |
-| Environment is UAT | yes/no | on only in test environments; shows the persona switch |
+| Column | Type | Kind | Holds |
+|---|---|---|---|
+| Key | text | baseline | identifies the row; equals the app's `fxAppDefaults.EnvironmentVariables.ConfigKey` |
+| Maintenance Mode | yes/no | pattern: Maintenance (`AGENTS.md` → *Design* → Maintenance screen yes) | on: the splash sends everyone (except admins, with Security roles) to `scr_Maintenance` |
+| Environment is UAT | yes/no | pattern: Persona switch (only when the requirements ask for it) | on only in test environments; shows the persona switch |
 
 The app reads columns by display name (`fxConfig.'Maintenance Mode'`), so keep these display names exactly.
 
-Why: the splash routing and the persona switch read these columns in every app. A missing column stops the app compiling, and the canvas standard then has to carry a `// TODO:` stand-in.
+Why: the splash routing and the persona switch read these columns when the project has those patterns. A missing column stops the app compiling; a column the project has no use for is a setting nobody reads.
+
+Bad: Maintenance Mode on the config table of a project with no maintenance mode.
 
 Good: Maintenance Mode as a yes/no column.
 
@@ -30,17 +32,17 @@ Each environment has one row in `{{APP}}_Configs`. Its Key equals the app's conf
 
 Why: `fxConfig` is a `LookUp` on Key. No matching row leaves every setting blank; a second matching row makes it unclear which settings the app is using.
 
-Good: the test environment's row has Key `Config`, Maintenance Mode off, Environment is UAT on; the production row has Key `Config`, Maintenance Mode off, Environment is UAT off.
+Good (a project with both patterns): the test environment's row has Key `Config`, Maintenance Mode off, Environment is UAT on; the production row has Key `Config`, Maintenance Mode off, Environment is UAT off.
 
 Bad: two rows with Key `Config` in one environment; a row with Key `Production` while the app looks for `Config`.
 
 ### Environment is UAT is off in production
-It shows the persona switch, which lets a tester view the app as another role. Turn it on only in test environments.
+Pattern: Persona switch. It shows the persona switch, which lets a tester view the app as another role. Turn it on only in test environments.
 
 Bad: copying the test row into production with Environment is UAT still on.
 
 ### A business setting is a column on the config row
-Anything the business may change without a release (a limit, an approver address, a message the business words) is a new column on `{{APP}}_Configs`, beside the standard columns. Developer constants (formats, timeouts, layout numbers, the app's own text) stay in the app's `fxAppDefaults`.
+Anything the business may change without a release (a limit, an approver address, a message the business words) is a new column on `{{APP}}_Configs`, beside Key. Developer constants (formats, timeouts, layout numbers, the app's own text) stay in the app's `fxAppDefaults`.
 
 Why: the app reads every setting from the one row `fxConfig` returns; a setting elsewhere needs its own lookup and its own home.
 
@@ -49,7 +51,7 @@ Good: a `Word Limit` whole-number column on `{{APP}}_Configs`, read as `fxConfig
 Bad: the limit hard-coded in the app; a second settings table; a row per setting (`Key = "WordLimit"`, `Value = "200"`).
 
 ### The no-access wording is never in the config table
-`scr_NonAuthorized` reads no data source, because the user has no access. Its title and message are hard-coded in the app's `fxAppDefaults.Strings`.
+`scr_NonAuthorized` (Security roles) reads no data source, because the user has no access. Its title and message are hard-coded in the app's `fxAppDefaults.Strings`.
 
 Bad: a `No Access Message` column on `{{APP}}_Configs`.
 

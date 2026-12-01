@@ -21,12 +21,23 @@ When editing an existing app, keep its existing names and patterns unless asked 
 4. **One screen set for every device.** Responsive by default.
 5. **Follow the project's design.** The look (palette, radius scale, header and navigation, cards, the look of Splash and NonAuthorized) comes from the project's design system, named in the project `AGENTS.md` → *Design*. Use the team component library only when the project uses it; then reuse it before building a control from scratch.
 
-## Every project includes
+## Every app has
 
-These standards say how we build, never one project's look. Every app has:
-- `scr_Splash` (the start-up bootstrap) and `scr_NonAuthorized` (reads no data source); `scr_Maintenance` only when the project has it (*Design* in `AGENTS.md`).
-- `App.Formulas` set up: `fxAppDefaults`, `fxConfig`, `fxTheme` built from the project's palette, roles and role flags, the responsive formulas, `fxEnum`; `App.OnError` writing to the error log table.
+These standards say how we build, never one project's look. Every app has (the baseline):
+- `scr_Splash` as the start screen (start-up work runs there, never in `App.OnStart`) and a landing screen (`scr_Home`).
+- `App.Formulas` set up: `fxAppDefaults`, `fxConfig`, `fxTheme` built from the project's palette, the responsive formulas, `fxEnum`; `App.OnError` writing to the error log table.
 - Our naming, error handling, auto-layout containers and accessible labels.
+
+## When the project has…
+
+Patterns: recorded so nobody reinvents them, built **only** when the project's design or requirements ask. Never add one the project doesn't have.
+
+| Pattern | Only when | What it adds |
+|---|---|---|
+| Security roles | `AGENTS.md` → *Design* → Security roles: yes (blank: ask) | `fxAppDefaults.Roles`, the roles flow call in the splash, `fxIsUser<Role>` flags, `scr_NonAuthorized` (*Screens and layout*) |
+| Maintenance | *Design* → Maintenance screen: yes | `scr_Maintenance`, `fxConfig.'Maintenance Mode'`, the maintenance route in the splash |
+| Persona switch for testing | the requirements or the user ask for it (needs Security roles) | the switch on the landing screen, `fxConfig.'Environment is UAT'` |
+| FAQ | asked for, or in the design | `scr_FAQ` and its menu row |
 
 Where a rule needs a value the design doesn't give: use the stated **default**, or ask. A labelled placeholder is only for a throwaway prototype. Ask for an unfilled placeholder (`{{PUBLISHER}}`, `{{PREFIX}}`) only when a step needs it; ask about a blank *Design* entry (for example Status colours) before building what uses it. In the templates, `# DESIGN:` / `// DESIGN:` lines are the project's look; unmarked lines are method.
 
@@ -47,7 +58,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - What `App.Formulas` reads (config table, roles flow, Errors table, logo) must exist; check it with Microsoft's canvas tools. A dependency that does not exist yet (config table and columns, roles flow, Errors table, logo) is a `// TODO:` placeholder that keeps the app compiling, listed in your reply.
 - **MUST** User-facing text, formats, timeouts and layout constants come from `fxAppDefaults`.
 - Business settings come from `fxConfig` (the config table row for this environment).
-- `fxUser` by Entra object ID; one `fxIsUser<Role>` flag per role; screens test flags.
+- `fxUser` by Entra object ID; with Security roles, one `fxIsUser<Role>` flag per role, and screens test flags.
 - Compared values are `fxEnum` members; patterns live in `fxRegex`; the menu is `fxMenuItems`.
 - `App.Formulas` in banner sections, in the standard order.
 - Start screen `scr_Splash`.
@@ -65,11 +76,11 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Submit builds the record from the inputs once, validates it with `fnValidate<Thing>` into `ctxValidationErrors` (Keys are `fxEnum.<Thing>Fields` members), and the save (from the confirmation modal's Confirm, when the design asks for a confirmation) uses that same record; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 
 ### Screens and layout — [references/screens-and-layout.md](references/screens-and-layout.md)
-- **MUST** Every app has `scr_Splash` and `scr_NonAuthorized`, and a landing screen (`scr_Home`); `scr_Maintenance` only when the project has it; `scr_FAQ` and other screens only when asked or in the design. Their look comes from the project's design.
-- **MUST** `scr_NonAuthorized` reads no data source (the user has no access): its wording is in `fxAppDefaults.Strings`, never a config table, and its image comes from Media.
-- The splash runs a hidden `SS_btn_Initialize`: roles load first; then routing checks maintenance (when the project has it) before roles: maintenance → home (has a role) → non-authorized.
-- **MUST** A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
-- **MUST** A persona switch for testing shows only when a test-environment config flag is on, changes only the app's role flags, and is logged.
+- **MUST** Every app has `scr_Splash` and a landing screen (`scr_Home`). `scr_NonAuthorized` comes with Security roles, `scr_Maintenance` with Maintenance, `scr_FAQ` and other screens only when asked or in the design. Their look comes from the project's design.
+- **MUST** (Security roles) `scr_NonAuthorized` reads no data source (the user has no access): its wording is in `fxAppDefaults.Strings`, never a config table, and its image comes from Media.
+- The splash runs a hidden `SS_btn_Initialize`. With Security roles, roles load first; then routing: maintenance (with Maintenance) → home (has a role) → non-authorized. With neither pattern it goes to home.
+- **MUST** (Security roles) A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
+- **MUST** (Persona switch, only when the requirements ask for it) The switch shows only when `fxConfig.'Environment is UAT'` is on, changes only the app's role flags, and is logged.
 - The screen's `OnHidden` resets its modal flags.
 - An edit form is inputs inside a card container, with `fnValidate<Thing>` / `fnSave<Thing>`, not the `Form` control.
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children.
@@ -109,7 +120,7 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 | A new app's `App.Formulas` (all sections, an example `fxTheme` to fill from the project's palette, logging and colour functions) | [templates/App.Formulas.fx](templates/App.Formulas.fx) |
 | App properties and `OnError` | [templates/App.pa.yaml](templates/App.pa.yaml) |
 | The splash screen | [templates/scr_Splash.pa.yaml](templates/scr_Splash.pa.yaml) |
-| The no-access screen (no data reads) | [templates/scr_NonAuthorized.pa.yaml](templates/scr_NonAuthorized.pa.yaml) |
+| The no-access screen (Security roles; no data reads) | [templates/scr_NonAuthorized.pa.yaml](templates/scr_NonAuthorized.pa.yaml) |
 | A feature screen (hidden init buttons, content container, loading and modal overlays; header and navigation per the project's design) | [templates/screen-skeleton.pa.yaml](templates/screen-skeleton.pa.yaml) |
 | A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
 

@@ -40,17 +40,7 @@ Scope - Error - Do Action              runAfter: Scope - Do Action Failed, Timed
 Bad: one catch for the whole flow; reading `actions('…')?['error']` of one action by hand; an error scope that also runs after Skipped (it then runs when an earlier stage failed and this one never ran, and records the same failure twice).
 
 ### **MUST** The extractor flow `{{ORG}}_Util_ExtractErrorInformation`
-Every flow reads its errors through this one child flow, so every log row has the same shape. Each environment has it (a `Util` flow, shared by the apps). If it doesn't exist yet, say so and ask the user; don't write the error parsing inline.
-
-Its contract:
-
-| | Name | Type | Holds |
-|---|---|---|---|
-| Input (required) | Error Scopes JSON | text | `string(result('<scope>'))` of the failed scope |
-| Input (optional) | Error Placeholder Information | array | `{Key, ValuePaths}` pairs: extra fields to read from each failed action's result |
-| Output | `errorinformation` | text | a JSON array, one object per failed action: `ErrorCode`, `ErrorMessage`, `Source` (the failed action's name), `result` (its full result), plus any extra keys asked for |
-
-Build or change it to that contract only; every flow depends on it.
+Every flow reads its errors through this one child flow, so every log row has the same shape. Each environment has it (a `Util` flow, shared by the apps). If it doesn't exist yet, say so and ask the user; don't write the error parsing inline. Its contract (input: the failed scope's result as text; output: `errorinformation`, a JSON array of `ErrorCode`, `ErrorMessage`, `Source`, `result`) and how it is built: `extractor-flow.md`.
 
 ### **MUST** A flow the app calls returns the error; the app logs it
 A flow with the Power Apps (V2) trigger:

@@ -6,19 +6,17 @@
 
 **Why:** the repo had no verified source for general table and column naming, choice versus lookup, role design, auditing or the job table. Under decision 0006 and `CONTRIBUTING.md` those wait for a shipped solution or a team agreement. The skill lists them under *No standard yet* so an agent says so instead of inventing a rule.
 
-Two rules were read from what the canvas standard depends on rather than stated in it. Confirmed by the team (30 Nov 2026): every app role can create error rows and read the config row and `Users` (the app does this with the user's own access). Still to confirm: User is a lookup to `Users` and Timestamp a date and time (the app writes `fxUser` and `Now()` to them).
+Two rules were read from what the canvas standard depends on rather than stated in it. Confirmed by the team (30 Nov 2026): every app role can create error rows and read the config row and `Users` (the app does this with the user's own access). Confirmed by the team (1 Dec 2026): User is a lookup to `Users` and Timestamp a date and time (the app writes `fxUser` and `Now()` to them); Source Type is a local choice; the Maintenance Mode column exists only in projects with maintenance (decision 0011: baseline and patterns), and the app's own security roles are a pattern too.
 
 No difference from Microsoft's dataverse skills was found: their rules on solutions, the publisher prefix (never `new`), asking before creating a publisher and reporting logical names apply unchanged.
 
 **Open** (each becomes a rule, with an eval, once confirmed):
 - Names of our own tables and columns: display name pattern (the canvas examples use `{{APP}}_Requests`), the schema name after `{{PREFIX}}_`, singular or plural.
 - Schema and logical names of the standard tables and columns; text column lengths; the format of Key.
-- Whether Source Type is a local or a global choice (the canvas formulas use `'Source Type ({{APP}}_Errors)'`).
-- Choice or lookup for statuses and categories; local or global choices.
+- Choice or lookup for statuses and categories; local or global choices for our own tables.
 - Security role names and the set of roles (the template's `{{ORG}}_{{APP}} Admin` / `Approver` are examples), privileges and access levels per role, direct or team assignment, and whether the roles flow returns team roles.
 - The job table (also open in decision 0008).
 - Table ownership, auditing, and retention of error rows.
 - How the config row reaches each environment, and whether settings use Dataverse environment variables.
 - Which solution holds each table, choice and role when a project has several.
 - Relationships, cascade behaviour, alternate keys, forms, views and model-driven apps over our tables.
-- Which columns a flow fills in the error log besides those listed in decision 0008.

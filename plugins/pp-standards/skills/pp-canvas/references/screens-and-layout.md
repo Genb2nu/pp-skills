@@ -13,22 +13,26 @@
 
 ## The standard screen set
 
-### **MUST** Every app has `scr_Splash` and `scr_NonAuthorized`; `scr_Maintenance` only when the project has it
+### **MUST** Every app has `scr_Splash` and a landing screen; the others come with their pattern
 
-| Screen | Included | Purpose |
-|---|---|---|
-| `scr_Splash` | every app | start screen: loads roles, decides where the user goes |
-| `scr_NonAuthorized` | every app | the user has no role for this app |
-| `scr_Home` | every app (the landing screen; the design may name it otherwise) | landing screen after the splash |
-| `scr_Maintenance` | per project (`AGENTS.md` → *Design*) | the app is switched off by a config flag |
-| `scr_FAQ` | only when asked or in the design | questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
-| `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | as the design needs | feature screens |
+| Screen | Kind | Included | Purpose |
+|---|---|---|---|
+| `scr_Splash` | baseline | every app | start screen: runs start-up (loads roles with Security roles), decides where the user goes |
+| `scr_Home` | baseline | every app (the landing screen; the design may name it otherwise) | landing screen after the splash |
+| `scr_NonAuthorized` | pattern: Security roles | when `AGENTS.md` → *Design* → Security roles is yes | the user has no role for this app |
+| `scr_Maintenance` | pattern: Maintenance | when *Design* → Maintenance screen is yes | the app is switched off by a config flag |
+| `scr_FAQ` | pattern | only when asked or in the design | questions and answers from configuration. Without it, delete its row from `fxMenuItems` |
+| `scr_<Thing>`, `scr_<Thing>Details`, `scr_New<Thing>`, `scr_<Name>Dashboard` | design | as the design needs | feature screens |
 
-Why: every app needs somewhere to send users who have no access; without it they land on a half-working home screen. A project with a maintenance mode also needs somewhere to send users during maintenance.
+Why: an app secured by roles needs somewhere to send users who have no access; without it they land on a half-working home screen. A project with a maintenance mode also needs somewhere to send users during maintenance. An app with neither has nowhere else to send anyone, so it builds neither screen.
+
+Bad: `scr_NonAuthorized` in an app with no security roles; `scr_Maintenance` in a project without maintenance.
 
 What these screens look like (layout, image, typography) comes from the project's design. Their behaviour is the standard.
 
 ### **MUST** `scr_NonAuthorized` reads no data source
+Pattern: Security roles.
+
 The user has no access, so any data call fails or shows an error. The screen shows:
 - a title and a message hard-coded in the app: `fxAppDefaults.Strings` (`ScreenTitles.NonAuthorized` / `NonAuthorizedMessage`), never a config table or any other table;
 - an image from Media (in `fxAppDefaults.App`), per the design;
@@ -45,6 +49,8 @@ Bad: the no-access message read from `fxConfig`; a gallery or `LookUp` on the sc
 ## Persona switching for testing
 
 ### **MUST** A persona switch is shown only in test environments, changes only the app's role flags, and is logged
+Pattern: built only when the requirements or the user ask for it, and only in an app with Security roles. It brings the config column Environment is UAT.
+
 Testers may switch the app to another role's view (a control placed where the design puts test tools, by default a button on the landing screen, opening a modal that sets which roles the app acts as) only when:
 - the control is visible only when a config flag is on, e.g. `Visible: =fxConfig.'Environment is UAT'`, and that flag is off in production;
 - it changes only the app's own role flags (`fxIsUser<Role>`); it never grants Dataverse roles or privileges, so the server still enforces the tester's real access;
@@ -59,7 +65,16 @@ Bad: a persona switch always visible; one hidden only by a comment; one that cal
 ## The splash screen bootstrap
 
 ### The splash screen runs start-up from a hidden `SS_btn_Initialize` button
-Roles load first; then routing checks maintenance (when the project has it) before roles: maintenance → home (has a role) → non-authorized.
+Every app has it; what it does depends on the patterns:
+
+| Patterns on | `SS_btn_Initialize` does |
+|---|---|
+| neither | `Navigate(scr_Home)` |
+| Maintenance only | maintenance → `scr_Maintenance` for everyone; otherwise home |
+| Security roles only | load roles; then home (has a role) → non-authorized |
+| both | load roles; then maintenance (except admins) → home (has a role) → non-authorized |
+
+The outline and formula below are the full case (both patterns); leave out the parts of a pattern the project doesn't have.
 
 Outline only — the valid `.pa.yaml` is [../templates/scr_Splash.pa.yaml](../templates/scr_Splash.pa.yaml):
 ```text
@@ -117,6 +132,8 @@ Why the hidden button:
 - A button can be run again; Retry is `Select(SS_btn_Initialize)`.
 
 ### **MUST** A failed roles call never sends the user to `scr_NonAuthorized`
+Pattern: Security roles.
+
 If the roles flow returns an `error_message`, or the call itself fails or times out, log it, stay on the splash and show `fxAppDefaults.Strings.RolesLoadFailed` with a Retry button. Route only once the roles have loaded.
 
 Why: without the roles the app cannot know whether the user has access. Sending them to `scr_NonAuthorized` tells someone with access that they have none, and they report the wrong problem.
@@ -124,7 +141,7 @@ Why: without the roles the app cannot know whether the user has access. Sending 
 Bad: navigating on both branches of the roles check, so a timeout lands on `scr_NonAuthorized`.
 
 Rules:
-- When the project has maintenance mode, routing checks it before roles, so admins can still get in while the app is down for everyone else.
+- When the project has maintenance mode and roles, routing checks maintenance before the role check, so admins can still get in while the app is down for everyone else. Without roles there is no admin bypass: maintenance sends everyone to `scr_Maintenance`.
 - The user is never left on a spinner: on failure the spinner hides and the message and Retry show.
 - Splash content (default: logo and name) reads `fxAppDefaults.App`; what it shows and how it is laid out comes from the design.
 
