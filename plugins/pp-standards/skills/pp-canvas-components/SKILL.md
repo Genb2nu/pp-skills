@@ -20,7 +20,7 @@ When editing an existing app, keep its existing names and component versions unl
 - Padding, gap and offsets from `fxTheme.Spacing`; corner radius from `fxTheme.BorderRadius` (the project's scale plus its semantic mapping: `Button`, `Card` … → a step); font and size from `fxTheme.Typography`.
 - The `Size` of classic controls (`Classic/Label`, `Classic/Button` …) and HTML text controls multiplies by `fxTheme.Other.PxToPtConversionFactor`; modern controls take the theme size as it is; pixel sizes inside HTML/CSS markup take no factor.
 - Use a semantic alias (`Link`, `ScreenBG`, `Action`, `Danger`, `ModalBG`) where one exists; status ramps only for status. Text on a status tint is the darkest step of that hue the design gives and must reach 4.5:1 contrast on the fill; if none does, ask the design owner. A status shown in more than one place maps to its colours once, in `App.Formulas`.
-- Need a value that is not in the theme? Add a token to `fxTheme` — never a one-off literal.
+- Need a value that is not in the theme? Add a token to `fxTheme`, its value from the project's design system (ask the design owner if it has none) — never a one-off literal, never a hex value you picked.
 
 ### Consuming a component — [references/using-a-component.md](references/using-a-component.md)
 - **MUST** Every instance of a component with an `AppTheme` input gets `AppTheme: =fxTheme` — never a pasted copy of the theme record.
@@ -30,7 +30,7 @@ When editing an existing app, keep its existing names and component versions unl
 - Library instances set every input `describe_control` lists as Required; older components get their default `ComponentStyle` record pasted from a Studio-inserted instance, never `={}` or `=Blank()`.
 - `compile_canvas` "unexpected error" with no control named: check for a library token missing from `fxTheme`, a `={}` or `=Blank()` record input, or a table input with different columns (`ShowColumns`) ([theme.md](references/theme.md)).
 - Set enum inputs from the component's own output (`Self.ButtonTypes.PrimaryFilled`), never a typed string.
-- **MUST** Components stay sealed: theme, style, layout, icons and data come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
+- **MUST** Components stay sealed: theme, style, layout, icons, data and user-facing text come in through inputs (`AppTheme: =fxTheme`, `IsMobileLayout: =fxIsMobileLayout`); "Access app scope" stays off.
 - The screen decides validation messages and passes them to `ErrorMessage`; it also does the saving and error logging.
 - Make something a component when it repeats three times on one screen, or twice across screens — never for something inside a gallery or form row; components can't go there.
 
@@ -39,7 +39,7 @@ When editing an existing app, keep its existing names and component versions unl
 - **MUST** Components never save data, call flows or log errors; they raise events and the host acts. They never run `Download` or `Launch` either: raise an event (`OnDownloadSelect`) and the screen acts.
 - Name `cmp_PascalCase`; controls inside `<type>_<ComponentStem><Part>` (`lbl_DataTileHeader`) with no screen abbreviation, because control names are unique across the whole app.
 - Variables inside a component are set with `Set` (components don't support `UpdateContext`) and named `var` + PascalCase.
-- Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*` (`Show*` only for an input that shows or hides one part); enum outputs plural nouns; internal computed tables `*_Internal`, built only from inputs and read only inside the component through `Self`, never from another output by component name.
+- Custom properties PascalCase; events `On<Event>`; booleans `Is*` / `Allow*` / `Enable*` (`Show*` only for an input that shows or hides one part); enum outputs plural nouns; internal computed tables `*_Internal`, built only from inputs and read only inside the same component (`Self.<Name>_Internal` in the component's own properties, `cmp_<Name>.<Name>_Internal` in its child controls), never from another output's formula by component name.
 - A `Table` input's default is literal rows; theme values are applied inside the component.
 - Every component and every custom property has a real Description (units, blank/0 meaning).
 - `AllowCustomization` is set per requirement, on library components only; app components leave it out.
@@ -70,6 +70,7 @@ When editing an existing app, keep its existing names and component versions unl
 | Transparent fill as `Fill: =RGBA(0,0,0,0)` (`references/ControlGuide.md`) | `Color.Transparent` |
 | "Vary Themes … try dark themes, colored backgrounds" per screen (`references/DesignGuide.md`) | The look comes from the app's `fxTheme`; never invent a screen-local palette |
 | In a container height formula, write padding and gap "as the literal numbers you set on this container" (`references/QAChecks.md`) | Padding and gap are `fxTheme.Spacing` tokens; repeat the same token in the height formula, e.g. `=fxTheme.Spacing.M * 2 + lbl_Title.Height` |
+| `ModernButton` over `Classic/Button` (`references/DesignGuide.md`) | Inside a component, buttons whose fill and text colour per state (`PressedFill`, `DisabledFill` …) come from `ComponentStyle` are `Classic/Button` (`Size` × `PxToPtConversionFactor`, its `Text` is the accessible name), as in the component template |
 | Use `ModernButton`, `ModernTabList` for in-screen tabs and a row of `ModernButton`s for cross-screen navigation; don't rebuild `ModernTabList` from primitives (`references/ControlGuide.md`, `references/DesignGuide.md`) | In a project that uses the component library, visible buttons, in-screen tabs and app navigation come from it (`cmp_Button`, `cmp_Tabs`, `cmp_MenuHeader`) so those apps look the same. Native controls where the catalog has no component, and inside gallery rows, where components can't go |
 
 When you pass styling to Microsoft's builder agents, give them `fxTheme` token references, not RGBA values or pixel literals.

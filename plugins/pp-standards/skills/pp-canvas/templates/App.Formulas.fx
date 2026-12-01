@@ -92,7 +92,7 @@ fxAppDefaults = {
         // TODO: one title per screen
         ScreenTitles: {
             Home: "Home",
-            FAQ: "Frequently asked questions",
+            FAQ: "Frequently asked questions",   // ONLY WHEN: FAQ
             Maintenance: "Under maintenance",   // ONLY WHEN: Maintenance
             NonAuthorized: "No access",   // ONLY WHEN: Security roles
             Thing: "Thing details"
@@ -135,7 +135,7 @@ fxIsMobileLayout = (fxAppScreenSize = fxEnum.ScreenSizes.Mobile);
 
 //-----ENUM-----//
 fxEnum = {
-    MenuNames: { Home: "Home", FAQ: "FAQ" },
+    MenuNames: { Home: "Home", FAQ: "FAQ" },   // ONLY WHEN: FAQ for the FAQ member
     ModalActions: { Cancel: "Cancel", Confirm: "Confirm", Leave: "Leave" },
     // TODO: one <Thing>Fields record per validated record: the validation Keys, holding Dataverse logical column names, e.g.
     // RequestFields: { Title: "{{PREFIX}}_title", DueDate: "{{PREFIX}}_duedate" },
@@ -151,7 +151,7 @@ fxEnum = {
 fxMenuItems = Table(
     { MenuName: fxEnum.MenuNames.Home, MenuIcon: fnOverrideSVGColor(fxSVG.Home, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_Home, TargetLink: "" },
-    // Optional: delete this row if the app has no scr_FAQ.
+    // ONLY WHEN: FAQ (delete this row if the app has no scr_FAQ).
     { MenuName: fxEnum.MenuNames.FAQ,  MenuIcon: fnOverrideSVGColor(fxSVG.Help, fxTheme.Colors.Neutral200), IsVisible: true,
       TargetScreen: scr_FAQ,  TargetLink: "" }
 );
@@ -180,6 +180,7 @@ fxTheme = {
         Link: ColorValue("#225588"),       // Primary100
         Action: ColorValue("#225588"),     // Primary100: primary actions
         Danger: ColorValue("#AA2222"),     // Error100: destructive actions (the design's destructive colour, else its error colour)
+        Transparent: RGBA(0, 0, 0, 0),    // hidden fills and borders, e.g. the tappable gallery-row button
         ModalBG: RGBA(0, 0, 0, 0.4),
         SpinnerBG: RGBA(0, 0, 0, 0.1)
     },
@@ -241,7 +242,7 @@ fxRegex = {
 // scr_Home           HS
 // scr_NonAuthorized  NA   (ONLY WHEN: Security roles)
 // scr_Maintenance    MS   (ONLY WHEN: Maintenance)
-// scr_FAQ            FS
+// scr_FAQ            FS   (ONLY WHEN: FAQ)
 // TODO: add each feature screen, e.g. scr_RequestDetails  RD
 
 //-----User Defined Types-----//
@@ -249,7 +250,7 @@ fxRegex = {
 typeValidationError := Type([
     { Key: Text, ErrorMessage: Text, IsError: Boolean }
 ]);
-// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text });
+// TODO: declare shared record types here, e.g. typeRequest := Type({ Id: GUID, Title: Text, DueDate: Date });
 
 //-----User Defined Functions-----//
 
@@ -329,3 +330,8 @@ fnPatchErrorFromErrorsObject(scpErrorsJSON: Text): Void = {
 //   fnCollect<Thing>(…): Void                       data loaders
 //   fnSave<Thing>(…): Boolean                       saves, with the IfError save idiom from error-handling; true on success
 //   fnValidate<Thing>(scp<Thing>: type<Thing>): typeValidationError
+//       one row per rule; IsError is true when the rule fails, e.g. (fxEnum.RequestFields is the TODO example in fxEnum):
+//       fnValidateRequest(scpRequest: typeRequest): typeValidationError = Table(
+//           { Key: fxEnum.RequestFields.Title,   ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.Title) },
+//           { Key: fxEnum.RequestFields.DueDate, ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.DueDate) }
+//       );

@@ -20,7 +20,7 @@ Some library components predate this contract (e.g. `Events`/`ButtonParam`, `Lef
 ## Components stay sealed
 
 ### **MUST** Everything a component needs comes in through its inputs; "Access app scope" stays off
-Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`.
+Theme (`AppTheme`), styling (`ComponentStyle`), layout (`IsMobileLayout`), icons (already recoloured) and data are all parameters. The component never reaches into the app's variables, collections, tables, named formulas or functions — so inside a component use `Self.AppTheme…`, not `fxTheme…`, and convert colours inline instead of calling `fnColorToHex`. User-facing text, accessible labels included, comes in through Text inputs too: the default is an English placeholder for the library editor, and every instance passes a string from `fxAppDefaults.Strings`.
 
 Why: the same component then works on any screen, in any app, and can move into the component library without rework. What a component can and cannot reach is Microsoft's platform behaviour — see [Canvas component overview: Scope](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#scope) (library components can never use app scope).
 
@@ -371,8 +371,8 @@ ButtonsTable: =ForAll(Sequence(CountRows(Self.Buttons)), /* … */)
 
 Keep `*_Internal` tables narrow:
 - build one only from the component's inputs;
-- read it only inside the same component, through `Self.<Name>_Internal`;
-- never reference one output from another by component name (`cmp_ItemList.Items_Internal`): that broke the compile of every instance in the app, with misleading errors.
+- read it only inside the same component: `Self.<Name>_Internal` in the component's own properties, `cmp_<Name>.<Name>_Internal` in its child controls (a gallery's `Items`);
+- never reference one output from another output's formula by component name (`cmp_ItemList.Items_Internal` in another output): that broke the compile of every instance in the app, with misleading errors.
 
 An output `Table` has no declared schema. When you write the component as YAML, compile before relying on an `*_Internal` table; if it does not compile cleanly, compute the table where it is used (the gallery's `Items`) instead.
 

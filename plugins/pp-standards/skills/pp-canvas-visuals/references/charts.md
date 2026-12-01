@@ -2,10 +2,12 @@
 
 How our team builds pie, donut, grouped bar and stacked bar charts: a component that turns a table into SVG in one Image control.
 
+Token names are the example vocabulary (`pp-canvas-components` → `references/theme.md`); use the project's own, and add a step the project's theme lacks to `fxTheme` first, from the design system.
+
 ## Contents
 - [The chart components](#the-chart-components)
 - [Inputs: data in, colours in](#inputs-data-in-colours-in)
-- [Building the SVG](#building-the-svg)
+- [Building the SVG](#building-the-svg) (incl. the accessible label)
 - [Pie and donut geometry](#pie-and-donut-geometry)
 - [Bar geometry and axes](#bar-geometry-and-axes)
 - [Legends and text](#legends-and-text)
@@ -125,7 +127,7 @@ With(
         BgColor:    Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.BackgroundColor, cmp_PieChart.AppTheme.Colors.Neutral00)), 2, 7),
         TitleColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.TitleColor, cmp_PieChart.AppTheme.Colors.Neutral200)), 2, 7),
         SubColor:   Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.SubtitleColor, cmp_PieChart.AppTheme.Colors.Neutral120)), 2, 7),   // subtitle, legend values, empty text
-        GridColor:  Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.GridColor, cmp_PieChart.AppTheme.Colors.Neutral30)), 2, 7),
+        GridColor:  Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.GridColor, cmp_PieChart.AppTheme.Colors.Neutral20)), 2, 7),
         EmptyColor: Mid(JSON(Coalesce(cmp_PieChart.ComponentStyle.EmptyColor, cmp_PieChart.AppTheme.Colors.Neutral40)), 2, 7)    // empty ring only, never text
     },
     …
@@ -151,16 +153,18 @@ Good:
 ```powerfx
 ="data:image/svg+xml;utf8," & EncodeUrl(
     With(
-        {Data: cmp_PieChart.ChartData, vbW: Self.Width, vbH: Self.Height, BaseW: 320, BaseH: 410},
+        // xs: the smallest size; base and geometry are in theme units
+        {Data: cmp_PieChart.ChartData, vbW: Self.Width, vbH: Self.Height, xs: cmp_PieChart.AppTheme.Typography.Size.BodyXS},
         With(
-            {Scale: Min(vbW / BaseW, vbH / BaseH), total: Sum(Data, Value), n: CountRows(Data)},
+            // BaseW 32 * xs, BaseH 41 * xs: 320 × 410 at the example Tablet BodyXS of 10
+            {Scale: Min(vbW / (32 * xs), vbH / (41 * xs)), total: Sum(Data, Value), n: CountRows(Data)},
             With(
                 {
-                    // chart geometry, not spacing tokens
-                    HPad: 20 * Scale,
-                    headerBottom: 70 * Scale,                       // below title and subtitle
-                    labelSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),
-                    legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75)
+                    // chart geometry, not spacing tokens; in theme units like the base
+                    HPad: 2 * xs * Scale,
+                    headerBottom: 7 * xs * Scale,                   // below title and subtitle
+                    labelSize: Max(xs * Scale, xs * 0.75),
+                    legendTextSize: Max(xs * Scale, xs * 0.75)
                 },
                 With(
                     // legend row pitch follows the legend text, so rows never touch
@@ -169,7 +173,7 @@ Good:
                         {legendH: If(cmp_PieChart.ShowLegend && n > 0, (n + 1) * rowH, 0)},
                         With(
                             // pie fills the height left after header and legend, capped by width
-                            {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), 10)},
+                            {radius: Max(Min((vbW - 2 * HPad) / 2, (vbH - headerBottom - legendH) / 2), xs)},
                             "<svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%' viewBox='0 0 " & vbW & " " & vbH & "' preserveAspectRatio='xMidYMin meet'>" &
                             slicePaths & legendSvg &
                             "</svg>"
@@ -192,7 +196,7 @@ Bad:
 `viewBox='0 0 " & vbW & " " & vbH & "'` with `vbW: Self.Width` and `vbH: Self.Height` (the Image control's own size) makes one SVG unit one pixel, so fonts and gaps mean the same as on other controls and the chart re-renders correctly when the container resizes.
 
 ### Scale theme sizes from a base size and floor every text size
-`Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
+`Scale: Min(vbW / BaseW, vbH / BaseH)` keeps proportions when the chart grows or shrinks; the floor keeps text readable on a phone. `BaseW`, `BaseH` and the chart geometry are in theme units (multiples of the smallest size, `32 * xs` × `41 * xs`), because a sealed component can't read `fxDesignScale`: a literal Tablet base would double the text in a Phone-layout app, where both the theme sizes and the `viewBox` are doubled. Sizes start from `AppTheme.Typography.Size` (the component's copy of `fxTheme.Typography`); inside SVG markup they are pixels and take no conversion factor.
 
 Pick each size by its role and read the design's name for it; the names in the examples are the example vocabulary:
 
@@ -204,13 +208,15 @@ Pick each size by its role and read the design's name for it; the names in the e
 
 Good:
 ```powerfx
-labelSize:      Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),   // smallest size
-legendTextSize: Max(cmp_PieChart.AppTheme.Typography.Size.BodyXS * Scale, cmp_PieChart.AppTheme.Typography.Size.BodyXS * 0.75),
+// xs: cmp_PieChart.AppTheme.Typography.Size.BodyXS, the smallest size
+labelSize:      Max(xs * Scale, xs * 0.75),
+legendTextSize: Max(xs * Scale, xs * 0.75),
 ```
 
 Bad:
 ```powerfx
 labelSize: 13 * Scale          // literal size, and unreadable when the chart is small
+BaseW: 320                     // literal Tablet base: text twice the theme size in a Phone-layout app
 ```
 
 ### Chart titles use the theme sizes, never scaled with the chart
@@ -238,6 +244,29 @@ ForAll(Sequence(n), With({row: Index(Data, Value), idx: Value}, {i: idx, label: 
 Bad:
 ```powerfx
 ForAll(Data, …)      // no position, so no start angle or x offset
+```
+
+### The Image's accessible label is built inside the component
+The label states what the chart shows (`SKILL.md`, *All generated graphics*): the title, then each label with its value in the same fixed number format as the chart text, or `EmptyText` when there is no data. The component builds it, so every instance gets it without the screen repeating the data.
+
+Good:
+```powerfx
+// the Image inside cmp_PieChart
+AccessibleLabel: =With({Data: cmp_PieChart.ChartData},
+    If(IsEmpty(Data), cmp_PieChart.EmptyText,
+        cmp_PieChart.ChartTitle & ": " & Concat(Data, Label & " " & Text(Value, "[$-en-US]#,##0"), ", ")))
+
+// bars: one entry per category, its series values in SeriesConfig order
+AccessibleLabel: =With({Data: cmp_GroupedBarChart.ChartData},
+    If(IsEmpty(Data), cmp_GroupedBarChart.EmptyText,
+        cmp_GroupedBarChart.ChartTitle & ": " & Concat(cmp_GroupedBarChart.Labels As tmpLbl,
+            tmpLbl.Label & " (" & Concat(cmp_GroupedBarChart.SeriesConfig As tmpSer,
+                tmpSer.Series & " " & Text(Coalesce(LookUp(Data, Label = tmpLbl.Label && Series = tmpSer.Series).Value, 0), "[$-en-US]#,##0"), ", ") & ")", "; ")))
+```
+
+Bad:
+```powerfx
+AccessibleLabel: ="Chart"       // says nothing about the values
 ```
 
 ---
@@ -276,7 +305,7 @@ For each slice, with angles in radians (`deg * pi / 180`):
 - Pie slice: `M cx cy L x1 y1 A r r 0 largeArc 1 x2 y2 Z`.
 - Donut slice: `M x1 y1 A r r 0 largeArc 1 x2 y2 L ix2 iy2 A innerR innerR 0 largeArc 0 ix1 iy1 Z`.
 - `largeArc` is `1` when `sweep > 180`.
-- A slice of 360° cannot be drawn as an arc: when `sweep >= 359.9` draw a `<circle>` (plus a background-coloured inner circle for a donut).
+- A slice of 360° cannot be drawn as an arc: when `sweep >= 359.9` draw a filled `<circle>` for a pie; for a donut, one `<circle>` at `r = (radius + innerR) / 2` with `fill='none'`, `stroke='<color>'` and `stroke-width = radius - innerR`, so the hole stays transparent on any card.
 - Slice labels sit at `radius * 0.65` on a pie and mid-ring `(radius + innerR) / 2` on a donut, along the slice's middle angle; skip labels for 0%.
 - Space legend rows from the legend text size (`rowH: legendTextSize * 1.6`), never from a fixed number: a fixed pitch smaller than the text makes rows touch.
 - Give the pie the height left after header and legend, capped by width, and spread any unused height into the legend rows (at most 60% extra per row) so the card does not look empty.
@@ -293,7 +322,7 @@ For each slice, with angles in radians (`deg * pi / 180`):
 - Value for a category and series: `Coalesce(LookUp(Data, Label = tmpLabel && Series = tmpSeries).Value, 0)` — a missing row is zero, not an error.
 - Height `h = v * ph / yMax`, top `y = bY - h`. Stacked bars add the heights below: `y2 = bY - h1 - h2`.
 - Category order comes from `Labels`, series order and colour from `SeriesConfig` — never from the order rows happen to arrive in.
-- Round only the top corners, and on a stack only the topmost visible segment. `rx` on a `<rect>` rounds all four corners, so draw a path, with `r: If(EnableRoundedBars, Min(3 * Scale, barW / 2, h), 0)`:
+- Round only the top corners, and on a stack only the topmost visible segment. `rx` on a `<rect>` rounds all four corners, so draw a path, with `r: If(EnableRoundedBars, Min(0.3 * xs * Scale, barW / 2, h), 0)`:
 
 ```powerfx
 "<path d='M" & x & " " & bY & " V" & y + r & " Q" & x & " " & y & " " & x + r & " " & y &
@@ -311,13 +340,18 @@ yMax: Coalesce(cmp_GroupedBarChart.YAxisMax, RoundUp(Max(Max(Data, Value), 1) / 
 yInt: If(yMax <= 25, yMax / 5, 5)
 ```
 
+Stacked bars scale from the largest stack total, not the largest single row, or the stacks run past the top of the plot:
+```powerfx
+yMax: Coalesce(cmp_StackedBarChart.YAxisMax, RoundUp(Max(Max(ForAll(cmp_StackedBarChart.Labels As tmpLbl, {Tot: Sum(Filter(Data, Label = tmpLbl.Label), Value)}), Tot), 1) / 5, 0) * 5),
+```
+
 Bad:
 ```powerfx
 yMax: Max(Data, Value)       // 0 when empty (division by zero), odd gridline values
 ```
 
 ### Wrap long x-axis labels onto at most two lines, then truncate with "…"
-Overlapping labels are unreadable. Estimate characters per line from the slot width (`gap * 0.9 / (axisTextSize * 0.55)`), put the words that fit on the first `<tspan>`, the rest on a second `<tspan dy=…>`, and cut the second line with `…`.
+Overlapping labels are unreadable. Estimate characters per line from the slot width (`gap * 0.9 / (axisTextSize * 0.62)`, the character-width estimate below), put the words that fit on the first `<tspan>`, the rest on a second `<tspan dy=…>`, and cut the second line with `…`.
 
 ---
 

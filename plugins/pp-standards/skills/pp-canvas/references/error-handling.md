@@ -139,7 +139,10 @@ fnCollectRequests(): Void = { If(IsEmpty(colRequests), ClearCollect(colRequests,
 // The save idiom, with the collection as the target.
 fnSaveRequest(scpRequest: typeRequest): Boolean = {
     IfError(
-        Patch(colRequests, LookUp(colRequests, Id = scpRequest.Id), { Title: scpRequest.Title, Status: scpRequest.Status }),
+        // Create (no Id yet): Defaults with the next Id; update: the row with this Id.
+        Patch(colRequests,
+            If(IsBlank(scpRequest.Id), Defaults(colRequests), LookUp(colRequests, Id = scpRequest.Id)),
+            { Id: Coalesce(scpRequest.Id, Max(colRequests, Id) + 1), Title: scpRequest.Title, Status: scpRequest.Status }),
         fnPatchErrorFromErrorsObject(
             JSON(ForAll(AllErrors As tmpError, { Message: tmpError.Message, Function: "Save request", Error: Text(tmpError.Kind) }),
                 JSONFormat.IgnoreUnsupportedTypes));
@@ -195,7 +198,11 @@ This includes the logging code itself.
 At Submit, build the record from the inputs once, then validate it, and save that same record (from the confirmation modal's Confirm, when the design asks for a confirmation before submit). Never validate or save the record the screen loaded: it does not hold what the user typed.
 
 ```powerfx
-fnValidateRequest(scpRequest: typeRequest): typeValidationError = …;
+// One row per rule; IsError is true when the rule fails.
+fnValidateRequest(scpRequest: typeRequest): typeValidationError = Table(
+    { Key: fxEnum.RequestFields.Title,   ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.Title) },
+    { Key: fxEnum.RequestFields.DueDate, ErrorMessage: fxAppDefaults.Strings.ErrorMessages.Required, IsError: IsBlank(scpRequest.DueDate) }
+);
 
 // Submit: build from the inputs
 UpdateContext({ctxRequest: {

@@ -4,14 +4,18 @@
 #     rename the "Component" part of conv_ComponentContent, lbl_ComponentTitle ... to the component's stem.
 #   - Colours, fonts, sizes and spacing only through Self.AppTheme / ComponentStyle.
 #   - The component never saves data, calls flows or logs errors: it raises events.
-#   - Read every ComponentStyle field with Coalesce(Self.ComponentStyle.X, <theme token>).
+#   - Read every ComponentStyle field with Coalesce(cmp_Component.ComponentStyle.X, <theme token>) in child controls
+#     (Self.X only in the component's own property formulas and custom-property defaults).
 #   - Variables inside the component are set with Set (no UpdateContext in components), named var + PascalCase.
 #   - Control: values here are placeholders; copy each from describe_control (Microsoft's canvas-app skill).
 #   - Fixed sizes (icon size, button width) are ComponentStyle defaults derived from Self.AppTheme tokens, never literals:
 #     the fxTheme the host passes already carries fxDesignScale.
-#   - Text controls get AccessibleLabel: =Self.Text where describe_control lists AccessibleLabel; Classic/Button does not
-#     (setting it fails the compile), so its Text is the label. Classic controls multiply Size by PxToPtConversionFactor;
-#     modern controls do not.
+#   - Every control that shows content or takes input gets AccessibleLabel (Microsoft's QAChecks.md Check 18), except
+#     Classic/Button, where setting it fails the compile, so its Text is the label. Selectable controls get TabIndex: =0
+#     and a tap target of at least 44 x 44 at Tablet scale ('3XL' * 2.75; Check 42). Classic controls multiply Size by
+#     PxToPtConversionFactor; modern controls do not.
+#   - User-facing text (titles, button labels, accessible labels) comes in through Text inputs; the English default is
+#     for the library editor, and every instance passes a string from fxAppDefaults.Strings.
 #   - Default AppTheme numbers are Phone-layout values (Tablet base x 2) for the library editor only; apps always pass fxTheme.
 #   - "# DESIGN:" (YAML) and "// DESIGN:" (in formulas) mark the project's look: the default theme values and the
 #     card and button look come from the project's design system; the values here are placeholders.
@@ -102,7 +106,7 @@ ComponentDefinitions:
               Button: {
                   FontSize: Self.AppTheme.Typography.Size.Button,
                   Width: Self.AppTheme.Spacing.'3XL' * 5,
-                  Height: Self.AppTheme.Typography.Size.Button + Self.AppTheme.Spacing.M * 2,
+                  Height: Self.AppTheme.Spacing.'3XL' * 2.75,   // tap target: 44 x fxDesignScale
                   BorderRadius: Self.AppTheme.BorderRadius.M,
                   Fill: { Normal: Self.AppTheme.Colors.Primary100, Pressed: Self.AppTheme.Colors.PrimaryDark70, Disabled: Self.AppTheme.Colors.Neutral60 },
                   TextColor: { Normal: Self.AppTheme.Colors.Neutral00, Pressed: Self.AppTheme.Colors.Neutral00, Disabled: Self.AppTheme.Colors.Neutral120 }
@@ -131,6 +135,12 @@ ComponentDefinitions:
         Description: Raised when the open icon in the card header is selected.
         ReturnType: None
         Default: =//e.g. Navigate(scr_RequestDetails, ScreenTransition.None)
+      OpenAccessibleLabel:
+        PropertyKind: Input
+        DisplayName: Open Accessible Label
+        Description: Screen-reader name of the open icon. Pass a string from fxAppDefaults.Strings.
+        DataType: Text
+        Default: ="Open"
       Title:
         PropertyKind: Input
         DisplayName: Title
@@ -144,7 +154,7 @@ ComponentDefinitions:
       Fill: =Color.Transparent
       Height: =Self.ComponentHeight
       OnReset: =Set(varIsClosed, false)
-      Width: =640
+      Width: =Self.AppTheme.Spacing.'3XL' * 20   # default canvas width (640 with the default Phone-scale theme); every instance sets its own Width
     Children:
       - conv_ComponentContent:
           Control: GroupContainer
@@ -201,18 +211,26 @@ ComponentDefinitions:
                       Properties:
                         Icon: =Icon.ChevronRight
                         Color: =Coalesce(cmp_Component.ComponentStyle.Icon.Color, cmp_Component.AppTheme.Colors.Primary100)
-                        Width: =Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')
+                        AccessibleLabel: =cmp_Component.OpenAccessibleLabel
+                        TabIndex: =0
+                        # Tap target 44 x fxDesignScale; padding keeps the glyph at the icon size.
+                        Width: =cmp_Component.AppTheme.Spacing.'3XL' * 2.75
                         Height: =Self.Width
+                        PaddingTop: =(Self.Width - Coalesce(cmp_Component.ComponentStyle.Icon.Size, cmp_Component.AppTheme.Spacing.'3XL')) / 2
+                        PaddingBottom: =Self.PaddingTop
+                        PaddingLeft: =Self.PaddingTop
+                        PaddingRight: =Self.PaddingTop
                         OnSelect: =cmp_Component.OnSelect()
             - galh_ComponentButtons:
                 Control: Gallery
                 Variant: Horizontal
                 Properties:
                   Items: =cmp_Component.Buttons
+                  AccessibleLabel: =cmp_Component.Title
                   Visible: =!IsEmpty(cmp_Component.Buttons)
                   AlignInContainer: =AlignInContainer.Stretch
                   FillPortions: =0
-                  Height: =Coalesce(cmp_Component.ComponentStyle.Button.Height, cmp_Component.AppTheme.Typography.Size.Button + cmp_Component.AppTheme.Spacing.M * 2)
+                  Height: =Coalesce(cmp_Component.ComponentStyle.Button.Height, cmp_Component.AppTheme.Spacing.'3XL' * 2.75)
                   ShowScrollbar: =false
                   TemplatePadding: =0
                   TemplateSize: |-

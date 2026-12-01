@@ -29,10 +29,10 @@ When editing an existing flow, keep its existing names and patterns unless asked
 - Variables `v` + PascalCase subject (`vErrorMessages`, `vCount`); no `var`, `str`, `arr` prefixes.
 
 ### Frame and errors — [references/error-handling.md](references/error-handling.md)
-- **MUST** Every flow: `Initialize variable - …` (including `vErrorMessages`), `Compose - Flow Values` (trigger inputs and constants), then stage scopes `Scope - Get Information` → … → `Scope - Do Action`.
-- **MUST** Each stage scope has `Scope - Error - <Stage>`, run after Failed or TimedOut, which calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))` and keeps its `errorinformation`.
+- **MUST** Every flow: `Initialize variable - …` (`vErrorMessages`, an array, in a flow nobody waits on; `vErrorMessage`, text, in a flow the app calls), `Compose - Flow Values` (trigger inputs and constants), then stage scopes `Scope - Get Information` → … → `Scope - Do Action`.
+- **MUST** Each stage scope has `Scope - Error - <Stage>`, run after Failed or TimedOut, which calls `{{ORG}}_Util_ExtractErrorInformation` with `@string(result('Scope_-_<Stage>'))` and keeps its `errorinformation`; if that call fails, it keeps the scope's result unparsed.
 - **MUST** The extractor is required: never parse errors inline. Missing in the environment: say so and ask; build it from its reference — [references/extractor-flow.md](references/extractor-flow.md).
-- **MUST** A flow the app calls (Power Apps trigger): `Compose - Placeholder` joins the paths; `Respond to a Power App or flow` runs after every error scope and the placeholder and returns `error_message` (blank, or the extractor's `errorinformation`); the run succeeds; the flow writes **no** log row (the app logs it).
+- **MUST** A flow the app calls (Power Apps trigger): `Compose - Placeholder` joins the paths; `Respond to a Power App or flow` runs after every error scope (any status) and the placeholder and returns `error_message` (blank, or the extractor's `errorinformation`); the run succeeds; the flow writes **no** log row (the app logs it).
 - **MUST** A flow nobody waits on (Dataverse or Recurrence trigger): `Compose - Flow ID` first; on errors, a job flow sets its job row to Failed, then one `{{APP}}_Errors` row per entry (Source Type `Cloud Flow`, Location = `Compose - Flow ID`), then `Terminate - Failed`.
 
 ### Calls from a canvas app — [references/canvas-contract.md](references/canvas-contract.md)
@@ -66,5 +66,6 @@ Our team has not decided these. Say so, follow Microsoft's power-automate skills
 | Microsoft's power-automate skill says | Our rule |
 |---|---|
 | A flow a canvas app calls uses a Power Apps trigger and a `Response` action of `kind: "PowerApp"`; the example returns `statusCode: 200` with a body of the caller's choosing (`skills/build-flow/SKILL.md` 7c) | We build that way, and the body always carries `error_message`. Failures are answered with the extractor's error information, not left as a failed run (`references/error-handling.md`) |
+| A child flow uses a manual trigger (`kind: "Button"`, `skills/build-flow/SKILL.md` 7c) | The extractor child flow keeps its Power Apps (V2) trigger, which works with `Run a Child Flow` in our builds (`references/extractor-flow.md`) |
 
 No other difference has been verified yet. Microsoft's connection rules (`Embedded` source, never `Invoker`, in `skills/build-flow/SKILL.md` and `references/connection-patterns.md`) apply unchanged.

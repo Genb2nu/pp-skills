@@ -11,7 +11,7 @@ How we use Microsoft's canvas tools and builder agents. What each tool does and 
 - Sync (`sync_canvas`) before reading or editing the app, every time: the app may have changed in Studio.
 - A standards setup (a new app, `App.Formulas`, the required screens) is written from our templates (`pp-canvas` → `templates/`). Microsoft's tools describe the controls (`describe_control`) and compile (`compile_canvas`).
 - `Control:` values in our templates are placeholders: copy each from `describe_control`.
-- Microsoft's staged CREATE agents are used only for new feature screens, and only when wanted.
+- Microsoft's EDIT builders (`canvas-app-planner`, `canvas-screen-builder`, through the canvas-app skill) are used only for new feature screens, and only when wanted; a screen added to an existing app is EDIT work in Microsoft's terms (`references/EditWorkflow.md`). Its CREATE agents are not used (*Where we differ* in `SKILL.md`).
 - Delete the default `Screen1`; the app starts at `scr_Splash`.
 
 ## Briefing Microsoft's builder agents

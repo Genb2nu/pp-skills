@@ -58,8 +58,11 @@ The standard formulas read things outside `App.Formulas`:
 `scr_Splash` and `scr_Home` are always built; `scr_NonAuthorized` and `scr_Maintenance` only with their pattern; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
 - no-access image not supplied yet (Security roles): an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
+- config table missing: a stand-in record with only the columns this app's patterns read, `fxConfig = { 'Maintenance Mode': false }; // TODO: create {{APP}}_Configs with these columns, then restore the LookUp`;
+- Errors table missing: `fnPatchError(…): Boolean = false; // TODO: add {{APP}}_Errors, then restore the Patch`, `fnPatchErrorFromErrorsObject` only notifies `fxAppDefaults.Strings.ErrorLogFailed`, and `App.OnError` only notifies `Notifications.ErrorOccurred`, each with `// TODO: add {{APP}}_Errors, then restore the Collect`; say in your reply that nothing is logged until the table exists;
+- roles flow missing (Security roles): in `SS_btn_Initialize`, replace the flow call with an empty `colUserRoles`, `ClearCollect(colUserRoles, Filter(Table({ Name: "", Role: GUID() }), false)); // TODO: replace with the {{ORG}}_Util_GetSecurityRolesforUser call`; say in your reply that until then every user is routed to `scr_NonAuthorized`;
 - a standard config column missing: derive it once as a named formula beside `fxConfig` (`fxIsMaintenanceMode = false; // TODO: add Maintenance Mode to {{APP}}_Configs`) and read that name;
-- an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start it from the template; one it doesn't have: leave out its menu row and route.
+- an optional screen (`scr_Maintenance`, `scr_FAQ`) the project has: start `scr_Maintenance` from its template, `scr_FAQ` from the feature-screen skeleton; one it doesn't have: leave out its menu row and route.
 
 Bad: leaving out `scr_NonAuthorized` in an app with Security roles, or building it in one without; a `scr_NonAuthorized` that reads a table or `fxConfig`; building `scr_Maintenance` for a project without maintenance mode; or pasting formulas that reference a table that isn't in the app and reporting "set up".
 
@@ -175,7 +178,7 @@ fxIsUserAdmin    = fxAppDefaults.Roles.Admin    in colUserRoles.Name;
 fxIsUserApprover = fxAppDefaults.Roles.Approver in colUserRoles.Name;
 ```
 - Match on object ID, never on email: email changes, object ID does not.
-- `colUserRoles` is filled by the splash screen from the roles utility flow. The app checker reports `CollectingReadOnlyTable` on that `ClearCollect` and suggests a named formula; a named formula cannot call a flow, so we accept the warning.
+- `colUserRoles` is filled by the splash screen from the roles utility flow. The app checker reports `CollectingReadOnlyTable` on that `ClearCollect` and suggests a named formula; a named formula cannot call a flow, so we accept the warning. The same warning on a sample-data loader (`error-handling.md`, *Sample data*) is accepted too, until the real table replaces it.
 - Screens test the flags, never `colUserRoles` directly.
 
 ---

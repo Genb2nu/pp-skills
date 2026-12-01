@@ -9,7 +9,7 @@ fxConfig = LookUp({{APP}}_Configs, Key = fxAppDefaults.EnvironmentVariables.Conf
 How to create the table and its columns is Microsoft's (`dv-metadata`).
 
 ### **MUST** Every app has `{{APP}}_Configs` with Key; patterns add their columns
-Named so the app refers to it as `{{APP}}_Configs`. Key is every app's; a pattern's column is added only when the project has that pattern:
+Named so the app refers to it as `{{APP}}_Configs` (its plural display name, set explicitly: `dv-metadata` would add an "s"). Key is every app's, and is the table's primary name column; a pattern's column is added only when the project has that pattern:
 
 | Column | Type | Kind | Holds |
 |---|---|---|---|

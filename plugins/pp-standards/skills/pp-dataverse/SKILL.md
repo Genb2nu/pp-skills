@@ -25,13 +25,13 @@ When editing an existing table, keep its existing names and columns unless asked
 Baseline (every app): the error log table, the config table with Key, and access to both. Patterns (only when the project has them, `pp-canvas` → *When the project has…*): the app's own security roles, the Maintenance Mode column (Maintenance), the Environment is UAT column (Persona switch), and the job table (slow work).
 
 ### The error log table — [references/error-log-table.md](references/error-log-table.md)
-- **MUST** Every app has an error log table `{{APP}}_Errors`, shared by the app and all its cloud flows.
+- **MUST** Every app has an error log table `{{APP}}_Errors` (its plural display name, set explicitly), shared by the app and all its cloud flows.
 - **MUST** It has these columns, with these display names: Error Message, Error Trace, Function, Location, Source Type, Timestamp, User, Additional Details.
-- Source Type is a **local** choice (defined on this table) with the options `Power Apps` and `Cloud Flow`, labelled exactly so. Timestamp holds a date and time; User is a lookup to the `Users` table.
+- Source Type is a **local** choice (defined on this table) with the options `Power Apps` and `Cloud Flow`, labelled exactly so. Timestamp holds a date and time; User is a lookup to the `Users` table. Error Message, Error Trace and Additional Details are multiple lines of text at maximum length; Function and Location are text of 4,000.
 - A flow's row has Source Type `Cloud Flow` and Location = `<flow display name>_<UTC time>`; the app's row has `Power Apps` and the screen name. A flow the app calls writes no row: the app logs its failure.
 
 ### The config table — [references/config-table.md](references/config-table.md)
-- **MUST** Every app has a config table `{{APP}}_Configs` with at least Key (text).
+- **MUST** Every app has a config table `{{APP}}_Configs` (plural display name, set explicitly) with at least Key (text), its primary name column.
 - A pattern adds its column only when the project has it: Maintenance Mode (yes/no) with Maintenance; Environment is UAT (yes/no) with the persona switch. Never add them to a project without the pattern.
 - One row per environment; its Key equals the app's config key (`fxAppDefaults.EnvironmentVariables.ConfigKey`, `Config` by default).
 - A business setting is a new column on that row — not a constant in the app.
@@ -47,7 +47,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 - Real access is decided by the security roles; the app's role flags only decide what the app shows.
 
 ### Slow work
-- Long-running work is a row in a job table that a flow processes (`pp-flows` → `references/jobs.md`). The job table itself has no standard yet: ask the user for its columns and statuses and say in your reply what you assumed.
+- Long-running work is a row in a job table that a flow processes (`pp-flows` → `references/jobs.md`). The job table has no standard yet beyond a status with at least In Progress, Completed and Failed (`pp-flows` → `references/jobs.md`): ask the user for its other columns and statuses and say in your reply what you assumed.
 
 ### Project values
 - Take the publisher prefix (`{{PREFIX}}`) and the solution from the project `AGENTS.md` → *This project*, and confirm them with the user before the first change. If they are blank, follow Microsoft's publisher discovery (`dv-solution`) and ask. Why: the prefix is permanent on every table and column, and the project already chose it.
@@ -64,10 +64,10 @@ Baseline (every app): the error log table, the config table with Key, and access
 
 Our team has not decided these. Say so, follow Microsoft's dataverse skills and Microsoft Learn, and flag the choice you made in your reply:
 - Names of our own tables and columns beyond the two standard tables: the display name pattern, the schema name after `{{PREFIX}}_`, singular or plural. (The canvas examples use `{{APP}}_Requests`; that is an example, not a rule.)
-- The schema and logical names of the standard tables and their columns, and the column types and lengths not stated above (Error Trace and Additional Details length, Key's format).
+- The schema and logical names of the standard tables and their columns, the error log's primary name column, and Key's format.
 - Choice or lookup to a table for statuses and categories, and local or global choices for our own tables (Source Type is local).
 - Security role names and the set of roles (the canvas template's `{{ORG}}_{{APP}} Admin` and `Approver` are examples), the privileges and access levels of each role beyond the minimum above, and whether roles are given to users directly or through teams.
-- The job table: columns, statuses, ownership, retries.
+- The job table: columns, statuses beyond In Progress, Completed and Failed, ownership, retries.
 - Table ownership (user or organisation), auditing, and how long error rows are kept.
 - How the config row reaches each environment (it is data, not a solution component), and whether settings use Dataverse environment variables instead.
 - Which solution each table, choice and role goes in when a project has more than one solution.
@@ -75,4 +75,9 @@ Our team has not decided these. Say so, follow Microsoft's dataverse skills and 
 
 ## Where we differ from Microsoft's dataverse skills
 
-No difference has been verified yet. Microsoft's rules in `dv-metadata` and `dv-solution` apply unchanged: create every table and column inside a solution, use the publisher prefix on every custom schema name and never the default `new` prefix, ask before creating a publisher, and report the actual logical names after creating columns. We add only where the prefix and solution are written down: the project `AGENTS.md`.
+| Microsoft's dataverse skills say | Our rule |
+|---|---|
+| Take the solution and prefix from the project's `.env` (`SOLUTION_NAME`, `dv-metadata`) | Take them from the project `AGENTS.md` → *This project*; if `.env` disagrees, `AGENTS.md` wins and you tell the user |
+| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs` |
+
+Otherwise Microsoft's rules in `dv-metadata` and `dv-solution` apply unchanged: create every table and column inside a solution, use the publisher prefix on every custom schema name and never the default `new` prefix, ask before creating a publisher, and report the actual logical names after creating columns. We add only where the prefix and solution are written down: the project `AGENTS.md`.

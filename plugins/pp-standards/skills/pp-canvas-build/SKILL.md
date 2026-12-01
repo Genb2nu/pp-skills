@@ -17,7 +17,8 @@ You only build. If a requirement is unclear or missing, ask; never invent a requ
 
 Go through this with the user. You cannot do these yourself: ask, then wait for the user to confirm each one. The reasons and how-to are in [references/limitations.md](references/limitations.md) (*Only the user can do*).
 
-- [ ] The app exists, is saved in the right environment, and co-authoring is on; the canvas MCP is connected (Microsoft's `configure-canvas-mcp`).
+- [ ] The project has an `AGENTS.md`. If it has none, give the user the template (`templates/project/AGENTS.md` in our repo) and ask for each *Design* entry the task needs.
+- [ ] The app exists, is saved in the right environment, and co-authoring is on. The user gives you the Studio URL; you connect the canvas tools (Microsoft's `configure-canvas-mcp`).
 - [ ] Settings → Display → App layout is **Responsive** (scale to fit, lock aspect ratio and lock orientation off).
 - [ ] Settings → Updates → New → **Modern controls and themes** is on.
 - [ ] The data sources and flows the task needs are added in Studio (Microsoft's `add-data-source`).
@@ -33,9 +34,9 @@ Ask only for the items the task needs. Anything still missing is listed in your 
 | Pull the app's current state before reading or editing | `sync_canvas` |
 | What a control is called and which properties it has, before writing it | `list_controls`, `describe_control` |
 | What data and flows exist | `list_data_sources`, `get_data_source_schema`, `list_apis`, `describe_api` |
-| Check your work | `compile_canvas` after each screen or component; then the app checker and `get_accessibility_errors` |
+| Check your work | `compile_canvas` after each screen or component; then the app checker (`get_appchecker_errors`; Microsoft's skill calls it `check_app`) and the accessibility checker (`get_accessibility_errors`, `check_accessibility`); after the last fix, `compile_canvas` once more |
 | See it render | Playwright screenshots of Preview (when the PC and Studio are available) |
-| A feature screen built by Microsoft's builder agents | Only when wanted, with our decisions in the brief |
+| A feature screen built by Microsoft's EDIT builders (`canvas-app-planner`, `canvas-screen-builder`) | Only when wanted, with our decisions in the brief. Microsoft's CREATE agents are not used |
 
 How we use them, including the brief for Microsoft's builder agents: [references/tools.md](references/tools.md).
 
@@ -85,7 +86,7 @@ Process: design inputs → dependencies → setup → screens one by one → ver
 
 Process:
 1. Pick the screen name and its abbreviation (`naming.md`); check the abbreviation is not taken.
-2. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`. Data work goes in hidden buttons (`practices.md`).
+2. Start from `pp-canvas` → `templates/screen-skeleton.pa.yaml`. Data work goes in hidden buttons (`practices.md`). A repeated row (a gallery or form row) is built from controls, never a component instance (`limitations.md`); say so when the request asks for one.
 3. Write it, describing each control first; compile; fix until clean.
 4. Run the checks in *5. Check and report*.
 
@@ -134,8 +135,16 @@ Process:
 
 A clean compile is not a pass: layout and rendering defects compile.
 1. `compile_canvas`: clean.
-2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable`; `pp-canvas-visuals` → *Where we differ*). Record each accepted one.
+2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Record each accepted one.
 3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
-4. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.
+4. After the last fix, `compile_canvas` once more: the final state is the one that must compile.
+5. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.
 
 Your reply: what you built, the placeholders and stand-ins left, the checks (passed, accepted, not run), and what the user must still do (*Before you build* items, save, publish).
+
+## Where we differ from Microsoft's canvas-app skill
+
+| Microsoft's canvas-apps skill says | Our way |
+|---|---|
+| Every whole-app creation request runs the staged CREATE workflow (`references/CreateWorkflow.md`) | A whole app is written from our templates (`references/whole-app.md`); the CREATE agents are not run for the setup or the required screens. Later feature screens may use the EDIT builders (`references/EditWorkflow.md`), briefed with our decisions |
+| The checkers (`check_app`, `check_accessibility`) are for EDIT only; not called during CREATE (`skills/canvas-app/SKILL.md`) | We run both checkers on every build, whole app included, and fix or record each result (*5. Check and report*) |

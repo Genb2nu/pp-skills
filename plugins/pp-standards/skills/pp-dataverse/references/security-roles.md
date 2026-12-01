@@ -1,8 +1,8 @@
 # Security roles
 
-Pattern: only when the project's `AGENTS.md` → *Design* → Security roles is yes. The first rule below (*Every role … can write the error log*) applies to every app, roles or not.
+Pattern: only when the project's `AGENTS.md` → *Design* → Security roles is yes. The rule *Every role of the app can write the error log and read the config* (below) applies to every app, roles or not.
 
-The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to create roles and assign them is Microsoft's (`dv-security`, Microsoft Learn).
+The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to assign roles is Microsoft's `dv-security`; how to create a role and set its privileges is on Microsoft Learn (*Create or edit a security role*).
 
 ### Role names are copied exactly into the app; a rename changes both sides
 The app holds each role's name in `fxAppDefaults.Roles` exactly as in Dataverse, and compares it as text. Renaming a role in Dataverse is a change to every app that reads it, made together.

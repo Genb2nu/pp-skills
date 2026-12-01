@@ -2,6 +2,8 @@
 
 How our team stores, colours and sizes icons in canvas apps.
 
+Token names are the example vocabulary (`pp-canvas-components` → `references/theme.md`); use the project's own, and add a step the project's theme lacks to `fxTheme` first, from the design system.
+
 ## Contents
 - [Data URIs](#data-uris)
 - [The `fxSVG` icon set](#the-fxsvg-icon-set) (incl. getting icons from Fluent)
@@ -114,7 +116,7 @@ The theme owns colour. One stored icon serves every colour, and no hex value is 
 Good:
 ```powerfx
 Icon:  =fnOverrideSVGColor(fxSVG.Save, fxTheme.Colors.Primary100)
-Image: =fnOverrideSVGColor(fxSVG.Reload, If(Self.DisplayMode = DisplayMode.Disabled, fxTheme.Colors.Neutral100, fxTheme.Colors.Primary100))
+Image: =fnOverrideSVGColor(fxSVG.Reload, If(Self.DisplayMode = DisplayMode.Disabled, fxTheme.Colors.Neutral60, fxTheme.Colors.Primary100))
 ```
 
 Bad:

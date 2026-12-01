@@ -2,6 +2,8 @@
 
 Progress bars, badges, separators, gradients, the loading spinner, animation replay, and the HTML text control tricks we rely on.
 
+Token names are the example vocabulary (`pp-canvas-components` → `references/theme.md`); use the project's own, and add a step the project's theme lacks to `fxTheme` first, from the design system.
+
 ## Contents
 - [HTML text control or Image + SVG?](#html-text-control-or-image--svg)
 - [Progress bars](#progress-bars)
@@ -33,7 +35,7 @@ Do not lay out graphics as absolutely positioned `<div>`s in an HTML text contro
 ### A progress bar is an SVG with a label, a track and a clamped fill
 Generated SVG gives a rounded, theme-coloured bar with its label at any row height. Clamping stops a bad count drawing past the track.
 
-This is for values in tables and dashboards. Progress through the steps of a form or wizard is a stepper (the library's `cmp_Stepper` in a library project, see `pp-canvas-components`; otherwise the project's), not an SVG bar.
+This is for values in tables and dashboards. Progress through the steps of a form or wizard is a stepper (the library's `cmp_Stepper` in a library project, see `pp-canvas-components`; otherwise the project's), not an SVG bar. If the project has neither, build the stepper to the design, or ask for it.
 
 The clamp, the `viewBox` and the structure are the standard. The colour tokens, `barH`, the corner radius (`rx`) and the label position are `// DESIGN:` defaults: take them from the project's design.
 
@@ -47,13 +49,13 @@ Good:
             vbH: Self.Height,
             // DESIGN: track, label and fill tokens (defaults shown)
             TrackClr: fnColorToHex(fxTheme.Colors.Neutral20),
-            LblClr:   fnColorToHex(fxTheme.Colors.Neutral140),
+            LblClr:   fnColorToHex(fxTheme.Colors.Neutral120),
             FillClr:  fnColorToHex(If(ThisItem.IsComplete, fxTheme.Colors.Success100, fxTheme.Colors.Primary100)),
             frac:     Min(Max(ThisItem.Done / Max(ThisItem.Total, 1), 0), 1),
             fnt:       Substitute(fxTheme.Typography.FontFamily & "", "'", ""),   // no quotes inside the attribute: see charts.md
             labelSize: fxTheme.Typography.Size.BodyMD,   // pixels inside SVG markup: no factor
-            // chart geometry, not spacing tokens; DESIGN: bar height (default 16)
-            barH: 16, gap: 10
+            barH: fxAppDefaults.Layout.ProgressBarHeight,   // DESIGN: the project's own Layout value, e.g. 16 * fxDesignScale
+            gap:  fxTheme.Spacing.XL
         },
         With(
             // centre label + bar vertically
@@ -95,7 +97,7 @@ Good:
 // inside the inner With, where frac is in scope
 LabelText: With(
     {tmpPct: Round(frac * 100, 1)},
-    Text(If(tmpPct >= 100 && !ThisItem.IsComplete, 99.9, tmpPct)) & "%"
+    Text(If(tmpPct >= 100 && !ThisItem.IsComplete, 99.9, tmpPct), "[$-en-US]0") & "%"   // fixed format with the project's locale tag, as in charts.md
 )
 ```
 
@@ -151,7 +153,7 @@ PaddingLeft:  =fxTheme.Spacing.M
 PaddingRight: =fxTheme.Spacing.M
 Width:        =RD_htm_StatusBadgeWidthCalc.Height + Self.PaddingLeft + Self.PaddingRight
 
-// RD_lbl_StatusBadge
+// RD_lbl_StatusBadge (ModernText)
 Color: =If(ctxIsQuotaMet, fxTheme.Colors.Success200, fxTheme.Colors.Error200)
 Align: =Align.Center
 ```
@@ -163,7 +165,8 @@ Width: =160                          // clips longer text, leaves gaps around sh
 ```
 
 - Decide the status once (one boolean or one `fxEnum` value) and branch on that same value in `Fill` and `Color`; never compute the status twice.
-- In a badge component, follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
+- A badge repeated in gallery or form rows can't be a component (components can't be placed there; see `pp-canvas-components`). Build it in the gallery template, with its colours from one map in `App.Formulas` (for a status: `fxStatusStyles`, `pp-canvas-components` → `references/theme.md`).
+- In a badge component (outside gallery and form rows), follow the enum rule in `pp-canvas-components`: a `Status` input set from the instance's own `Self.StatusTypes` output (one member per status hue in the theme: `Success`, `Warning`, `Error`, `Info`), and one `Switch` inside that maps it to the hue's tint for the fill and its darkest passing step for the text (`<Status>10` and `<Status>200` in the example vocabulary). Expose a `ComponentWidth` output (measured text width plus padding) next to `ComponentHeight`; instances bind `Width: =Self.ComponentWidth` and `Height: =Self.ComponentHeight`. Keep the measuring HTML text control outside the auto-layout pill, at the component root. A sealed component cannot read `fxAppDefaults.Layout.BadgeHeight`: the badge height is `ComponentStyle.Height`, default `Self.AppTheme.Typography.Size.Caption + Self.AppTheme.Spacing.S * 2`, and the side padding is `ComponentStyle.PaddingX`, default `Self.AppTheme.Spacing.M`.
 - Size the badge to its text with the [measuring trick](#measure-text-width-with-a-hidden-html-text-control).
 
 ---
@@ -175,7 +178,7 @@ Nothing more is needed, and it stays native.
 
 Good:
 ```powerfx
-RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral30
+RD_shp_Divider.Fill:   =fxTheme.Colors.Neutral40
 RD_shp_Divider.Height: =fxAppDefaults.Layout.DividerHeight   // the project's own Layout value, e.g. 2 * fxDesignScale
 ```
 
@@ -208,6 +211,7 @@ CSS draws a gradient in one rule. Colours are theme tokens converted to hex; app
 
 Good:
 ```powerfx
+// DESIGN: tokens (Secondary* and Primary50 are not in the starter fxTheme)
 // gradient separator under a header
 RD_htm_HeaderGradient.HtmlText: =$"<div style='height:{fxTheme.Spacing.XS}px; width:{Self.Width}px; background:linear-gradient(90deg, {fnColorToHex(fxTheme.Colors.Primary100)} 5%, {fnColorToHex(fxTheme.Colors.Secondary100)} 100%)'></div>"
 
@@ -292,7 +296,8 @@ AutoHeight: =true
 Color:      =Color.Transparent
 Width:      =Parent.Width         // wider than any line of text; never visible
 Font:       =RD_lbl_StatusBadge.Font
-Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor
+Size:       =RD_lbl_StatusBadge.Size * fxTheme.Other.PxToPtConversionFactor   // ModernText label
+// Classic/Label: Size: =RD_lbl_StatusBadge.Size (it already carries the factor)
 // the div inherits font and size from the control; CSS needs a number for the weight
 HtmlText:   =$"<div style='writing-mode:vertical-rl; white-space:nowrap;
                 font-weight:{Switch(RD_lbl_StatusBadge.FontWeight, FontWeight.Bold, 700, FontWeight.Semibold, 600, FontWeight.Lighter, 300, 400)};'>{RD_lbl_StatusBadge.Text}</div>"

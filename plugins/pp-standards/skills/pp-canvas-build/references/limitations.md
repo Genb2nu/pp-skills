@@ -20,7 +20,7 @@ The canvas tools can't do these. Ask the user, then wait for them to confirm bef
 | Set App layout to **Responsive** | Display settings are not in the YAML and no tool sets them | Settings → Display: App layout Responsive; scale to fit, lock aspect ratio and lock orientation off | Found in our builds |
 | Turn on **Modern controls and themes** | An app setting, not in the YAML | Settings → Updates → New → Modern controls and themes: On | [Microsoft Learn: modern controls](https://learn.microsoft.com/power-apps/maker/canvas-apps/controls/modern-controls/overview-modern-controls#enable-modern-controls-and-themes-for-your-app); found in our builds |
 | Import the team component library into an app | The tools can only use components already in the app | Insert (or **+**) → Get more components → select the library's components → Import. The library must be published and shared with them | [Microsoft Learn: import from a component library](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library#import-from-a-component-library); found in our builds |
-| Create a component library | The tools can't create an app or a library | Create the library in Power Apps (Apps → Component libraries, or a solution), save it, turn on co-authoring, then connect to it | [Microsoft Learn: component library](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library); found in our builds |
+| Create a component library | The tools can't create an app or a library | Create the library in Power Apps (in a solution: New → App → Component library, or Apps → Component libraries), save it, turn on co-authoring, then connect to it | [Microsoft Learn: component library](https://learn.microsoft.com/power-apps/maker/canvas-apps/component-library); found in our builds |
 | Save, and publish the app or the library | Saving and publishing are done in Studio | Save (and publish when ready); after a library change, publish the library and update it in each app | Found in our builds |
 
 A clean `compile_canvas` is not a save and does not set the display settings: ask the user to save and confirm, then sync again.
@@ -37,13 +37,12 @@ Check: in Phone preview, a label bound to `App.Width` shows the device width (fo
 
 ## Design around it
 
-The platform or the tools don't support these. Build the alternative.
+The platform or the tools don't support these. Build the alternative. (YAML syntax rules, such as a formula containing `: ` needing a `|-` block, are in Microsoft's `references/YamlSyntax.md`.)
 
 | What happens | What to do instead | Source |
 |---|---|---|
 | A component can't be inserted into a gallery or a form | Build the row from controls inside the gallery template; a repeated row is never a component (`pp-canvas-components` → *Consuming a component*) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
 | Components don't support `UpdateContext` | Use `Set` inside the component (variables named `var…`, `pp-canvas-components`) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
 | Flows can't be added or run inside a component library | The component raises an event; the screen calls the flow (`pp-canvas-components`: components never call flows) | [Microsoft Learn: canvas component limitations](https://learn.microsoft.com/power-apps/maker/canvas-apps/create-component#known-limitations) |
-| A formula containing `: ` (a record, a `//` comment) written on one line doesn't parse in `.pa.yaml` | Write the formula as a `|-` block | Found in our builds |
 | Studio drops YAML `#` comments when it saves | A note that must stay with the app goes in a formula as a `//` comment | Found in our builds |
 | A library component instance with `ComponentStyle: ={}` or `=Blank()` fails to compile ("unexpected error", no control named) | Paste the component's default `ComponentStyle` record from a Studio-inserted instance, or leave it unset when the component reads it with `Coalesce` (`pp-canvas-components` → *Consuming a component*) | Found in our builds |

@@ -24,6 +24,7 @@ Good:
     Properties:
       BackgroundColor: =fxTheme.Colors.SpinnerBG
       SpinnerImage: =fxSpinnerImage
+      SpinnerSize: =fxAppDefaults.Layout.SpinnerSize
       Visible: =ctxShowLoading
       Width: =Parent.Width
       Height: =Parent.Height
@@ -57,6 +58,7 @@ The modal sits in a full-screen container that is the last child of the screen, 
 
 Good:
 ```yaml
+AppTheme: =fxTheme
 Title: =ctxConfirmationModalDetails.ModalTitle
 Buttons: =ctxConfirmationModalDetails.Buttons
 ModalWidth: =If(fxIsMobileLayout, XX_con_ConfirmationModal.Width, fxAppDefaults.Layout.ModalMaxWidth)

@@ -54,6 +54,7 @@ Pattern: built only when the requirements or the user ask for it, and only in an
 Testers may switch the app to another role's view (a control placed where the design puts test tools, by default a button on the landing screen, opening a modal that sets which roles the app acts as) only when:
 - the control is visible only when a config flag is on, e.g. `Visible: =fxConfig.'Environment is UAT'`, and that flag is off in production;
 - it changes only the app's own role flags (`fxIsUser<Role>`); it never grants Dataverse roles or privileges, so the server still enforces the tester's real access;
+- it does that by rewriting `colUserRoles` with the chosen roles' names (`ClearCollect(colUserRoles, …)`, the one place besides the splash that writes it), so the role flags, which are named formulas over it, follow; it never calls the roles flow or Dataverse. Retry on the splash, or reopening the app, restores the real roles;
 - every switch is logged to the error log table with `fnPatchError` (`scpFunction: "Switch persona"`, the chosen roles in `scpAdditionalDetails`), so test results can be traced to the persona used.
 
 Why: testers need to see each role's screens without a test account per role, but a switch that reaches production or changes real privileges is a security hole.
@@ -150,7 +151,7 @@ Rules:
 ## Containers, not coordinates
 
 ### Lay screens out with auto-layout containers; `X`/`Y` only on full-screen overlays
-`X`/`Y` are allowed only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last children of the screen.
+`X`/`Y` are allowed only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last children of the screen, and on controls inside a gallery template, which has no auto-layout (Microsoft's `references/CreateGalleryLayout.md`: templates use local geometry).
 
 Containers: `conv` vertical, `conh` horizontal, `con` manual (overlays only).
 
@@ -324,7 +325,7 @@ Why: a spinner that never clears on the error path traps the user. Make sure `fa
 - `Back()` only where the user can arrive from exactly one place.
 
 ### Guard unsaved work with `ctxIsDirty`, `ctxLeaveTarget` and two hidden buttons
-- Every input's `OnChange` sets `UpdateContext({ctxIsDirty: true})`. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
+- Every input that edits the record sets `UpdateContext({ctxIsDirty: true})` in its `OnChange`. Search and filter inputs don't: leaving a screen after a search loses nothing. `<Abbr>_btn_Initialize` and a successful save set it back to `false`.
 - `<Abbr>_btn_Initialize` sets `ctxLeaveTarget` to the screen's default exit (where Back and Cancel go).
 - Every way out first sets `ctxLeaveTarget`, then runs `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`: Back and Cancel set the default exit, the app navigation sets the chosen destination (`UpdateContext({ctxLeaveTarget: gblSelectedMenu.TargetScreen})`). A navigation row with a `TargetLink` opens the link and does not leave the screen.
 - `<Abbr>_btn_NavigateDirty` opens the confirmation modal with `ConfirmationModalTitles.UnsavedChanges` / `ConfirmationModalBodies.UnsavedChanges` and two rows: Stay (`fxEnum.ModalActions.Cancel`) and Leave (`fxEnum.ModalActions.Leave`), styled per the design's button roles (default: Stay outline, Leave in `fxTheme.Colors.Danger`).
@@ -343,16 +344,16 @@ Make the last child of the gallery template a button sized to the template (`X: 
 - RL_btn_OpenRequest:                 # last child of the template
     Control: Classic/Button
     Properties:
-      Text: =fxAppDefaults.Strings.AccessibleLabels.OpenRequest & " " & ThisItem.Title
+      Text: =$"{fxAppDefaults.Strings.AccessibleLabels.OpenRequest} {ThisItem.Title}"   # AccessibleLabels.OpenRequest: the project's own string in fxAppDefaults.Strings
       TabIndex: =0
       OnSelect: =Navigate(scr_RequestDetails, ScreenTransition.None, {ctxSelectedRequest: ThisItem})
       X: =0
       Y: =0
       Width: =Parent.TemplateWidth
       Height: =Parent.TemplateHeight
-      Color: =Color.Transparent           # the same for HoverColor and PressedColor
-      Fill: =Color.Transparent            # the same for HoverFill and PressedFill
-      BorderColor: =Color.Transparent     # the same for HoverBorderColor and PressedBorderColor
+      Color: =fxTheme.Colors.Transparent           # the same for HoverColor and PressedColor
+      Fill: =fxTheme.Colors.Transparent            # the same for HoverFill and PressedFill
+      BorderColor: =fxTheme.Colors.Transparent     # the same for HoverBorderColor and PressedBorderColor
       FocusedBorderColor: =fxTheme.Colors.Action
       BorderThickness: =0
 ```

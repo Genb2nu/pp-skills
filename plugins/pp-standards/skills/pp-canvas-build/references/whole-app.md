@@ -19,7 +19,7 @@ The order of work for building a canvas app from its design. Do the steps in ord
 ## 2. Check the dependencies → verify: each one is "exists" or "placeholder, listed"
 1. List what the app reads: tables (config with Key and its patterns' columns, errors, the design's data), flows (the roles flow with Security roles, and any in the input), roles (with Security roles), images (logo; the no-access image with Security roles), the component library when *Design* says yes. The standard set is in `pp-canvas` → `references/app-formulas.md` (*What App.Formulas depends on*).
 2. Check each with Microsoft's canvas tools (`list_data_sources`, `get_data_source_schema`, `list_apis`, `list_controls`). Never assume it exists.
-3. Ask the user about every missing one; data sources and flows are added by the user in Studio ([limitations.md](limitations.md)). If the user cannot supply it now, keep the app compiling with the `// TODO:` placeholder patterns in `app-formulas.md`; for anything it has no pattern for, a `// TODO:` that names what is missing. Keep a running list of placeholders: it goes in your reply and in the handover.
+3. Ask the user about every missing one; data sources and flows are added by the user in Studio ([limitations.md](limitations.md)). The `Users` table always exists in Dataverse; if it is not in the app yet, ask the user to add it as a data source. A whole table or the roles flow missing: use the placeholder recipes in `pp-canvas` → `references/app-formulas.md`. If the user cannot supply it now, keep the app compiling with the `// TODO:` placeholder patterns in `app-formulas.md`; for anything it has no pattern for, a `// TODO:` that names what is missing. Keep a running list of placeholders: it goes in your reply and in the handover.
 4. A missing component library: ask the user to import it in Studio. Only if they say it is unavailable, use the stand-in rule in [tools.md](tools.md) (*The team component library*).
 
 ## 3. Set up the app → verify: `compile_canvas` clean
@@ -40,14 +40,14 @@ For each screen in the list from step 1, one at a time, follow `SKILL.md` → *4
 ## 5. Verify → verify: every check below is run, or recorded "not run" with the reason
 A clean compile is not a pass: layout and rendering defects compile.
 1. `compile_canvas` on the whole app: clean.
-2. The app checker: fix every result, except the ones our standards accept (`pp-canvas` → `references/app-formulas.md`, `CollectingReadOnlyTable`). Record each accepted result.
+2. The app checker: fix every result, except the ones our standards accept (`pp-canvas` → `references/app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader). Record each accepted result.
 3. The accessibility checker (`get_accessibility_errors`): fix every result, except the decorative-control results `pp-canvas-visuals` accepts (its *Where we differ* table). Record each accepted result.
 4. Ask the user to save in Studio and to confirm Settings → Display → App layout is **Responsive** (a clean compile is neither), then sync again.
 5. Screenshots of **every screen** in Preview with the Playwright MCP at Phone and Tablet size, each in portrait and landscape (four per screen). Open every modal after scrolling, close it every way it allows, and show the empty and the filled state of anything that has data. Look at the images: broken layout, clipped text, horizontal scroll, a landscape layout that differs from portrait.
 6. Blank inputs: search the YAML for `: =` with nothing after it. Each hit is blank, not defaulted; fix it or note why blank is safe.
 7. Measure content-sized heights twice a few seconds apart; a height that keeps changing is a circular layout (`pp-canvas` → `references/screens-and-layout.md`).
 8. If Studio shows another editor in control, do not take control without asking; record what stayed unchecked.
-9. A failure: fix it and repeat the failed check and the ones before it. Never report a check as passed that you did not run.
+9. A failure: fix it and repeat the failed check and the ones before it. After the last fix, `compile_canvas` once more. Never report a check as passed that you did not run.
 
 If the canvas tools, Studio or the Playwright MCP are not available (for example a cloud session), write the files, run what you can, and record every other check as **not run** in the handover. Say it in your reply.
 

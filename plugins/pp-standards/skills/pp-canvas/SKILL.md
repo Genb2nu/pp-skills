@@ -80,15 +80,15 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - **MUST** (Security roles) `scr_NonAuthorized` reads no data source (the user has no access): its wording is in `fxAppDefaults.Strings`, never a config table, and its image comes from Media.
 - The splash runs a hidden `SS_btn_Initialize`. With Security roles, roles load first; then routing: maintenance (with Maintenance) → home (has a role) → non-authorized. With neither pattern it goes to home.
 - **MUST** (Security roles) A failed roles call never routes to `scr_NonAuthorized`: log it, stay on the splash, show the error with Retry.
-- **MUST** (Persona switch, only when the requirements ask for it) The switch shows only when `fxConfig.'Environment is UAT'` is on, changes only the app's role flags, and is logged.
+- **MUST** (Persona switch, only when the requirements ask for it) The switch shows only when `fxConfig.'Environment is UAT'` is on, changes only `colUserRoles` (so the `fxIsUser<Role>` flags follow; never the roles flow or Dataverse), and is logged; Retry on the splash or reopening the app restores the real roles.
 - The screen's `OnHidden` resets its modal flags.
 - An edit form is inputs inside a card container, with `fnValidate<Thing>` / `fnSave<Thing>`, not the `Form` control.
-- Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children.
+- Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) placed as the last screen children, and on controls inside a gallery template (a template has no auto-layout).
 - A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
 - Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
 - The modal instance is sized from its wrapper by name (`Width: =<Abbr>_con_<Name>Modal.Width`), never `Parent.Width`.
 - Confirmations use an in-app themed modal (the library `cmp_Modal` when the project uses the library, otherwise the project's own modal), never `Confirm()`.
-- Unsaved work: every input's `OnChange` sets `ctxIsDirty: true`; Back, Cancel and the app navigation set `ctxLeaveTarget`, then run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; `<Abbr>_btn_Leave` navigates to `ctxLeaveTarget` (Initialize sets its default); the modal offers Stay / Leave.
+- Unsaved work: every input that edits the record sets `ctxIsDirty: true` in its `OnChange` (not search or filter inputs); Back, Cancel and the app navigation set `ctxLeaveTarget`, then run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; `<Abbr>_btn_Leave` navigates to `ctxLeaveTarget` (Initialize sets its default); the modal offers Stay / Leave.
 - Navigation that moves with the breakpoint (for example a bottom bar on phone, a side rail on tablet) is one navigation component with two instances, toggled by `fxIsMobileLayout`.
 - A tappable gallery row is a transparent button, the last child of the template, sized to the template, whose `Text` is the row's accessible name.
 
@@ -121,6 +121,7 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 | App properties and `OnError` | [templates/App.pa.yaml](templates/App.pa.yaml) |
 | The splash screen | [templates/scr_Splash.pa.yaml](templates/scr_Splash.pa.yaml) |
 | The no-access screen (Security roles; no data reads) | [templates/scr_NonAuthorized.pa.yaml](templates/scr_NonAuthorized.pa.yaml) |
+| The maintenance screen (Maintenance; no data reads) | [templates/scr_Maintenance.pa.yaml](templates/scr_Maintenance.pa.yaml) |
 | A feature screen (hidden init buttons, content container, loading and modal overlays; header and navigation per the project's design) | [templates/screen-skeleton.pa.yaml](templates/screen-skeleton.pa.yaml) |
 | A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
 
@@ -130,7 +131,8 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 |---|---|
 | New controls: type abbreviation + screen prefix with no separators, e.g. `btnDetailBack` (`agents/canvas-screen-builder.md`) | `<Abbr>_<type>_<PascalName>`, e.g. `RD_btn_Back` |
 | Reuse `Screen1` as the landing screen (`references/CreateNavigationState.md`) | Screens are `scr_PascalCase`; the app starts at `scr_Splash` |
-| Seed shared state and data in `App.OnStart` (`references/PlanIndexEdit.md`, `references/CreateMutations.md`) | No `App.OnStart`; named formulas, functions and the splash initialise button |
+| Seed shared state and data in `App.OnStart` (`references/PowerFxGuide.md` "Mock data collections", `references/PlanIndexEdit.md`) | No `App.OnStart`; named formulas, functions and the splash initialise button |
+| Initialize shared data once, not on every screen visit; returning to a screen must not clear or reseed user data (`skills/canvas-app/SKILL.md` rule 7 Initialization, `references/CreateNavigationState.md`) | Each feature screen's `<Abbr>_btn_Initialize` runs on every visit: it resets the screen's inputs, dirty flag and validation and reloads its data through `<Abbr>_btn_RefreshData`, because the next record must never show the previous record's edits. Sample data in a collection still loads once (`fnCollect<Thing>` guards with `IsEmpty`) |
 | Never `Navigate` from the start screen's `OnVisible` (`references/PowerFxGuide.md`) | We comply: the splash `OnVisible` only calls `Select(SS_btn_Initialize)`, and the `Navigate` runs in that button |
 | Examples name variables `var…` / `loc…`, and named formulas, functions and parameters without a prefix (`MaxItems`, `GetStatusColor(status: Text)`) (`references/PowerFxGuide.md`) | `gbl…` / `ctx…` on screens and the app (`var…` only inside a component); named formulas `fx`, functions `fn`, parameters `scp`; rename what the tooling emits |
 | Breakpoints written in each layout property as literal widths (`Parent.Width < 640`, grid `App.Width < 640` / `< 1024`), and don't rely on `App.Width` alone to switch to a narrow layout (`references/GridLayoutGuide.md`, `references/LayoutGuide.md` "Keep responsive layout out of state", `references/LayoutPolicies.md` HorizontalReflow) | Scale to fit is always off (`app-formulas.md`), so `App.Width` follows the window; branch on `fxIsMobileLayout` / `fxEnum.ScreenBreakPoints` (the project's values × `fxDesignScale`), never on literal widths |

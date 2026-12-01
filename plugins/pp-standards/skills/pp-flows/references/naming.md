@@ -15,7 +15,7 @@ The organisation code, the app, the area the flow works on, then what it does. E
 | The table or feature it works on | the flow works on one table or feature | `{{ORG}}_{{APP}}_Request_SubmitForApproval` |
 | `<Thing>Jobs` | the flow processes a job table's rows | `{{ORG}}_{{APP}}_NotificationJobs_SendNotification` |
 | `Scheduled` | the flow runs on a Recurrence trigger | `{{ORG}}_{{APP}}_Scheduled_CloseOverdueRequests` |
-| `Util` (no app code) | a helper any app or flow can call | `{{ORG}}_Util_ExtractErrorInformation`, `{{ORG}}_Util_GetSecurityRolesforUser` |
+| `Util` (no app code) | a helper any app or flow can call | `{{ORG}}_Util_ExtractErrorInformation`, `{{ORG}}_Util_GetSecurityRolesforUser` (the lower-case `for` is its established name; keep it) |
 
 Bad: `Get roles`, `Flow 2`, `{{APP}} - submit request`, `{{ORG}}_SubmitRequest` (no app or area).
 
