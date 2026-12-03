@@ -17,7 +17,7 @@ An existing project was built its own way. Before anyone builds or fixes anythin
 
 | Input | Where | Why |
 |---|---|---|
-| The solution | Preferred: an exported solution, unpacked folder or `.zip`. Otherwise: the environment and solution name, read live | What was built and how |
+| The solution | Canvas apps: each app's Studio URL, read live with the co-authoring tools (the default). Flows and Dataverse: an exported solution (folder or `.zip`) if the developer has one, otherwise read live from the environment | What was built and how |
 | The project's `AGENTS.md`, if any | The project root | Values already decided |
 | Our standards | `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-flows`, `pp-dataverse` | What to compare against |
 
