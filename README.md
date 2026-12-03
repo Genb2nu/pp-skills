@@ -24,7 +24,7 @@ Copy `templates/project/` into the project root:
 
 | Plugin | Status | Contents |
 |---|---|---|
-| `pp-standards` | 0.3.0 | The one plugin: the team's memory for building Power Platform apps. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, and `pp-canvas-build` (our canvas developer: setup with you, tools, practices, limitations; draft, needs a live test). Flows: `pp-flows`. Dataverse: `pp-dataverse`. Later: phase skills `pp-plan`, `pp-design`, `pp-test`, in the same plugin |
+| `pp-standards` | 0.3.0 | The one plugin: the team's memory for building Power Platform apps. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, and `pp-canvas-build` (our canvas developer: setup with you, tools, practices, limitations). `pp-adopt`: adopt an existing solution's own way of building (writes `docs/project-conventions.md` and an insight report for the plugin owner). Flows: `pp-flows`. Dataverse: `pp-dataverse`. Later: phase skills `pp-plan`, `pp-design`, `pp-test`, in the same plugin |
 
 ## Bridge to Microsoft's plugins
 

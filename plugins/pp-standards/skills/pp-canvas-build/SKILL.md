@@ -54,7 +54,7 @@ How we use them, including the brief for Microsoft's builder agents: [references
 | Data work on a screen (load, refresh, save, shared actions) | [references/practices.md](references/practices.md) |
 | Something that fails, or a request the platform can't do | [references/limitations.md](references/limitations.md) |
 
-In an existing app, keep its names and patterns; apply the standards to what you add.
+In an existing app, keep its names and patterns; apply the standards to what you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
 ## 4. Tasks
 

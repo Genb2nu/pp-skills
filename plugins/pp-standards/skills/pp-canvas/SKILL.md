@@ -11,7 +11,7 @@ If this skill has no rule for a topic (offline, for example), say that our team 
 
 For components and theme tokens also use `pp-canvas-components`. For charts, SVG icons and generated graphics also use `pp-canvas-visuals`.
 
-When editing an existing app, keep its existing names and patterns unless asked to change them; apply these standards to everything you add.
+When editing an existing app, keep its existing names and patterns unless asked to change them; apply these standards to everything you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
 ## Standing rules
 

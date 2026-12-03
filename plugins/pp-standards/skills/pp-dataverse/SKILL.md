@@ -11,7 +11,7 @@ If this skill has no rule for a topic, say that our team has no standard for it 
 
 For how the app reads these tables use `pp-canvas`; for how flows write to them use `pp-flows`.
 
-When editing an existing table, keep its existing names and columns unless asked to change them; apply these standards to everything you add.
+When editing an existing table, keep its existing names and columns unless asked to change them; apply these standards to everything you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
 ## Standing rules
 

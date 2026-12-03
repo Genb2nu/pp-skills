@@ -62,3 +62,4 @@ The app's look comes from the project's design system, never from the standards.
 ## Project-specific rules
 
 <!-- Top non-obvious rules for this project only. Keep this file under ~100 lines. -->
+<!-- An existing project adopted with /pp-adopt starts this section with: This project was adopted: follow docs/project-conventions.md. Where it differs from the team standards, the project's way wins; the standards fill only what it doesn't cover. -->
