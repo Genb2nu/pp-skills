@@ -20,6 +20,7 @@ Apps: <app name> (<Phone | Tablet>), …
 | Modals and loading state | | | |
 | Responsive | | | |
 | Components | | | |
+| Build route (compile, or Studio paste when there are team-library instances) | | | |
 
 ### Theme and colours
 Where they live: <theme record name | App.Theme | library | literals>.

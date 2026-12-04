@@ -8,6 +8,7 @@ What to extract from each canvas app, where to find it, and what our standard sa
 - Configuration and formulas
 - Design and colour scheme
 - Components
+- Likely defects to flag
 - Errors
 - Screens and patterns
 - Layout and responsive
@@ -56,6 +57,15 @@ Count, don't eyeball: tally the prefixes you see. Two schemes in use is *mixed*:
 |---|---|---|
 | A component library in use (`ComponentLibraryUniqueName` on instances) and which components | Screens | `AGENTS.md` → *Design* → Component library |
 | App components, their inputs and outputs, how they get the theme | `Components/` | `pp-canvas-components` → `building-a-component.md` |
+| **Build risk:** library instances whose size reads a component output (`Self.ComponentHeight`, `Self.CalculatedButtonHeight`, `SelectedTab`) | Screens | Record in the conventions file under *Build route*: "Team-library instances: changes are applied by Studio paste, never `compile_canvas`" (`pp-canvas-build` → `limitations.md`). Tell the developer |
+
+## Likely defects to flag
+Existing code that breaks one of our rules **and** shows a defect. Record each in the insight report and tell the developer. Don't fix it during adoption: the project's way stays until a ticket asks.
+
+| Look for | Where | Why it matters |
+|---|---|---|
+| Text built into an SVG or HTML (`data:image/svg+xml`, `HtmlText`) from data, without escaping `&` and `<` | Components (charts), screens | One `&` in a label (a short name such as `O&T`) makes the SVG invalid, so the whole image is blank (`pp-canvas-visuals` → `charts.md`) |
+| A container child with no `AlignInContainer` inside a row whose `Height` reads that child | Screens | It stretches to the row; the height loop collapses on first view (`pp-canvas` → `screens-and-layout.md`) |
 
 ## Errors
 | Look for | Where | Compare with |

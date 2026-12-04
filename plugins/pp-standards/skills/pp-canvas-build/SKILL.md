@@ -25,6 +25,9 @@ Go through this with the user. You cannot do these yourself: ask, then wait for 
 - [ ] When the project uses the team component library (`AGENTS.md` → *Design*): it is imported into the app.
 - [ ] For a component in a component library: the library app exists and is open in Studio with co-authoring on.
 
+- [ ] For a change to an app with team-library instances: a sandbox copy of the app to validate in (`references/studio-driver.md`).
+- [ ] Where a request depends on what the data means (which column holds a value, whether a code is per row or per group), ask before building. Test data follows the user's answer, or real data; never data shaped to fit your own guess, because such data will pass a wrong build.
+
 Ask only for the items the task needs. Anything still missing is listed in your reply.
 
 ## 2. Your tools
@@ -36,9 +39,10 @@ Ask only for the items the task needs. Anything still missing is listed in your 
 | What data and flows exist | `list_data_sources`, `get_data_source_schema`, `list_apis`, `describe_api` |
 | Check your work | `compile_canvas` after each screen or component; then the app checker (`get_appchecker_errors`; Microsoft's skill calls it `check_app`) and the accessibility checker (`get_accessibility_errors`, `check_accessibility`); after the last fix, `compile_canvas` once more |
 | See it render | Playwright screenshots of Preview (when the PC and Studio are available) |
+| Apply a change to an app that has **team-library** component instances | Not `compile_canvas`: it breaks the library instances (`references/limitations.md`). Compile into a sandbox copy to validate, then paste in Studio with Playwright ([references/studio-driver.md](references/studio-driver.md), scripts in `scripts/studio/`) |
 | A feature screen built by Microsoft's EDIT builders (`canvas-app-planner`, `canvas-screen-builder`) | Only when wanted, with our decisions in the brief. Microsoft's CREATE agents are not used |
 
-How we use them, including the brief for Microsoft's builder agents: [references/tools.md](references/tools.md).
+How we use them, including the brief for Microsoft's builder agents: [references/tools.md](references/tools.md). Driving Studio itself (paste, formula bar, Preview, sizes) cheaply and with checks: [references/studio-driver.md](references/studio-driver.md).
 
 ## 3. Apply the standards as you write
 
@@ -124,11 +128,16 @@ Process:
 Process:
 1. Sync, then read what the change touches before writing.
 2. Change only what was asked. Keep the app's existing names and patterns; apply our standards to what you add (`pp-canvas`).
-3. Compile; check the screens you touched (*5. Check and report*).
+3. Apply it:
+   - **App without team-library instances:** compile.
+   - **App with them** (`ComponentLibraryUniqueName` in its screens): compile into the sandbox copy only, then apply by Studio paste and verify by sync (`references/studio-driver.md`).
+   - **Then:** check the screens you touched (*5. Check and report*), and ask for a save.
+4. Write the change report from [templates/change-report.md](templates/change-report.md): each change as screen → control → property with the exact Before and After text, the tests and the open questions. A developer can copy the change into another copy of the app from it.
 
 | Outputs | Where |
 |---|---|
 | The change | The app |
+| Change report | `docs/changes/<ticket or date>.md` (or the path `AGENTS.md` names) |
 | What changed, where, and anything you noticed but did not change | Your reply |
 
 ## 5. Check and report
@@ -138,8 +147,13 @@ A clean compile is not a pass: layout and rendering defects compile.
 1. `compile_canvas`: clean.
 2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on an Image that has no `OnSelect` (a loading or splash spinner, the logo, the no-access or maintenance image); its `TabIndex` is `-1`, the default, so a sync does not show it. Record each accepted one.
 3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
-4. After the last fix, `compile_canvas` once more: the final state is the one that must compile.
-5. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.
+4. Fresh load:
+   - Save, reload Studio, play from the start screen, and open each changed screen **first**.
+   - A layout can look right in the session you built it in and collapse on first view (`references/limitations.md`).
+   - Read sizes (`scripts/studio/measure.js`): a field or component at height 0 is a failure, even when its formula looks right.
+5. After every paste or compile, sync and compare with what you wrote, by value. A tool's or script's "done" is not proof. A clean compile and an unchanged app-checker count are not proof either.
+6. After the last fix, `compile_canvas` once more: the final state is the one that must compile. For an app with team-library instances, that compile goes to the sandbox copy, never to the app.
+7. A check you could not run (no Studio, no Playwright, a cloud session) is reported as **not run**, with the reason. Never report a check you did not run as passed.
 
 Your reply: what you built, the placeholders and stand-ins left, the checks (passed, accepted, not run), and what the user must still do (*Before you build* items, save, publish).
 
