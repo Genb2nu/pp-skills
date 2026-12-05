@@ -2,7 +2,7 @@
 
 ## 0.3.0 — unreleased
 
-- **Area folders and a shared `reference/`** (decision 0014): skills move into `canvas/`, `flows/`, `dataverse/`, `phases/` inside the plugin (listed in `plugin.json`); a reference file lives in the lowest folder that contains every skill using it. First step: `pp-dataverse` in `dataverse/`, `reference/README.md`, eval `shared-reference-reachable`.
+- **Area folders and a shared `reference/`** (decision 0014): skills move into `canvas/`, `flows/`, `dataverse/`, `phases/` inside the plugin (listed in `plugin.json`); a reference file lives in the lowest folder that contains every skill using it. All skills moved (history kept): `canvas/` (pp-canvas, pp-canvas-components, pp-canvas-visuals, pp-canvas-build), `flows/`, `dataverse/`, `phases/` (pp-adopt); `reference/README.md` holds the rule; eval `shared-reference-reachable`. The naming hook, the SKILL.md check hook, `/pp-test-skill` and the docs follow the new paths. Two skill descriptions lost a stray trailing ``.
 - **Repo git hooks** (`.githooks/`, switch on with `git config core.hooksPath .githooks`, `CONTRIBUTING.md`): `pre-commit` file guard, client-terms check and plugin validation; `pre-push` validation; `post-merge` deletes the branches a merge into `main` brought in. A Claude Code hook script checks a `SKILL.md` header right after an edit.
 - The 2026-12-01 desk test reports (21 runs) kept in `testing/results/`.
 - **Studio paste route** (decision 0013), from a client test and repeated sandbox proofs:

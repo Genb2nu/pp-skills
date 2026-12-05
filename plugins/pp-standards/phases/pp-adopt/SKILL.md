@@ -39,7 +39,7 @@ How to read each part, the `.msapp`-only case and the live mode: [references/rea
 
 | Output | Where | Who it is for |
 |---|---|---|
-| `AGENTS.md`: *This project*, *Design*, and the precedence line under *Project-specific rules* | Project root (from the template [templates/project-AGENTS.md](../pp-canvas-build/templates/project-AGENTS.md) if there is none) | Every agent working in the project |
+| `AGENTS.md`: *This project*, *Design*, and the precedence line under *Project-specific rules* | Project root (from the template `${CLAUDE_PLUGIN_ROOT}/canvas/pp-canvas-build/templates/project-AGENTS.md` if there is none) | Every agent working in the project |
 | The project's conventions | `docs/project-conventions.md`, from [templates/project-conventions.md](templates/project-conventions.md) | Every agent and developer in the project |
 | Insight report | `docs/pp-insights/adopt-<yyyy-mm-dd>.md`, from [templates/adopt-insights.md](templates/adopt-insights.md) | The plugin owner: the developer sends it when they report something |
 

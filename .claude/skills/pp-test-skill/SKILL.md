@@ -13,9 +13,9 @@ Run the tests for the user. Do not hand them manual steps, and do not test anyth
 
 ## 1. Read the arguments
 
-- **Skills:** each word that names a folder in `plugins/pp-standards/skills/` (e.g. `pp-canvas`).
-  - `all` → every skill folder there.
-  - `canvas` → every skill folder starting with `pp-canvas`.
+- **Skills:** each word that names a skill folder in one of the plugin's area folders, `plugins/pp-standards/{canvas,flows,dataverse,phases}/` (e.g. `pp-canvas`).
+  - `all` → every skill folder in those area folders.
+  - `canvas` → every skill folder in `plugins/pp-standards/canvas/`.
   - A word that is not a skill folder and not a URL → stop and list the available skills.
 - **Studio URL:** any argument starting with `http`. Optional. With a URL the test is **live** (Pass 4 also pushes and compiles in that app); without one it is a **desk** test.
 - No arguments → list the available skills and the usage line `/pp-test-skill <skill|all|canvas> [studio-url]`, then stop.

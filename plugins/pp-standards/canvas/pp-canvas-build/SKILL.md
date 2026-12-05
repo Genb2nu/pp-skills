@@ -1,6 +1,6 @@
 ---
 name: pp-canvas-build
-description: "Builds, creates or changes a canvas app, screen or component our team's developer way: what to set up with the user first, which tools to use when, our build practices (hidden buttons for data work), the limitations we've hit, and how to build a whole app, a screen, a component or a change to an existing app from any input (HLD, document, image, Figma, a request). Use when asked to build, make, create, add or change a canvas app, screen or component, alongside Microsoft's canvas-apps skills and our pp-canvas standards.\r"
+description: "Builds, creates or changes a canvas app, screen or component our team's developer way: what to set up with the user first, which tools to use when, our build practices (hidden buttons for data work), the limitations we've hit, and how to build a whole app, a screen, a component or a change to an existing app from any input (HLD, document, image, Figma, a request). Use when asked to build, make, create, add or change a canvas app, screen or component, alongside Microsoft's canvas-apps skills and our pp-canvas standards."
 ---
 
 # Build a canvas app (our team's developer)

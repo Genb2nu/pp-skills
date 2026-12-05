@@ -14,6 +14,9 @@
     "build"
   ],
   "skills": [
-    "./dataverse"
+    "./canvas",
+    "./flows",
+    "./dataverse",
+    "./phases"
   ]
 }

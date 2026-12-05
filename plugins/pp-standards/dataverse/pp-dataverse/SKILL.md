@@ -1,6 +1,6 @@
 ---
 name: pp-dataverse
-description: "Dataverse tables, columns, choices and security roles for our apps - our team standards: the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, and the publisher prefix and solution from the project AGENTS.md. Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-security, dv-solution).\r"
+description: "Dataverse tables, columns, choices and security roles for our apps - our team standards: the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, and the publisher prefix and solution from the project AGENTS.md. Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-security, dv-solution)."
 ---
 
 # Dataverse standards (our team)

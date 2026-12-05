@@ -9,7 +9,7 @@ Write each file only after the developer has seen the summary and agreed to that
 - What never goes in
 
 ## `AGENTS.md`
-If the project has none, start from the template ([../../pp-canvas-build/templates/project-AGENTS.md](../../pp-canvas-build/templates/project-AGENTS.md)); if it has one, change only what adoption settles.
+If the project has none, start from the template (`${CLAUDE_PLUGIN_ROOT}/canvas/pp-canvas-build/templates/project-AGENTS.md`); if it has one, change only what adoption settles.
 
 - *This project*: `{{PUBLISHER}}`, `{{PREFIX}}` (from `solution.xml`), `{{ORG}}`, `{{APP}}` (from the names in use; ask if unclear), Layout (Phone or Tablet), environment and solution names.
 - *Design*: Component library, Security roles, Maintenance screen from the patterns you found; Breakpoints if the project uses its own; Design system: where the project's look is defined (its theme record, a design file, or "the app's theme record in `App.Formulas`" when there is no separate design system); Status colours and Navigation: `design system` if the app defines them, else blank (ask).
