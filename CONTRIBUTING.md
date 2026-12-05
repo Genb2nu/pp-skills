@@ -1,5 +1,29 @@
 # Contributing
 
+## Set up a clone (once)
+
+Switch on the repo's git hooks in `.githooks/`:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+| Hook | When | What it does |
+|---|---|---|
+| `pre-commit` | Every commit | Stops the commit if it holds personal settings (`.claude/settings.json`), a stray image at the repo root, or app and solution files (`.msapp`, `.zip`, `customizations.xml`); if a staged line matches a client term; or if `claude plugin validate` fails for a plugin you changed (a broken `SKILL.md` header loads the skill with no name or description) |
+| `pre-push` | Every push | Validates the marketplace and every plugin |
+| `post-merge` | A merge or pull into `main` | Deletes the local branches that merge brought in, and their worktrees. Keeps a branch whose worktree has uncommitted changes. Remote branches are not touched |
+
+**Client terms** live in `.githooks/private-terms.txt`, one case-insensitive regex per line (client, table and app names, environment IDs). The file is git-ignored and never committed; without it the check is skipped with a note. Ask the owner for the current list.
+
+**In Claude Code**, add this to your own `.claude/settings.json` (git-ignored) so a broken `SKILL.md` header is reported right after the edit:
+
+```json
+"hooks": { "PostToolUse": [ { "matcher": "Edit|Write", "hooks": [ { "type": "command", "command": "sh \"$CLAUDE_PROJECT_DIR/.githooks/claude-skill-check.sh\"", "timeout": 60 } ] } ] }
+```
+
+Skip a hook only on purpose: `--no-verify`.
+
 ## Golden rules
 
 1. **Nothing unverified goes in.** Add a rule only after it is verified in a shipped solution or agreed by the team, together with an eval prompt in `plugins/<plugin>/evals/<skill>/`.
@@ -115,7 +139,7 @@ Test a skill in a fresh session inside a git worktree of this repo, reading the 
 
 ## Before you open a PR
 
-- `claude plugin validate .` and `claude plugin validate plugins/<plugin>` pass.
+- `claude plugin validate .` and `claude plugin validate plugins/<plugin>` pass (the `pre-push` hook runs both).
 - Search the diff for organisation, client and app names — and for real brand colours. Example palettes use neutral sample hex values, never a client's palette.
 - `CHANGELOG.md` updated; bump `version` (one version for the whole marketplace).
 - `templates/project/AGENTS.md` changed? Copy it to `plugins/pp-standards/skills/pp-canvas-build/templates/project-AGENTS.md` too: the plugin ships only `plugins/pp-standards/`, so that copy is the one an agent in a client project can hand over. The two must stay identical.

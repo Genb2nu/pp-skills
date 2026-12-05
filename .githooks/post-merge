@@ -1,0 +1,22 @@
+#!/bin/sh
+# After a merge (or pull) into main: delete the local branches this merge brought in, and their worktrees.
+# Only branches whose tip became part of main in this merge are touched; a branch with
+# uncommitted changes in its worktree is kept. Remote branches are not touched.
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ] || exit 0
+git rev-parse -q --verify ORIG_HEAD >/dev/null || exit 0
+new=$(git rev-list ORIG_HEAD..HEAD)
+[ -z "$new" ] && exit 0
+git worktree prune
+for b in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
+  [ "$b" = main ] && continue
+  printf '%s\n' "$new" | grep -qx "$(git rev-parse "$b")" || continue
+  wt=$(git worktree list --porcelain | awk -v r="refs/heads/$b" '/^worktree /{p=substr($0,10)} $0=="branch "r{print p}')
+  if [ -n "$wt" ]; then
+    if [ -n "$(git -C "$wt" status --porcelain 2>/dev/null)" ]; then
+      echo "post-merge: kept $b: its worktree has uncommitted changes ($wt)"; continue
+    fi
+    git worktree remove "$wt" || { echo "post-merge: kept $b: could not remove worktree $wt"; continue; }
+  fi
+  git branch -d -q "$b" && echo "post-merge: deleted merged branch $b"
+done
+exit 0

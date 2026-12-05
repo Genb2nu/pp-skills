@@ -1,0 +1,45 @@
+#!/bin/sh
+# Checks before every commit. Switch on once per clone: git config core.hooksPath .githooks
+# Skip only on purpose: git commit --no-verify
+fail=0
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+[ -z "$staged" ] && exit 0
+
+# 1. Files that never belong in the repo
+bad=$(printf '%s\n' "$staged" | grep -E '^\.claude/settings(\.local)?\.json$|^[^/]+\.(png|jpe?g|gif|webp)$|\.(msapp|zip)$|(^|/)customizations\.xml$|^\.githooks/private-terms\.txt$')
+if [ -n "$bad" ]; then
+  echo "pre-commit: these files must not be committed (personal settings, stray screenshots, app or solution files):"
+  printf '  %s\n' $bad
+  fail=1
+fi
+
+# 2. Client terms (word list kept locally in .githooks/private-terms.txt, one regex per line, never committed)
+terms=.githooks/private-terms.txt
+if [ -f "$terms" ]; then
+  hits=$(printf '%s\n' "$staged" | while IFS= read -r f; do
+    git show ":$f" 2>/dev/null | grep -I -n -i -E -f "$terms" | sed "s|^|$f:|" | cut -c1-160
+  done)
+  if [ -n "$hits" ]; then
+    echo "pre-commit: client terms found (from $terms):"
+    printf '%s\n' "$hits" | sed 's/^/  /'
+    fail=1
+  fi
+else
+  echo "pre-commit: note: no $terms, so the client-terms check was skipped"
+fi
+
+# 3. Skill frontmatter must parse (a broken header loads the skill with no name or description)
+plugins=$(printf '%s\n' "$staged" | grep -E '^plugins/[^/]+/' | cut -d/ -f1-2 | sort -u)
+if [ -n "$plugins" ]; then
+  if command -v claude >/dev/null 2>&1; then
+    for p in $plugins; do
+      [ -d "$p" ] || continue
+      out=$(claude plugin validate "$p" 2>&1) || { echo "pre-commit: claude plugin validate $p failed:"; printf '%s\n' "$out" | sed '/Plugin directory checks/,$d' | grep -E 'Validating skill|✘|❯' | sed 's/^/  /'; fail=1; }
+    done
+  else
+    echo "pre-commit: note: claude CLI not found, so plugin validation was skipped"
+  fi
+fi
+
+[ $fail -eq 0 ] || echo "pre-commit: commit stopped. Fix the above, or use --no-verify only if you are sure."
+exit $fail
