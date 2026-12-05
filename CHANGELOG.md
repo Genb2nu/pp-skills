@@ -2,6 +2,30 @@
 
 ## 0.3.0 — unreleased
 
+- **Studio paste route** (decision 0013), from a client test and repeated sandbox proofs:
+  - **`limitations.md`:**
+    - compile breaks team-library output instances in the live session;
+    - a grey screen after compiles that create controls;
+    - neither compile nor paste saves;
+    - container children stretch without `AlignInContainer`;
+    - check layout on a fresh load.
+  - **New `references/studio-driver.md`**, with tested scripts in `scripts/studio/`:
+    - when to use Playwright, and the route for apps with library components;
+    - the Studio map;
+    - keeping it cheap (clipboard input, short returns, no snapshots);
+    - checks and pitfalls.
+  - **`SKILL.md`:**
+    - tools row for library apps;
+    - *Before you build*: a sandbox copy, and ask about data meaning (test data never shaped to a guess);
+    - *4.4*: the apply route and a change report;
+    - *5*: the fresh-load check, and verify every paste or compile by sync.
+  - **New template** `templates/change-report.md`.
+  - **`pp-canvas` → `screens-and-layout.md`:** write `AlignInContainer` on every container child.
+  - **`pp-adopt`:** a library build-risk row, *Likely defects to flag* (unescaped SVG text, unaligned container children in computed-height rows), and a *Build route* row in the conventions template.
+  - **Preview keeps state between runs** (a reload clears it): reload before a starting-state check (`studio-driver.md`, `SKILL.md` *5*); `paste-controls.js` reports a rejected paste.
+  - **State assumptions, ask when uncertain** (data meaning, `SKILL.md`); **ask which icon** when it is only shown in a picture (`pp-canvas-visuals`).
+  - **8 new evals.**
+- **New skill `pp-adopt`** (decision 0012): adopts an existing solution's own way of building (canvas naming, design and colours, coding patterns; flow naming, structure and errors; Dataverse prefix, tables, choices, roles), from an exported solution or live. Writes, with the developer's agreement, the project's `AGENTS.md`, `docs/project-conventions.md` and an insight report for the plugin owner. Inside an adopted project the project's way wins: every standards skill and `pp-canvas-build` read the conventions file first. 7 evals in `evals/pp-adopt/`.
 - **Test loop (1 Dec 2026):** three rounds of fresh-agent tests of every skill (desk tests of `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-flows`, `pp-dataverse`; live tests of `pp-canvas-build` on a Tablet and a Phone app), each round's findings fixed before the next. About 150 findings applied across six commits; see the `Test loop round …` commits. New template `scr_Maintenance.pa.yaml`; `pp-canvas-build` ships the project `AGENTS.md` template; new evals for flows and Dataverse; stale graders updated.
 - **Baseline and patterns** (decision 0011): standards now separate what every app has from patterns built only when the project's design or requirements ask. Patterns: Security roles (roles flow, role flags, `scr_NonAuthorized`; new *Design* row in the project `AGENTS.md`), Maintenance (`scr_Maintenance`, the Maintenance Mode column), the persona switch (only when asked; the Environment is UAT column), the job table. `pp-canvas` has *Every app has* / *When the project has…*; the splash routing covers each combination; templates mark pattern lines `// ONLY WHEN:`. `pp-dataverse`: the config table's baseline is Key; access to the log and config is baseline for whatever roles users hold. `CONTRIBUTING.md` explains the two kinds.
 - `pp-dataverse`: User is a lookup to Users, Timestamp is date and time, Source Type is a local choice (decision 0009).

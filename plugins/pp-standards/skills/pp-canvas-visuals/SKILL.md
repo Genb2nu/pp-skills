@@ -9,7 +9,7 @@ Microsoft's canvas-apps skills say **what is possible and how to build it**. Thi
 
 Also apply the core `pp-canvas` skill for naming, error handling and app structure, and `pp-canvas-components` for the component contract and `fxTheme` tokens. Those rules are not repeated here.
 
-When editing an existing app, keep its existing visuals and names unless asked to change them; apply these rules to everything you add.
+When editing an existing app, keep its existing visuals and names unless asked to change them; apply these rules to everything you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
 ## Where the visual lives
 
@@ -42,6 +42,7 @@ Decide this first. It depends on how often the visual is used, not on how comple
 - Icons live in `fxSVG` in `App.Formulas`, one member per icon, named for meaning (`Search`, `Save`), never for colour.
 - **MUST** Recolour at the point of use: `fnOverrideSVGColor(fxSVG.Save, fxTheme.Colors.Primary100)`. No colour-variant members.
 - One icon set per app, from the design (default: Fluent UI System Icons, 20px regular, `viewBox='0 0 20 20'`), with a single placeholder fill. For the default set, first check `fxSVG` (the starter has `Home`, `Help`, `Dismiss`), then get and convert missing icons with `scripts/fluent_icon.py` in this skill's folder: `python <skill folder>/scripts/fluent_icon.py "<icon name>"`.
+- When the request shows an icon only as a picture (a screenshot or mock-up) and no `fxSVG` member clearly matches, don't pick one silently: name the closest Fluent icons (or the existing member you'd reuse) and ask which one.
 - Component icon inputs accept a built-in icon name, an SVG data URI or an app image; the caller recolours. The component's default icon is a recognisable icon in a neutral fill, never a plain shape.
 - Icon images are square (`Height: =Self.Width`). On screens they are the design's icon size, default 16 × `fxDesignScale`, read from the spacing token that holds it (`'3XL'` in the example scale); inside a component, the `ComponentStyle.Icon.Size` field (default: that token from `Self.AppTheme`), read with `Coalesce` as in the component template.
 - An icon the user taps keeps its drawing at that size but sits in a tap area of at least `44 * fxDesignScale` in each dimension (Microsoft's `references/LayoutPolicies.md`, "TouchTarget44"), with `TabIndex: =0` and an `AccessibleLabel`. Decorative icons have `TabIndex: =-1` and `AccessibleLabel: =""`; the accessibility checker flags them and we accept it.

@@ -11,7 +11,7 @@ If this skill has no rule for a topic, say that our team has no standard for it 
 
 For the app side of a flow call (checking `error_message`, logging, the splash) use `pp-canvas`.
 
-When editing an existing flow, keep its existing names and patterns unless asked to change them; apply these standards to everything you add.
+When editing an existing flow, keep its existing names and patterns unless asked to change them; apply these standards to everything you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
 ## Standing rules
 

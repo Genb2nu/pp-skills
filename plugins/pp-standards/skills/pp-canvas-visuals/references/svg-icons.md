@@ -87,6 +87,8 @@ Bad:
 ### With the default set, get icons from the Fluent repository and convert them with our script
 **First check `fxSVG`.** The starter `App.Formulas` already has `Home`, `Help` and `Dismiss`. Add a member only for an icon that is not there; a second member with the same name does not compile, and a second name for the same icon splits its uses.
 
+**Ask when the icon is only a picture.** A screenshot or mock-up doesn't say which icon it shows. If no `fxSVG` member is clearly the same drawing, name the closest candidates (the existing member you would reuse, and the Fluent icon names that look like it) and ask the user which one before building. A silently picked look-alike is a wrong icon the reviewer has to spot.
+
 **Find** the icon by meaning in the catalog: [icons_regular.md](https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md) (MIT licence). Each icon folder's `metadata.json` lists its sizes, styles and search keywords.
 
 **Convert** with `scripts/fluent_icon.py` in this skill's folder. It downloads the SVG and prints a ready `fxSVG` member in our format:

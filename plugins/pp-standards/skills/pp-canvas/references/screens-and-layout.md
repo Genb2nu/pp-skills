@@ -221,6 +221,29 @@ In a vertical container the cross axis is the width, so `Stretch` there is safe 
 
 A computed `Height` counts a conditionally visible child only when it is visible, because a hidden child takes no space: a form card adds each field's error label as `+ If(RD_lbl_TitleError.Visible, RD_lbl_TitleError.Height + Self.LayoutGap, 0)`. Counting it always leaves a gap under every valid field; leaving it out clips the card when the message shows.
 
+Write `AlignInContainer` on every container that sits inside another container, even when you want it to follow the parent:
+- `AlignInContainer.SetByContainer` to take the parent's `LayoutAlignItems`;
+- otherwise `Start`, `Center` or `Stretch`.
+
+A container child without it stretches across the parent's cross axis, whatever the parent's `LayoutAlignItems` says and whatever its own `Height` is. In a row whose height reads it, that is the feeding loop above. Text controls don't stretch by default, but writing it on them too keeps the intent visible.
+
+Good:
+```yaml
+- RD_conv_NameField:
+    Control: GroupContainer
+    Properties:
+      AlignInContainer: =AlignInContainer.SetByContainer
+      Height: =RD_lbl_NameLabel.Height + Self.LayoutGap + RD_lbl_NameValue.Height
+```
+
+Bad:
+```yaml
+- RD_conv_NameField:
+    Control: GroupContainer
+    Properties:
+      Height: =RD_lbl_NameLabel.Height + Self.LayoutGap + RD_lbl_NameValue.Height    # no AlignInContainer: stretches to the row
+```
+
 Don't branch `AlignInContainer` on `fxIsMobileLayout` for a child whose height the container reads (`If(fxIsMobileLayout, AlignInContainer.Stretch, AlignInContainer.Start)`): it looks compliant, but the child still collapses. Use `AlignInContainer.Start` and give the phone case its width through `Width` (`If(fxIsMobileLayout, Parent.Width, …)`).
 
 ---
