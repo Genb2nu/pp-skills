@@ -60,6 +60,10 @@ Full rules: `CONTRIBUTING.md` and `decisions/0004-skill-granularity.md`. The ess
 - Never commit test output or app files that contain client data (table, flow, app or client names). Client app samples live outside the repo and are not available in the cloud.
 - Live Studio tests, `compile_canvas` and screenshot checks need the owner's PC. Write the draft and its eval cases, and say in the PR what still needs a live test.
 
+## Task tracker
+
+The team's task board is https://claude.ai/artifact/FFYnvYrZV2MgfHekCTueKU (milestones, who is on what, the task list). When asked to open the tracker or show the tasks, give this link: tasks are claimed on the page, and its *Start in Claude Code* button opens a session with the brief filled in. A session started from it works on branch `task/<id>` and opens a PR titled `[task/<id>] …`.
+
 ---
 
 ## Behavioral Guidelines
