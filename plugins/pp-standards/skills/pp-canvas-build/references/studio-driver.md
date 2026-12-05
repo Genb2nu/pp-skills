@@ -63,6 +63,7 @@ The cost is in what comes back into the conversation, not in the browser.
 ## Checking every step
 
 - **A script's "done" is not proof.** Measured: a formula-bar paste made while Studio was still in Preview reported success and changed nothing. Only the sync showed it. After every paste: sync and compare by value.
+- **Preview keeps state between runs; a reload clears it.** Measured (3 of 3): global variables, context variables and collections set in one Preview run are still there when Preview starts again, and in the editor. Reloading Studio (`reload-studio.js`, then `wait-studio.js`) cleared all three, while the unsaved controls stayed. Before a Preview check that depends on the starting state (first visit, empty collection, a default value), reload first, or the test passes on values left by the last run.
 - **Grey screen:** after a compile that created controls, run `grey-check.js`.
 - **Sizes instead of pictures:** `measure.js` gives rendered sizes in the editor. A component or field at height 0 is a broken layout, even when the formula looks right.
 
@@ -74,5 +75,6 @@ The cost is in what comes back into the conversation, not in the browser.
   - with a screen or container selected, it goes inside it, last;
   - with a gallery selected, it goes to the gallery's parent;
   - with a plain control selected, it goes after that control in its parent.
+- **Paste YAML:** a property value that contains `: ` (a record such as `{ctxCount: 1}`) must be a block (`OnSelect: |-` and the formula on the next line); otherwise Studio rejects the whole paste. `paste-controls.js` reports the error dialog.
 - **Name clashes:** pasting a control whose name exists renames the new one (`_1`). Cut isn't available in co-authoring: delete first, then paste.
 - **The MCP connection counts as a session.** To end a session (to clear a library break, or to let the app unlock), close every Studio tab **and** `connect` the MCP to another app.

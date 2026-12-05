@@ -26,7 +26,7 @@ Go through this with the user. You cannot do these yourself: ask, then wait for 
 - [ ] For a component in a component library: the library app exists and is open in Studio with co-authoring on.
 
 - [ ] For a change to an app with team-library instances: a sandbox copy of the app to validate in (`references/studio-driver.md`).
-- [ ] Where a request depends on what the data means (which column holds a value, whether a code is per row or per group), ask before building. Test data follows the user's answer, or real data; never data shaped to fit your own guess, because such data will pass a wrong build.
+- [ ] State your assumptions explicitly; where you are uncertain, ask before building. This matters most where a request depends on what the data means (which column holds a value, whether a code is per row or per group). Test data follows the user's answer, or real data; never data shaped to fit your own guess, because such data will pass a wrong build.
 
 Ask only for the items the task needs. Anything still missing is listed in your reply.
 
@@ -146,7 +146,7 @@ A clean compile is not a pass: layout and rendering defects compile.
 0. If a sync returned no files or `compile_canvas` warned *No active coauthoring … session*, the compile and both checkers are **not run**: nothing reached the app (`references/tools.md`).
 1. `compile_canvas`: clean.
 2. The app checker and the accessibility checker: fix every result, except those our standards accept (`pp-canvas` → `app-formulas.md`, `CollectingReadOnlyTable` on `colUserRoles` and on a sample-data loader; `pp-canvas-visuals` → *Where we differ*). Also accepted: `TabIndexShouldBeDefinedForInteractiveControl` on an Image that has no `OnSelect` (a loading or splash spinner, the logo, the no-access or maintenance image); its `TabIndex` is `-1`, the default, so a sync does not show it. Record each accepted one.
-3. Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
+3. Before a Preview check that depends on the starting state, reload Studio first: Preview keeps variables and collections from earlier runs (`references/studio-driver.md`, *Checking every step*). Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
 4. Fresh load:
    - Save, reload Studio, play from the start screen, and open each changed screen **first**.
    - A layout can look right in the session you built it in and collapse on first view (`references/limitations.md`).

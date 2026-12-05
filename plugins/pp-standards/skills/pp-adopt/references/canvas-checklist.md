@@ -64,7 +64,7 @@ Existing code that breaks one of our rules **and** shows a defect. Record each i
 
 | Look for | Where | Why it matters |
 |---|---|---|
-| Text built into an SVG or HTML (`data:image/svg+xml`, `HtmlText`) from data, without escaping `&` and `<` | Components (charts), screens | One `&` in a label (a short name such as `O&T`) makes the SVG invalid, so the whole image is blank (`pp-canvas-visuals` → `charts.md`) |
+| Text built into an SVG or HTML (`data:image/svg+xml`, `HtmlText`) from data, without escaping `&` and `<` | Components (charts), screens | One `&` in a label (a short name such as `R&D`) makes the SVG invalid, so the whole image is blank (`pp-canvas-visuals` → `charts.md`) |
 | A container child with no `AlignInContainer` inside a row whose `Height` reads that child | Screens | It stretches to the row; the height loop collapses on first view (`pp-canvas` → `screens-and-layout.md`) |
 
 ## Errors

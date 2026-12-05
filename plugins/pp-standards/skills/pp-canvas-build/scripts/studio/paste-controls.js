@@ -14,6 +14,11 @@ async (page) => {
   await page.waitForTimeout(1500);
   await page.keyboard.press('Control+V');
   await page.waitForTimeout(8000);
+  // A YAML error shows a dialog and pastes nothing.
+  if (await fr.getByText(/something wrong with the pasted code/i).count()) {
+    await fr.getByRole('button', { name: 'Close' }).first().click().catch(() => {});
+    return 'NOT DONE: Studio rejected the YAML (paste error dialog). Fix the file and paste again';
+  }
   await sb.fill('');
   return 'pasted onto ' + TARGET + ' (verify with a sync)';
 }

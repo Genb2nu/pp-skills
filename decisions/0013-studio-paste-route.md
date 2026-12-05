@@ -28,6 +28,9 @@ On an adopted client app, one `compile_canvas` collapsed every team-library head
 - Large text pasted through the OS clipboard landed exactly (3 of 3, once Studio was in edit mode).
 - It costs about 60 times less conversation output than text embedded in the script.
 
+**Preview state:**
+- Variables and collections set in one Preview run are still there in the next (3 of 3); a Studio reload clears them (3 of 3). Starting-state checks reload first.
+
 ## Decision
 - **Apps with team-library instances:** changes are validated by compiling into a sandbox copy and applied by Studio paste through Playwright scripts (`pp-canvas-build/scripts/studio/`). Every paste is verified by a sync, and the layout by a fresh-load check.
 - **Apps without library instances:** they keep using `compile_canvas`.
@@ -42,6 +45,7 @@ On an adopted client app, one `compile_canvas` collapsed every team-library head
 
 ## Evidence
 Proof log and scripts are kept with the client samples, outside the repo. Evals:
-- `pp-canvas-build/library-app-no-compile`, `grey-screen-recovery`, `change-report`, `data-meaning-ask`;
+- `pp-canvas-build/library-app-no-compile`, `grey-screen-recovery`, `change-report`, `data-meaning-ask`, `preview-state-reset`;
+- `pp-canvas-visuals/icon-from-screenshot-ask`;
 - `pp-canvas/align-in-container-explicit`;
 - `pp-adopt/library-risk-and-defects`.
