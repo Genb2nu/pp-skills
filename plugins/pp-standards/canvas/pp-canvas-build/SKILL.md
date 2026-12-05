@@ -15,7 +15,7 @@ You only build. If a requirement is unclear or missing, ask; never invent a requ
 
 ## 1. Before you build
 
-Go through this with the user. You cannot do these yourself: ask, then wait for the user to confirm each one. The reasons and how-to are in [references/limitations.md](references/limitations.md) (*Only the user can do*).
+Go through this with the user. You cannot do these yourself through the canvas tools: tell the user so, ask them to do each one, then wait for them to confirm. The reasons and how-to are in `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Only the user can do*).
 
 - [ ] The project has an `AGENTS.md`. If it has none, give the user the template [templates/project-AGENTS.md](templates/project-AGENTS.md) and ask for *This project* and each *Design* entry the task needs.
 - [ ] The app exists, is saved in the right environment, and co-authoring is on. The user gives you the Studio URL; you connect the canvas tools (Microsoft's `configure-canvas-mcp`).
@@ -39,7 +39,7 @@ Ask only for the items the task needs. Anything still missing is listed in your 
 | What data and flows exist | `list_data_sources`, `get_data_source_schema`, `list_apis`, `describe_api` |
 | Check your work | `compile_canvas` after each screen or component; then the app checker (`get_appchecker_errors`; Microsoft's skill calls it `check_app`) and the accessibility checker (`get_accessibility_errors`, `check_accessibility`); after the last fix, `compile_canvas` once more |
 | See it render | Playwright screenshots of Preview (when the PC and Studio are available) |
-| Apply a change to an app that has **team-library** component instances | Not `compile_canvas`: it breaks the library instances (`references/limitations.md`). Compile into a sandbox copy to validate, then paste in Studio with Playwright ([references/studio-driver.md](references/studio-driver.md), scripts in `scripts/studio/`) |
+| Apply a change to an app that has **team-library** component instances | Not `compile_canvas`: it breaks the library instances (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`). Compile into a sandbox copy to validate, then paste in Studio with Playwright ([references/studio-driver.md](references/studio-driver.md), scripts in `scripts/studio/`) |
 | A feature screen built by Microsoft's EDIT builders (`canvas-app-planner`, `canvas-screen-builder`) | Only when wanted, with our decisions in the brief. Microsoft's CREATE agents are not used |
 
 How we use them, including the brief for Microsoft's builder agents: [references/tools.md](references/tools.md). Driving Studio itself (paste, formula bar, Preview, sizes) cheaply and with checks: [references/studio-driver.md](references/studio-driver.md).
@@ -56,7 +56,7 @@ How we use them, including the brief for Microsoft's builder agents: [references
 | A component, the theme, a library component on a screen | `pp-canvas-components` |
 | A chart, icon or generated graphic | `pp-canvas-visuals` |
 | Data work on a screen (load, refresh, save, shared actions) | [references/practices.md](references/practices.md) |
-| Something that fails, or a request the platform can't do | [references/limitations.md](references/limitations.md) |
+| Something that fails, or a request the platform can't do | `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` |
 
 In an existing app, keep its names and patterns; apply the standards to what you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 
@@ -149,7 +149,7 @@ A clean compile is not a pass: layout and rendering defects compile.
 3. Before a Preview check that depends on the starting state, reload Studio first: Preview keeps variables and collections from earlier runs (`references/studio-driver.md`, *Checking every step*). Screenshots of what you built in Preview, at Phone and Tablet size, portrait and landscape (`pp-canvas` → `references/responsive.md`, *Checking it*). Open its modals; show empty and filled states.
 4. Fresh load:
    - Save, reload Studio, play from the start screen, and open each changed screen **first**.
-   - A layout can look right in the session you built it in and collapse on first view (`references/limitations.md`).
+   - A layout can look right in the session you built it in and collapse on first view (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`).
    - Read sizes (`scripts/studio/measure.js`): a field or component at height 0 is a failure, even when its formula looks right.
 5. After every paste or compile, sync and compare with what you wrote, by value. A tool's or script's "done" is not proof. A clean compile and an unchanged app-checker count are not proof either.
 6. After the last fix, `compile_canvas` once more: the final state is the one that must compile. For an app with team-library instances, that compile goes to the sandbox copy, never to the app.

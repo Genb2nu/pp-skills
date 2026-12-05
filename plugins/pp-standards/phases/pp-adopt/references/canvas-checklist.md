@@ -57,7 +57,7 @@ Count, don't eyeball: tally the prefixes you see. Two schemes in use is *mixed*:
 |---|---|---|
 | A component library in use (`ComponentLibraryUniqueName` on instances) and which components | Screens | `AGENTS.md` → *Design* → Component library |
 | App components, their inputs and outputs, how they get the theme | `Components/` | `pp-canvas-components` → `building-a-component.md` |
-| **Build risk:** library instances whose size reads a component output (`Self.ComponentHeight`, `Self.CalculatedButtonHeight`, `SelectedTab`) | Screens | Record in the conventions file under *Build route*: "Team-library instances: changes are applied by Studio paste, never `compile_canvas`" (`pp-canvas-build` → `limitations.md`). Tell the developer |
+| **Build risk:** library instances whose size reads a component output (`Self.ComponentHeight`, `Self.CalculatedButtonHeight`, `SelectedTab`) | Screens | Record in the conventions file under *Build route*: "Team-library instances: changes are applied by Studio paste, never `compile_canvas`" (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`). Tell the developer |
 
 ## Likely defects to flag
 Existing code that breaks one of our rules **and** shows a defect. Record each in the insight report and tell the developer. Don't fix it during adoption: the project's way stays until a ticket asks.

@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin marketplace that teaches AI agents how **our team** builds Power Platform solutions (naming, error handling, components, ALM). It is installed *next to* Microsoft's `power-platform-skills` marketplace, never forked from it:
 
 - **Microsoft = capability** (what is possible, real controls, MCP tools). Kept current by Microsoft.
-- **This repo = preference** (how our team does it). Never restate what Microsoft's skills say Power Platform can or can't do. A limitation or manual step they don't state goes only in a build skill's `references/limitations.md`, with its source link (or "found in our builds") and an eval.
+- **This repo = preference** (how our team does it). Never restate what Microsoft's skills say Power Platform can or can't do. A limitation or manual step they don't state goes only in the plugin's shared `reference/limits/<product>.md` (canvas today), with its source link (or "found in our builds") and an eval.
 
 Design brief and decisions: `decisions/`. Roadmap: `README.md`.
 

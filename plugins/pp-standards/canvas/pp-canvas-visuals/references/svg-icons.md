@@ -87,9 +87,7 @@ Bad:
 ### With the default set, get icons from the Fluent repository and convert them with our script
 **First check `fxSVG`.** The starter `App.Formulas` already has `Home`, `Help` and `Dismiss`. Add a member only for an icon that is not there; a second member with the same name does not compile, and a second name for the same icon splits its uses.
 
-**Ask when the icon is only a picture.** A screenshot or mock-up doesn't say which icon it shows. If no `fxSVG` member is clearly the same drawing, name the closest candidates (the existing member you would reuse, and the Fluent icon names that look like it) and ask the user which one before building. A silently picked look-alike is a wrong icon the reviewer has to spot.
-
-**Find** the icon by meaning in the catalog: [icons_regular.md](https://github.com/microsoft/fluentui-system-icons/blob/main/icons_regular.md) (MIT licence). Each icon folder's `metadata.json` lists its sizes, styles and search keywords.
+**Choose the icon** with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md`: find it by meaning in the Fluent catalog, and when the request shows the icon only as a picture (a screenshot or mock-up) and no `fxSVG` member is clearly the same drawing, name the closest candidates and ask which one (*Ask when the icon is only a picture*).
 
 **Convert** with `scripts/fluent_icon.py` in this skill's folder. It downloads the SVG and prints a ready `fxSVG` member in our format:
 
@@ -106,7 +104,7 @@ Options: `--size` (default 20), `--style regular|filled` (default regular), `--m
 3. Delete the `fill` attribute from every `<path>`.
 4. Keep `viewBox='0 0 20 20'`; width and height are not needed.
 
-**No Fluent icon fits?** Say so and agree a custom icon with the team rather than borrowing from another icon set. A custom icon uses the same format: `viewBox='0 0 20 20'`, placeholder fill on the root, no fills on paths.
+**No Fluent icon fits?** Agree a custom icon with the team (`${CLAUDE_PLUGIN_ROOT}/reference/icons.md`, *No icon fits*). A custom icon uses the same format: `viewBox='0 0 20 20'`, placeholder fill on the root, no fills on paths.
 
 ---
 

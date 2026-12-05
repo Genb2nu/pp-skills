@@ -27,7 +27,7 @@ Skip a hook only on purpose: `--no-verify`.
 ## Golden rules
 
 1. **Nothing unverified goes in.** Add a rule only after it is verified in a shipped solution or agreed by the team, together with an eval prompt in `plugins/<plugin>/evals/<skill>/`.
-2. **Preference, not capability.** Record how our team builds. Never restate what Microsoft's skills already say about what Power Platform can or can't do, control versions or property mechanics — they keep that current. The one place for a limit is `pp-canvas-build/references/limitations.md` (and its equivalent per product): a limitation or a manual step Microsoft's skills don't state, with its source (a Microsoft Learn link, or "found in our builds") and an eval.
+2. **Preference, not capability.** Record how our team builds. Never restate what Microsoft's skills already say about what Power Platform can or can't do, control versions or property mechanics — they keep that current. The one place for a limit is `plugins/pp-standards/reference/limits/<product>.md` (`canvas.md` today; `flows.md`, `dataverse.md` when they get their first entry): a limitation or a manual step Microsoft's skills don't state, with its source (a Microsoft Learn link, or "found in our builds") and an eval.
 3. **Generic content.** "Our team", no organisation, client or app names. Use the placeholders below.
 4. **The plugin is the standard.** State rules plainly. No rule IDs, no "source" or provenance lines, no references to where a rule came from.
 5. **Delete rules nobody needs.** Turn the rule off, re-run its evals; if nothing gets worse, delete it.
@@ -69,7 +69,7 @@ An agent reads down these layers and stops when it has what it needs:
 - **References go one way.** A build or phase skill points to the standards; a standards skill never points to a build or phase skill.
 - **One home per rule.** Point to it; never copy it into another skill.
 - **Folders (decision 0014).** Skills sit in area folders inside the plugin, listed in `plugin.json`: `canvas/`, `flows/`, `dataverse/`, `phases/`. A skill keeps its `pp-…` name whatever folder it is in.
-- **Where a reference file goes:** the lowest folder that contains every skill that uses it. One skill: its own `references/`. Several skills of one area: that area's `reference/` (e.g. `canvas/reference/`). Skills from different areas: the plugin's top `reference/`. Move a file up only when a second skill actually links it, in the same change. Link a shared file as `${CLAUDE_PLUGIN_ROOT}/reference/<file>` and name the section to read. Files in a `reference/` folder never link to a skill.
+- **Where a reference file goes:** the lowest folder that contains every skill that uses it. One skill: its own `references/`. Several skills of one area: that area's `reference/` (e.g. `canvas/reference/`). Skills from different areas: the plugin's top `reference/`. Move a file up only when a second skill actually links it, in the same change. Write a shared file's path as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, and name the section to read (not as a Markdown link target: agents didn't follow it in our evals). Keep any rule the agent must always apply in `SKILL.md`. Files in a `reference/` folder never link to a skill; they may name the standards skill that holds a related rule.
 
 ## Writing a skill
 

@@ -15,9 +15,10 @@
   | one skill | that skill's `references/` |
   | several skills of one area | that area's `reference/` (for example `canvas/reference/`) |
   | skills from different areas | the plugin's top `reference/` |
-  A file moves up only when a second skill actually links it, as part of the change that adds that second user. Files in a `reference/` folder never link to a skill.
-- **Links to a shared file** use `${CLAUDE_PLUGIN_ROOT}/reference/<file>` and name the section to read.
+  A file moves up only when a second skill actually links it, as part of the change that adds that second user. Files in a `reference/` folder never link to a skill or load a skill's file; they may name the standards skill that holds a related rule.
+- **Links to a shared file** are written as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, with the section to read; never as a Markdown link target. A rule the agent must always apply stays in `SKILL.md`; the shared file holds the detail.
 - `evals/` and `hooks/` stay at the plugin root; eval cases stay keyed by skill name.
+- **First shared files:** `reference/limits/canvas.md` (was `pp-canvas-build/references/limitations.md`; build, adopt and design use it) and `reference/icons.md` (choosing an icon, split from `pp-canvas-visuals` → *SVG icons*; visuals and design use it). The Fluent conversion script stays in `pp-canvas-visuals`: it prints app code, and only that skill uses it. `theme.md` stays in `pp-canvas-components`.
 
 ## Why
 - The flat `skills/` list was mostly canvas and would only get longer as flows, Dataverse and the phase skills grow.
@@ -27,6 +28,8 @@
 ## Evidence
 - `claude plugin validate plugins/pp-standards` finds every skill with `plugin.json` listing `./dataverse` and the rest still under `skills/` (the default folder is still scanned).
 - Eval `pp-dataverse/shared-reference-reachable`: the moved skill reads `${CLAUDE_PLUGIN_ROOT}/reference/README.md` and answers from it, 1.00 with the plugin vs 0.00 without (3 runs each, Sonnet judge). `role-minimum-access` still 1.00 vs 0.00 after the move.
+- Link form, measured on `shared-reference-reachable`: written as code 1.00; as a Markdown link target `[…](${CLAUDE_PLUGIN_ROOT}/…)` 0.00 (3 runs each).
+- After the limits moved, `setup-checklist` fell from 1.00 to 0.33: the agent no longer opened the file for "tell the user you can't set it". Putting that instruction in the `SKILL.md` checklist line brought it back to 1.00.
 - Claude Code docs: the `skills` field takes a path or an array of paths, each holding `<name>/SKILL.md`; `${CLAUDE_PLUGIN_ROOT}` is substituted in skill content for resources shared between the plugin's skills.
 
 ## Not adopted

@@ -15,7 +15,7 @@ When and how we change an app through Power Apps Studio itself (Playwright in th
 | Situation | Route |
 |---|---|
 | The app has **no** team-library component instances | `compile_canvas`, as usual |
-| The app has team-library instances (`ComponentLibraryUniqueName` in its screens) | Never compile into it (`limitations.md`). Validate by compiling into a sandbox copy, then apply here by paste |
+| The app has team-library instances (`ComponentLibraryUniqueName` in its screens) | Never compile into it (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`). Validate by compiling into a sandbox copy, then apply here by paste |
 | A single property or `App.Formulas` change in any app | Formula-bar paste is fine. It creates no controls, so there's no grey screen |
 | Seeing it work: Preview, screenshots, sizes | Playwright, always (*5. Check and report* in `SKILL.md`) |
 
@@ -27,7 +27,7 @@ When and how we change an app through Power Apps Studio itself (Playwright in th
    - New controls: put their YAML on the clipboard and run `paste-controls.js` onto the parent.
    - Changed properties and `App.Formulas`: put the whole new value on the clipboard and run `set-property.js`.
    - Moving a control to another position in the tree is done by dragging it in the tree view. Reorder → Move up/down doesn't move it.
-4. **Verify.** Sync and compare with the folder you wrote, by value (`limitations.md`: a sync leaves out default values). Then the fresh-load check (`SKILL.md` → *5*).
+4. **Verify.** Sync and compare with the folder you wrote, by value (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`: a sync leaves out default values). Then the fresh-load check (`SKILL.md` → *5*).
 5. **Save.** The user saves, or you press Ctrl+S in Studio. Unsaved work is gone when the session ends.
 6. **Report.** Write a change report for the developer ([templates/change-report.md](../templates/change-report.md)).
 
