@@ -15,3 +15,6 @@ testing/workspace/
 # Eval results (claude plugin eval), kept local
 plugins/*/evals/results/
 .claude/worktrees/
+
+# Local client-terms list for the pre-commit hook (never committed)
+.githooks/private-terms.txt

@@ -1,3 +1,6 @@
 # Hook scripts run under sh/awk on every OS: a Windows checkout must not turn them into CRLF.
 *.sh  text eol=lf
 *.awk text eol=lf
+
+# Repo git hooks must keep LF
+.githooks/* text eol=lf

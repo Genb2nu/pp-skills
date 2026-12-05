@@ -2,6 +2,8 @@
 
 ## 0.3.0 — unreleased
 
+- **Repo git hooks** (`.githooks/`, switch on with `git config core.hooksPath .githooks`, `CONTRIBUTING.md`): `pre-commit` file guard, client-terms check and plugin validation; `pre-push` validation; `post-merge` deletes the branches a merge into `main` brought in. A Claude Code hook script checks a `SKILL.md` header right after an edit.
+- The 2026-12-01 desk test reports (21 runs) kept in `testing/results/`.
 - **Studio paste route** (decision 0013), from a client test and repeated sandbox proofs:
   - **`limitations.md`:**
     - compile breaks team-library output instances in the live session;

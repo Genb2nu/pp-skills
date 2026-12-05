@@ -1,0 +1,10 @@
+#!/bin/sh
+# Validate the marketplace and every plugin before anything reaches GitHub.
+# Skip only on purpose: git push --no-verify
+command -v claude >/dev/null 2>&1 || { echo "pre-push: note: claude CLI not found, validation skipped"; exit 0; }
+fail=0
+for p in . plugins/*/; do
+  out=$(claude plugin validate "$p" 2>&1) || { echo "pre-push: claude plugin validate $p failed:"; printf '%s\n' "$out" | sed '/Plugin directory checks/,$d' | grep -E 'Validating skill|✘|❯' | sed 's/^/  /'; fail=1; }
+done
+[ $fail -eq 0 ] || echo "pre-push: push stopped."
+exit $fail
