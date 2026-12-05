@@ -9,7 +9,7 @@ Microsoft's dataverse skills decide **what is possible and how to build it**: cr
 
 If this skill has no rule for a topic, say that our team has no standard for it yet and follow Microsoft's dataverse skills and Microsoft Learn. Never invent a team rule. The topics with no standard yet are listed under *No standard yet*.
 
-For how the app reads these tables use `pp-canvas`; for how flows write to them use `pp-flows`.
+For how the app reads these tables use `pp-canvas`; for how flows write to them use `pp-flows`. Material shared with other skills is in `${CLAUDE_PLUGIN_ROOT}/reference/` (index: `${CLAUDE_PLUGIN_ROOT}/reference/README.md`).
 
 When editing an existing table, keep its existing names and columns unless asked to change them; apply these standards to everything you add. If the project has `docs/project-conventions.md` (an adopted project), read it first: where it differs from this skill, the project's way wins, also for what you add; this skill fills only what it doesn't cover.
 

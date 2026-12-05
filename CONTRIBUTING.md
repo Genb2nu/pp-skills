@@ -68,6 +68,8 @@ An agent reads down these layers and stops when it has what it needs:
 - **One plugin.** Everything lives in `pp-standards`. Standards skills (`pp-canvas`, `pp-flows` …) say what the finished solution must be; a build skill (`pp-canvas-build`) says how our developer makes it. Test: if a reviewer would check it in the finished app, it is a standard; if only the person writing needs it, it is build practice.
 - **References go one way.** A build or phase skill points to the standards; a standards skill never points to a build or phase skill.
 - **One home per rule.** Point to it; never copy it into another skill.
+- **Folders (decision 0014).** Skills sit in area folders inside the plugin, listed in `plugin.json`: `canvas/`, `flows/`, `dataverse/`, `phases/`. A skill keeps its `pp-…` name whatever folder it is in.
+- **Where a reference file goes:** the lowest folder that contains every skill that uses it. One skill: its own `references/`. Several skills of one area: that area's `reference/` (e.g. `canvas/reference/`). Skills from different areas: the plugin's top `reference/`. Move a file up only when a second skill actually links it, in the same change. Link a shared file as `${CLAUDE_PLUGIN_ROOT}/reference/<file>` and name the section to read. Files in a `reference/` folder never link to a skill.
 
 ## Writing a skill
 
@@ -90,7 +92,7 @@ Specialist skills inherit the core skill's standing rules and may omit that sect
 
 A build or phase skill (how we work, not what the result must be) uses this order instead: who you are, before you start (what only the user can do), your tools, applying the standards (a routing table into the standards skills), tasks, check and report. **Each task section is a contract:** an Inputs table (source · section · why), the Process steps, and an Outputs table (what · where).
 
-**References:** one topic per file, linked directly from `SKILL.md`, never chained. Table of contents at the top of any file over 100 lines. No line limit, but split a file that serves separate jobs (building a component vs. using one). Forward slashes in paths.
+**References:** one topic per file, linked directly from `SKILL.md`, never chained (a shared file is linked from each skill that uses it, never through another reference). Table of contents at the top of any file over 100 lines. No line limit, but split a file that serves separate jobs (building a component vs. using one). Forward slashes in paths.
 
 **New skill or new reference file?** A new skill only when all four hold: people ask for it as a job on its own; its trigger words don't overlap an existing skill; it has enough of its own rules to stand alone; a trigger eval proves it. Otherwise add a reference file. See `decisions/0004-skill-granularity.md`.
 
