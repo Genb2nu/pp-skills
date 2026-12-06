@@ -24,7 +24,7 @@ Copy `templates/project/` into the project root:
 
 | Plugin | Status | Contents |
 |---|---|---|
-| `pp-standards` | 0.3.0 | The one plugin: the team's memory for building Power Platform apps. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, and `pp-canvas-build` (our canvas developer: setup with you, tools, practices, limitations). `pp-adopt`: adopt an existing solution's own way of building (writes `docs/project-conventions.md` and an insight report for the plugin owner). Flows: `pp-flows`. Dataverse: `pp-dataverse`. Later: phase skills `pp-plan`, `pp-design`, `pp-test`, in the same plugin |
+| `pp-standards` | 0.3.0 | The one plugin: the team's memory for building Power Platform apps. Canvas: `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, and `pp-canvas-build` (our canvas developer: setup with you, tools, practices, limitations). `pp-adopt`: adopt an existing solution's own way of building (writes `docs/project-conventions.md` and an insight report for the plugin owner). `pp-design`: the design phase (whiteboard for flow and screen map, Claude Design for mock-ups, checked against the shared limits; writes `docs/design-handover.md` for the build). Flows: `pp-flows`. Dataverse: `pp-dataverse`. Skills sit in area folders (`canvas/`, `flows/`, `dataverse/`, `phases/`) with shared material in `reference/` (decision 0014). Later: `pp-plan`, `pp-test`, in the same plugin |
 
 ## Bridge to Microsoft's plugins
 
@@ -42,7 +42,7 @@ How skills are sized and split: [decisions/0004-skill-granularity.md](decisions/
 1. Phase 1: canvas standards (core, components, visuals), project template, pilot, evals.
 2. `pp-dataverse`, `pp-alm`. First hook drafted in `pp-standards`: canvas control-name check on `.pa.yaml` (needs a live test in a real project).
 3. `pp-review` checklist; CI on the exported solution for rules file hooks can't see (flows, Dataverse).
-4. Phase skills in `pp-standards`: `pp-plan` (specs verification), `pp-design` (control spec, HLD), `pp-test`; `pp-canvas-build` has its draft.
+4. Phase skills in `pp-standards`: `pp-plan` (specs verification), `pp-test`; `pp-canvas-build` and `pp-design` have their drafts.
 5. Harvested lessons from `snpp-legacy`, Copilot manifests, `stable`/`latest` channels.
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Why things are the way they are: [decisions/](decisions/).

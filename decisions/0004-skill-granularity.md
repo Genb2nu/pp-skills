@@ -25,3 +25,5 @@ No always-loaded knowledge skill. The ~10 standing rules and the bridge map live
 
 ## Rule format
 Rules state the standard plainly: a heading with the rule, the reason, and good/bad examples. **No rule IDs, no source or provenance lines, no "pending" markers** — the plugin is the standard, not a citation of where it came from. Microsoft's skills may be cited by file where we deliberately differ from them. Lint and hook checks may use internal codes that readers never see.
+
+> **Amended by 0014 (5 Dec 2026):** skills now sit in area folders inside the plugin, and a reference file lives in the lowest folder that contains every skill using it (shared files in the plugin's top `reference/`).

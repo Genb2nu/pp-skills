@@ -24,3 +24,5 @@
 
 ## Later
 - Numbered phase folders in the client project (`docs/01-requirements/` … `04-test/`, each phase reading the previous one's output) when `pp-plan`, `pp-design` and `pp-test` exist.
+
+> **Amended by 0014 (5 Dec 2026):** skills now sit in area folders inside the plugin, and a reference file lives in the lowest folder that contains every skill using it (shared files in the plugin's top `reference/`).

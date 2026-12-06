@@ -7,14 +7,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A Claude Code plugin marketplace that teaches AI agents how **our team** builds Power Platform solutions (naming, error handling, components, ALM). It is installed *next to* Microsoft's `power-platform-skills` marketplace, never forked from it:
 
 - **Microsoft = capability** (what is possible, real controls, MCP tools). Kept current by Microsoft.
-- **This repo = preference** (how our team does it). Never restate what Microsoft's skills say Power Platform can or can't do. A limitation or manual step they don't state goes only in a build skill's `references/limitations.md`, with its source link (or "found in our builds") and an eval.
+- **This repo = preference** (how our team does it). Never restate what Microsoft's skills say Power Platform can or can't do. A limitation or manual step they don't state goes only in the plugin's shared `reference/limits/<product>.md` (canvas today), with its source link (or "found in our builds") and an eval.
 
 Design brief and decisions: `decisions/`. Roadmap: `README.md`.
 
 ## Layout
 
 - `.claude-plugin/marketplace.json` — the **only** place the brand name `pp-skills` appears. Plugin names, skill names and content stay generic ("our team", no company name or prefixes).
-- `plugins/pp-standards/` — **the only plugin** (decision 0010). Standards skills per product (`pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-flows`, `pp-dataverse`, later `pp-alm`, `pp-review`) say what the finished solution must be; build skills (`pp-canvas-build`) say how our developer makes it; `pp-adopt` records an existing project's own way (decision 0012), and inside an adopted project that way wins. Later phase skills (`pp-plan`, `pp-design`, `pp-test`) go here too, as short procedures that point to the standards. Phases hand over **files** in the client project (requirements → HLD/control spec → solution → test results).
+- `plugins/pp-standards/` — **the only plugin** (decision 0010). Standards skills per product (`pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-flows`, `pp-dataverse`, later `pp-alm`, `pp-review`) say what the finished solution must be; build skills (`pp-canvas-build`) say how our developer makes it; `pp-adopt` records an existing project's own way (decision 0012), and inside an adopted project that way wins. `pp-design` is the design phase (whiteboard, Claude Design, design handover). Later phase skills (`pp-plan`, `pp-test`) go here too, as short procedures that point to the standards. Phases hand over **files** in the client project (requirements → HLD/control spec → solution → test results).
+- Inside the plugin, skills sit in area folders listed in `plugin.json` (`canvas/`, `flows/`, `dataverse/`, `phases/`) and keep their `pp-…` names. A reference file lives in the lowest folder that contains every skill using it: the skill's `references/`, an area's `reference/`, or the plugin's top `reference/` (linked as `${CLAUDE_PLUGIN_ROOT}/reference/…`); it moves up only when a second skill links it (decision 0014).
 - References go one way: build and phase skills point to the standards, never the reverse. Each task section in a build or phase skill is an Inputs / Process / Outputs contract (`CONTRIBUTING.md`, *Where content goes*).
 - `templates/project/` — copied into each client project (`AGENTS.md` with the bridge map, `CLAUDE.md` = `@AGENTS.md`, `.claude/settings.json`).
 - `templates/plugin/` — blank skeleton for a new plugin.
