@@ -19,7 +19,7 @@
 ## Theme
 <!-- The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
      Group and token names: `pp-canvas-components` -> `references/theme.md`. Use the project's own names; its example vocabulary only when the project has no design system.
-     A colour, size or radius the design system doesn't have is a question for the user, not a new value. -->
+     Keep every group's row. A colour, size, radius or spacing step the design system doesn't have is a question for the user under Assumptions and open questions, not a new value and not a deleted row. -->
 | `fxTheme` group | From the design system (name -> value) |
 |---|---|
 | Colors | |

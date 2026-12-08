@@ -69,7 +69,7 @@ Process:
 | `AGENTS.md` → *Design* | Layout, breakpoints, navigation per breakpoint | Which sizes to show |
 
 Process ([references/claude-design.md](references/claude-design.md)):
-1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them.
+1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
 2. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
 3. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
 4. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
