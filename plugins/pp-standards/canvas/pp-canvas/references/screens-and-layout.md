@@ -178,10 +178,12 @@ scr_Thing
 Why: absolute coordinates do not reflow, and every responsive rule depends on containers.
 
 ### A card with a shadow or a border keeps room for it on every side
-A container (and a component's own bounds) clips whatever its children draw outside it. A drop shadow is drawn outside the card, so a card that touches its parent's edge loses the shadow on that side. A border on that edge can lose its outer pixel too. Often only the bottom shows, and the gap is easy to miss until you zoom in on a phone.
+A container (and a component's own bounds) clips whatever its children draw outside it. A drop shadow is drawn outside the card, so a card that touches its parent's edge loses the shadow on that side; a card that fills its parent exactly has no shadow at all. A border at the parent's edge is half cut off and looks faint. Often only the bottom shows (where the parent happens to be taller), and the gap is easy to miss until you zoom in on a phone.
+
+How far a shadow reaches, in the app's own pixels: `DropShadow.Semilight` about 4 to the sides and 6 below; `DropShadow.Regular` about 8 to the sides and 12 below. A room of 8 on every side showed both in full.
 
 So, for every control with a `DropShadow` other than `None`, or a visible border:
-- The direct parent has padding on **all four sides** (from `fxTheme.Spacing`), at least as wide as the shadow reaches. A zero-padding wrapper (a vertical container that only stacks cards) counts, because it is the parent that clips.
+- The direct parent has padding on **all four sides**, at least 8 (from `fxTheme.Spacing`: with the standard scale, `Spacing.S` in a Phone-layout app, `Spacing.L` in a Tablet-layout app). For a heavier shadow, measure it. A zero-padding wrapper (a vertical container that only stacks cards) counts, because it is the parent that clips; padding further up doesn't help.
 - The card is never placed at `X: =0` / `Y: =0` with `Width: =Parent.Width` in a parent with no padding.
 - Inside a component whose root container is the card, inset the card in the component: `X` and `Y` are the room, `Width: =Parent.Width - 2 * <room>`, and the component's height adds `2 * <room>` (`pp-canvas-components` → `references/building-a-component.md`).
 - Check it: open the screen at Phone size and zoom in on each card's corners. The shadow (or border) shows on all four sides.
