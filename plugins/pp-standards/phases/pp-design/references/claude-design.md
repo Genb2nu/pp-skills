@@ -12,7 +12,7 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 
 - The screen map is approved (the whiteboard).
 - You have the project's design system: `AGENTS.md` → *Design* → Design system. If it is a claude.ai Design System artifact, build the mock-ups with it. If there is none, ask; until then use neutral greys and say the look is not decided.
-- You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*, default 540 / 1124) and its layout (Phone or Tablet).
+- You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout (Phone or Tablet).
 
 ## Making the mock-ups
 

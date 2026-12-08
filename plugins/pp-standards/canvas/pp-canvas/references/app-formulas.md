@@ -57,7 +57,7 @@ The standard formulas read things outside `App.Formulas`:
 
 `Users` has no placeholder: it always exists in Dataverse, and `fxUser` is read by the splash and every error log. If it is not in the app yet, ask the user to add it as a data source before you paste `App.Formulas`.
 
-`scr_Splash` and `scr_Home` are always built; `scr_NonAuthorized` and `scr_Maintenance` only with their pattern; other screens only when asked or in the design. Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
+Which screens this app builds is *The standard screen set* in [screens-and-layout.md](screens-and-layout.md). Until a dependency exists, keep the app compiling with a `// TODO:` placeholder and list each placeholder in your reply:
 - logo not in Media yet: `Logo: ""` with `// TODO: add the logo to Media and reference it`;
 - no-access image not supplied yet (Security roles): an `fxSVG` icon recoloured with a neutral token (`NonAuthorizedImage: fnOverrideSVGColor(fxSVG.<Icon>, fxTheme.Colors.<neutral token>)`) with `// TODO: replace with the no-access image from Media`, because `""` shows nothing;
 - config table missing: a stand-in record with Key and only the columns this app's patterns read, `fxConfig = { Key: fxAppDefaults.EnvironmentVariables.ConfigKey }; // TODO: create {{APP}}_Configs, then restore the LookUp` (add `'Maintenance Mode': false` with Maintenance);
