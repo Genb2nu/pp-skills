@@ -35,6 +35,10 @@ When editing an existing flow, keep its existing names and patterns unless asked
 - **MUST** A flow the app calls (Power Apps trigger): `Compose - Placeholder` joins the paths; `Respond to a Power App or flow` runs after every error scope (any status) and the placeholder and returns `error_message` (blank, or the extractor's `errorinformation`); the run succeeds; the flow writes **no** log row (the app logs it).
 - **MUST** A flow nobody waits on (Dataverse or Recurrence trigger): `Compose - Flow ID` first; on errors, a job flow sets its job row to Failed, then one `{{APP}}_Errors` row per entry (Source Type = the `Cloud Flow` option value, Location = `Compose - Flow ID`), then `Terminate - Failed`.
 
+### Building and testing with Microsoft's tools — `${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md`
+- **MUST** Create every flow inside the project's solution, the extractor too: a child flow call works only between flows in a solution. The flow MCP's `create_flow` can't choose a solution; create the flow as a Dataverse `workflow` row in the solution instead (*Creating flows in a solution*).
+- Test a flow a canvas app calls as a child flow of a manual-trigger test flow: the MCP's `run_flow` can't pass inputs to a Power Apps (V2) trigger (*Testing a flow a canvas app calls*). Then test it once from the app.
+
 ### Calls from a canvas app — [references/canvas-contract.md](references/canvas-contract.md)
 - **MUST** Every flow a canvas app calls returns an `error_message` text output on every path.
 - The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out.
@@ -52,6 +56,8 @@ When editing an existing flow, keep its existing names and patterns unless asked
 | Building any flow; adding a stage; handling a failure; writing the log row | [references/error-handling.md](references/error-handling.md) |
 | Calling the extractor with extra fields, or building it in a new environment | [references/extractor-flow.md](references/extractor-flow.md) and [templates/Util_ExtractErrorInformation.definition.json](templates/Util_ExtractErrorInformation.definition.json) |
 | Building a flow a canvas app calls, or the roles flow | [references/canvas-contract.md](references/canvas-contract.md) |
+| Creating a flow in a solution, binding its connections, testing it with the flow MCP | `${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md` |
+| Starting a flow from our frame | [templates/AppCalledFlow.definition.json](templates/AppCalledFlow.definition.json) (Power Apps trigger) or [templates/BackgroundFlow.definition.json](templates/BackgroundFlow.definition.json) (Dataverse trigger) |
 | Moving long-running work out of the app | [references/jobs.md](references/jobs.md) |
 
 ## No standard yet
@@ -66,6 +72,6 @@ Our team has not decided these. Say so, follow Microsoft's power-automate skills
 | Microsoft's power-automate skill says | Our rule |
 |---|---|
 | A flow a canvas app calls uses a Power Apps trigger and a `Response` action of `kind: "PowerApp"`; the example returns `statusCode: 200` with a body of the caller's choosing (`skills/build-flow/SKILL.md` 7c) | We build that way, and the body always carries `error_message`. Failures are answered with the extractor's error information, not left as a failed run (`references/error-handling.md`) |
-| A child flow uses a manual trigger (`kind: "Button"`, `skills/build-flow/SKILL.md` 7c) | The extractor child flow keeps its Power Apps (V2) trigger, which works with `Run a Child Flow` (found in our builds; Microsoft Learn *Create child flows* now says a child flow must use *Manually trigger a flow*, while the 2019 release notes also listed the Power Apps trigger). If a new environment rejects it, use a manual trigger with the same two text inputs and say so (`references/extractor-flow.md`) |
+| A child flow uses a manual trigger (`kind: "Button"`, `skills/build-flow/SKILL.md` 7c) | The extractor child flow keeps its Power Apps (V2) trigger, which works with `Run a Child Flow` (checked 2026-12 in a solution: the Power Apps (V2) child ran 3 of 3, and a manual-trigger copy 3 of 3, both returning the same `errorinformation`; Microsoft Learn *Create child flows* says a child flow must use *Manually trigger a flow*). If a new environment rejects it, use a manual trigger with the same two text inputs and say so (`references/extractor-flow.md`) |
 
 No other difference has been verified yet. Microsoft's connection rules (`Embedded` source, never `Invoker`, in `skills/build-flow/SKILL.md` and `references/connection-patterns.md`) apply unchanged.

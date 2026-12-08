@@ -181,6 +181,8 @@ Bad: ignoring the `.Run` result.
 
 Dates passed to a flow use `Text(<date>, fxAppDefaults.DateFormat.FlowFormat)`.
 
+Required inputs go in order; optional inputs go in one record at the end, keyed by the input's key: `.Run(<title>, {text_1: <description>})` (`pp-flows` → `references/canvas-contract.md`, *Optional inputs go in a record*).
+
 ---
 
 ## Notifications

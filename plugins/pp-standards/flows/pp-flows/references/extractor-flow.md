@@ -33,7 +33,7 @@ In a flow definition, `Run a Child Flow - Error - <Stage>` is a `Workflow` actio
 ```
 
 ### How it is built
-Trigger: Power Apps (V2) with the two text inputs above. Microsoft's `build-flow` describes child flows with a manual trigger; ours keeps the Power Apps (V2) trigger, which works with `Run a Child Flow` (found in our builds; Microsoft Learn *Create child flows* now says a child flow must use *Manually trigger a flow*, while the 2019 release notes also listed the Power Apps trigger) (*Where we differ* in `SKILL.md`). Don't change it.
+Trigger: Power Apps (V2) with the two text inputs above. Microsoft's `build-flow` describes child flows with a manual trigger; ours keeps the Power Apps (V2) trigger, which works with `Run a Child Flow` (checked 2026-12: 3 of 3; a manual-trigger copy also worked 3 of 3; Microsoft Learn *Create child flows* says a child flow must use *Manually trigger a flow*) (*Where we differ* in `SKILL.md`). Don't change it.
 
 The extractor is the one flow that doesn't follow our frame or variable naming in full: it has no stage scopes or error scopes of its own, because it is the error handler. The steps:
 
@@ -62,4 +62,4 @@ Good: `[{"Key":"ErrorMessage","ValuePaths":["outputs/body/error/message","messag
 Bad: passing only `[{"Key":"RequestId", …}]`, so every row has no message.
 
 ### Building it in a new environment
-If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. One per environment, in the same solution as the flows that call it. Microsoft Learn's known issue says to create parent and child flows directly in that solution: a flow added to a solution later may behave unexpectedly. After an import, test one `Run a Child Flow` call. Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). Then call it from one flow and check a forced failure returns `errorinformation` with a message.
+If the environment has no `{{ORG}}_Util_ExtractErrorInformation`, say so and ask before building it. One per environment, in the same solution as the flows that call it. Microsoft Learn's known issue says to create parent and child flows directly in that solution: a flow added to a solution later may behave unexpectedly. After an import, test one `Run a Child Flow` call. Build it from the definition template, named `{{ORG}}_Util_ExtractErrorInformation`, in the project's solution, with no connections (it uses none). With the flow MCP, create it as a `workflow` row in the solution (`${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md`, *Creating flows in a solution*); its `workflowid` is the `workflowReferenceName` callers use. Then call it from one flow and check a forced failure returns `errorinformation` with a message.

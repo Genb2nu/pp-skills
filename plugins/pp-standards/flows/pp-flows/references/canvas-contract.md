@@ -16,6 +16,15 @@ Good: renaming nothing, adding nothing the splash does not read.
 
 Bad: returning `user_roles` as a list of records, or renaming it `roles`.
 
+### Optional inputs go in a record, by their key
+With the Power Apps (V2) trigger, the app passes required inputs in order and every optional input in one record at the end, keyed by the input's key (`text_1`, `number_2` …), not its title: `{{ORG}}_{{APP}}_Requests_SubmitRequest.Run(<title>, {text_1: <description>})`. Passing an optional input in order fails to compile ("Invalid argument type (Text). Expecting a Record value instead"). When you add an input, say whether it is required: that decides how every caller passes it.
+
+Good: `.Run(HS_txt_Title.Text, {text_1: HS_txt_Description.Text})` for a flow whose second input is optional.
+
+Bad: `.Run(HS_txt_Title.Text, HS_txt_Description.Text)` for the same flow.
+
+(Found in our builds, 2026-12: the record form compiled and ran 6 of 6 calls.)
+
 ### Dates arrive as text in the flow format
 The app sends dates with `Text(<date>, fxAppDefaults.DateFormat.FlowFormat)`, which is `yyyy-mm-dd`. Declare a date input as text and read it as that format. A locale-formatted date breaks the flow.
 

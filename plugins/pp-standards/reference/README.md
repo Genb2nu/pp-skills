@@ -24,4 +24,5 @@ Skills write the path as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, and nam
 |---|---|
 | `README.md` | This index and the rule above |
 | `limits/canvas.md` | Canvas limits we've hit that Microsoft's skills don't state: what only the user can do, and what to design around. Each entry has its source |
+| `limits/flows.md` | Flow limits we've hit that Microsoft's skills and tools don't state: creating flows in a solution, testing a flow a canvas app calls, checking connections, the extractor being off |
 | `icons.md` | Which icon set to use, how to find an icon by meaning, what to ask when the icon is only a picture, what to do when none fits |
