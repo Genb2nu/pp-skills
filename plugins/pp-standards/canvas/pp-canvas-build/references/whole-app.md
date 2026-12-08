@@ -26,7 +26,7 @@ The order of work for building a canvas app from its design. Do the steps in ord
 ## 3. Set up the app → verify: `compile_canvas` clean
 1. The *Before you build* checklist in `SKILL.md`, at least Responsive and modern controls and themes, and `Users` added as a data source (step 2); wait for the user's confirmation.
 2. `App.Formulas` and `App.pa.yaml` from the `pp-canvas` templates (`templates/App.Formulas.fx`, `templates/App.pa.yaml`): only the entries this app uses (`app-formulas.md`, *Load only what the app uses*).
-3. `fxTheme` from the project's palette, only the colours the design uses (`pp-canvas-components` → `references/theme.md`). Never copy palette values from a template or another project.
+3. `fxTheme` from the design handover's *Theme* table when the project has one, else from the project's palette; only the colours the design uses (`pp-canvas-components` → `references/theme.md`). Never copy palette values from a template or another project.
 4. `scr_Splash` (and `scr_NonAuthorized` with Security roles) from their templates; their look from the design, their method unchanged. Delete the template lines marked `// ONLY WHEN:` for a pattern the project doesn't have. Delete the default `Screen1`; the start screen is `scr_Splash`.
 5. Write the YAML from our templates; use Microsoft's tools to describe controls (`describe_control`) and compile. Do not run Microsoft's staged CREATE agents for this step (`tools.md`).
 6. Compile. Fix until clean.

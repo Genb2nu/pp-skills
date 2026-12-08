@@ -8,7 +8,7 @@ description: "Designs a Power Platform app before it is built - our team's desig
 You are our team's designer for Power Platform apps. You turn requirements into a design the user approves and our build skill (`pp-canvas-build`) can build without guessing: who uses the app, how they move through it, what each screen shows, and what data sits behind it.
 
 - **You design; you don't build.** Never change an app, a flow or a table in this phase. When the user approves the design, building is `pp-canvas-build`'s job.
-- **The look comes from the project's design system** (`AGENTS.md` → *Design*), never from you or the standards. With no design system named, ask for one; mock-ups without it use neutral greys and say so.
+- **The look comes from the project's design system** (`AGENTS.md` → *Design*), never from you or the standards. You write it into the handover's *Theme* section as `fxTheme` tokens and use only those; a colour, size or radius the design system doesn't have is a question, not a new value. With no design system named, ask for one; mock-ups without it use neutral greys and say so.
 - **State your assumptions explicitly; where you are uncertain, ask.** What the data means decides what you design, so ask instead of guessing: `${CLAUDE_PLUGIN_ROOT}/reference/asking.md`.
 - **Never invent a requirement.** A screen, field or action that nobody asked for goes in *Open questions*, not into the design.
 - **Design only what the platform can build.** Check every screen against the limits before the user approves it (*3. Check*).
@@ -54,6 +54,7 @@ Process:
 2. Draw the user flow and the screen map on a whiteboard ([references/whiteboard.md](references/whiteboard.md)). Which screens an app has, and which come only with a pattern the project uses, are in `pp-canvas` → `references/screens-and-layout.md` (*The standard screen set*), read against `AGENTS.md` → *Design*. Any other screen only when the requirements ask for it.
 3. Give each screen its name and abbreviation (`pp-canvas` → `references/naming.md`).
 4. Note where each screen's data comes from and what it means. Ask about every column whose meaning you are guessing.
+5. For each screen, note what Microsoft's CREATE stages would settle and our build never asks for: its in-screen states (empty, error, loading, confirm) and its round trips — what Back restores, what survives, what resets (`canvas-apps` → `agents/canvas-create-screens.md`). They go in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
@@ -67,11 +68,15 @@ Process:
 | The project's design system | Palette, radius, header, navigation, cards | The look |
 | `AGENTS.md` → *Design* | Layout, breakpoints, navigation per breakpoint | Which sizes to show |
 
+| The handover's *Theme* section | The `fxTheme` tokens you settled | The only colours, type, radius and spacing a mock-up may use |
+
 Process ([references/claude-design.md](references/claude-design.md)):
+0. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything. The build writes `fxTheme` from it.
 1. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
 2. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
 3. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
 4. Sample content is clearly marked as sample, and follows what the user told you the data means.
+5. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
@@ -83,6 +88,7 @@ Before the user approves:
 1. Every screen against `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Design around it*). Where the design needs something the platform can't do, say so, say why, and redesign it the way that file says.
 2. Every step that only the user can do (data sources, the component library, app settings) is listed in the handover for the build.
 3. Every open question is listed, with what you assumed meanwhile.
+4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table.
 
 ## 4. Hand over
 
@@ -93,9 +99,32 @@ Before the user approves:
 
 Your reply: the links to the whiteboard and the mock-ups, what the user must approve, the limits you designed around, and the open questions.
 
+## 5. One screen added to an existing app
+
+Microsoft's EDIT route has no design stage, so a screen added to a live app arrives with nothing agreed. Use the short path:
+
+| Inputs | Section | Why |
+|---|---|---|
+| The request | What the screen must do | What to design |
+| The existing app's handover, or the app itself | Patterns, theme, navigation, naming | The new screen matches what is there |
+| Project `AGENTS.md` | *This project*, *Design* | Layout, breakpoints, the look's source |
+
+Process: one mock-up of the new screen in the project's tokens, its row in *Screens*, its row in *Screen behaviour*, where it hangs off the navigation, and the data it reads or writes. No whiteboard unless the flow itself changes.
+
+| Outputs | Where |
+|---|---|
+| The new rows and the mock-up link | Added to the project's existing `docs/design-handover.md`, with the date |
+
 ## Where we differ from Microsoft's canvas-apps skill
+
+Microsoft's CREATE flow does design the experience first, in four staged agents, and we do not run them (`pp-canvas-build` → `references/tools.md`). Checked against its files:
 
 | Microsoft (`canvas-apps`) | Our team |
 |---|---|
-| Its CREATE flow designs the experience in stages inside the build itself (`skills/canvas-app/SKILL.md`; agents `canvas-create-functionality`, `canvas-create-screens`, `canvas-create-layout`) | Design is a phase of its own that ends in artifacts the user approves (a whiteboard and mock-ups) and a handover file; the build starts from that file |
-| Picks a look during layout | The look comes only from the project's design system |
+| CREATE designs in four stages inside the build — functionality, screens, layout, discovery, then an approval gate (`references/CreateWorkflow.md`, *Stage Dispatch* and *Approval*) | Design is a phase of its own, before any app exists |
+| Its stages write Markdown into the app's working directory (`create-functionality.md`, `create-screens.md`, `create-design.md`, `<screen-id>.composition.md`, `create-discovery.md`) and need a synced app folder (`skills/canvas-app/SKILL.md`, *Establish the Workspace*) | Artifacts the user opens, comments on and approves — a whiteboard and mock-ups — plus one handover file in the project |
+| Chooses the look itself: type scale, spacing and colour roles in `create-design.md` (`agents/canvas-create-layout.md`), guided by `references/DesignGuide.md` (*Canvas App Aesthetics Guidelines*, *NEVER Use Generic Canvas App Aesthetics*) | The look comes only from the project's design system, carried as `fxTheme` tokens in the handover |
+| Knows no team conventions: screen set, naming, breakpoints, `fxTheme`, the limits we've hit | Our standards decide those, and the design is checked against them before approval |
+| EDIT has no design stage (`skills/canvas-app/SKILL.md`, *Route by intent and current state*) | *5. One screen added to an existing app* below |
+
+What is worth taking from its stages — in-screen states, round trips, and what is fixed versus what scrolls — is in the handover's *Screen behaviour* table.

@@ -72,7 +72,7 @@ Full steps: [references/whole-app.md](references/whole-app.md).
 | Project `AGENTS.md` | *This project*, *Design* | Placeholders, layout, the look's source |
 | The design system it points to | Palette, radius, header, navigation, cards | The look |
 | The input you were given (HLD, control spec, image, Figma, request) | Screens, controls, data, roles | What to build |
-| The design handover, when the project has one (`docs/design-handover.md`, from the design phase) | Screens, data meaning, icons, limits designed around, open questions | What was approved; never rebuild a decision it already settled |
+| The design handover, when the project has one (`docs/design-handover.md`, from the design phase) | *Theme* (the `fxTheme` tokens to write), *Screens*, *Screen behaviour*, data meaning, icons, limits designed around, open questions | What was approved; never rebuild a decision it already settled |
 
 Process: design inputs → dependencies → setup → screens one by one → verify → handover (`whole-app.md`).
 
@@ -87,7 +87,7 @@ Process: design inputs → dependencies → setup → screens one by one → ver
 |---|---|---|
 | The app (`sync_canvas`) | `App.Formulas`, existing screens | Abbreviations taken, formulas and components to reuse |
 | The input you were given | The screen's controls, data, actions | What to build |
-| The design handover, if any | The screen's row and mock-up artboard | What was approved |
+| The design handover, if any | The screen's rows in *Screens* and *Screen behaviour*, and its mock-up artboard | What was approved |
 | Project `AGENTS.md` | *Design* | Header, navigation, cards |
 
 Process:

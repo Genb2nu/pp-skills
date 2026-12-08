@@ -16,11 +16,29 @@
 - Mock-ups (Claude Design):
 - Design system:
 
+## Theme
+<!-- The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
+     Group and token names: `pp-canvas-components` -> `references/theme.md`. Use the project's own names; its example vocabulary only when the project has no design system.
+     A colour, size or radius the design system doesn't have is a question for the user, not a new value. -->
+| `fxTheme` group | From the design system (name -> value) |
+|---|---|
+| Colors | |
+| Typography | |
+| BorderRadius | |
+| Spacing | |
+| Other | |
+
 ## Screens
 | Screen | Abbreviation | Purpose | Mock-up artboard | Data it reads / writes | Actions |
 |---|---|---|---|---|---|
 | `scr_Splash` | SS | Start-up and routing | | | |
 | | | | | | |
+
+## Screen behaviour
+<!-- One row per screen. The same ground Microsoft's CREATE stages cover (`canvas-apps` -> `references/CreateWorkflow.md`, Stage Dispatch; agents `canvas-create-screens`, `canvas-create-layout`), recorded here because our build does not run those stages. -->
+| Screen | In-screen states (empty, error, loading, confirm) | Round trip: what Back restores, what survives, what resets | Fixed vs scrolls | At phone width |
+|---|---|---|---|---|
+| | | | | |
 
 ## Navigation
 <!-- From the screen map: where each screen goes and on which action. -->

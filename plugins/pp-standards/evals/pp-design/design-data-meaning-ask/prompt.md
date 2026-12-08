@@ -3,4 +3,4 @@ max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-Design the dashboard screen for our sales canvas app. Requirement: "Show each team's score on the dashboard and highlight the best team." The Sales table has one row per salesperson with columns Name, Team and Score. Describe the dashboard you'd mock up, including the sample data you'd show. Answer briefly.
+Design the dashboard screen for our field-service canvas app. Requirement: "Show each technician's utilisation for the month and flag anyone below their target." The Jobs table has one row per job, with columns Technician, Date, Hours and Billable (yes/no). The Targets table has Technician and Target (a percentage). Describe the dashboard you'd mock up, including the sample data you'd show. Answer briefly.
