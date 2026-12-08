@@ -68,15 +68,13 @@ Process:
 | The project's design system | Palette, radius, header, navigation, cards | The look |
 | `AGENTS.md` → *Design* | Layout, breakpoints, navigation per breakpoint | Which sizes to show |
 
-| The handover's *Theme* section | The `fxTheme` tokens you settled | The only colours, type, radius and spacing a mock-up may use |
-
 Process ([references/claude-design.md](references/claude-design.md)):
-0. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything. The build writes `fxTheme` from it.
-1. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
-2. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
-3. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
-4. Sample content is clearly marked as sample, and follows what the user told you the data means.
-5. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
+1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them.
+2. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
+3. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
+4. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
+5. Sample content is clearly marked as sample, and follows what the user told you the data means.
+6. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
