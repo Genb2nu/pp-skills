@@ -1,6 +1,6 @@
 # 0014 — Skills in area folders; one shared reference folder
 
-**Status:** agreed (5 Dec 2026). Amends 0010 (where limitations live, "skills/<name>" layout) and 0004 (where a reference file goes).
+**Status:** agreed (5 Dec 2026); the move test and the `theme.md` home restated 8 Dec 2026 (task `pp-design-dedupe`). Amends 0010 (where limitations live, "skills/<name>" layout) and 0004 (where a reference file goes).
 
 ## Decision
 - **Still one plugin, `plugins/pp-standards/`.** Nothing new beside it. Only this folder ships on install, so decisions, test reports and repo tools stay out of every install; a second plugin, if one ever earns it, goes beside it without moving anything.
@@ -15,10 +15,10 @@
   | one skill | that skill's `references/` |
   | several skills of one area | that area's `reference/` (for example `canvas/reference/`) |
   | skills from different areas | the plugin's top `reference/` |
-  A file moves up only when a second skill actually links it, as part of the change that adds that second user. Files in a `reference/` folder never link to a skill or load a skill's file; they may name the standards skill that holds a related rule.
+  A file moves up only when a second skill's own rules need what is inside it, as part of the change that adds that second user. A skill that only names the file as the home of a vocabulary, so a reader knows where to look, is not a second user. Files in a `reference/` folder never link to a skill or load a skill's file; they may name the standards skill that holds a related rule.
 - **Links to a shared file** are written as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, with the section to read; never as a Markdown link target. A rule the agent must always apply stays in `SKILL.md`; the shared file holds the detail.
 - `evals/` and `hooks/` stay at the plugin root; eval cases stay keyed by skill name.
-- **First shared files:** `reference/limits/canvas.md` (was `pp-canvas-build/references/limitations.md`; build, adopt and design use it) and `reference/icons.md` (choosing an icon, split from `pp-canvas-visuals` → *SVG icons*; visuals and design use it). The Fluent conversion script stays in `pp-canvas-visuals`: it prints app code, and only that skill uses it. `theme.md` stays in `pp-canvas-components`.
+- **First shared files:** `reference/limits/canvas.md` (was `pp-canvas-build/references/limitations.md`; build, adopt and design use it) and `reference/icons.md` (choosing an icon, split from `pp-canvas-visuals` → *SVG icons*; visuals and design use it). The Fluent conversion script stays in `pp-canvas-visuals`: it prints app code, and only that skill uses it. `theme.md` stays in `pp-canvas-components` (reaffirmed 8 Dec 2026): it is 374 lines of canvas rules — one `fxTheme` per app, px to pt, how a component receives the theme — with the token vocabulary inside them, and the top `reference/` never holds a skill's rules. `pp-design` names it so the handover uses the right token names; the handover template's own table shape (the `fxTheme` groups) is pp-design's fact, not a restated theme rule.
 
 ## Why
 - The flat `skills/` list was mostly canvas and would only get longer as flows, Dataverse and the phase skills grow.

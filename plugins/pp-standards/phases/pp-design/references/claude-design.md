@@ -24,11 +24,11 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 
 Only what a canvas app can build, so the user doesn't approve something the build can't deliver:
 - Modern controls laid out in auto-layout containers: rows and columns, not free placement (`pp-canvas` → *Screens and layout*).
-- A repeated row (a list or card in a gallery) is drawn from plain controls, never as a component placed in the row: components can't go inside a gallery (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`, *Design around it*).
+- A repeated row (a list or card in a gallery) follows `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Design around it*) and `pp-canvas-components` → `references/using-a-component.md` (*Deciding to build one*): check them before you draw the row.
 - Charts, badges, progress rings and gauges are custom visuals; label them so the build knows (`pp-canvas-visuals`).
-- Icons from the project's icon set (`${CLAUDE_PLUGIN_ROOT}/reference/icons.md`). Each icon is labelled with its icon name.
+- Icons chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md`. Each icon is labelled with its icon name.
 - Colours, radius and spacing from the design system's tokens. A colour the design system doesn't have is a question, not a new colour.
-- Sample content that matches what the user said the data means, marked as sample.
+- Sample content that matches what the user said the data means, marked as sample (`${CLAUDE_PLUGIN_ROOT}/reference/asking.md`).
 
 ## When there is no Claude Design
 

@@ -12,7 +12,7 @@ A file lives in the lowest folder that contains every skill that uses it:
 | Several skills of one area (for example only canvas skills) | that area's `reference/` (for example `canvas/reference/`) |
 | Skills from different areas (a product skill and a phase skill, or two products) | this folder |
 
-A file moves up only when a second skill actually links it. Files here never link to a skill or load a skill's file: skills point here, never the other way round. A file may name the standards skill that holds a related rule (for example "`pp-canvas-components`, *Consuming a component*"), so the reader knows where that rule lives.
+A file moves up only when a second skill's own rules need what is inside it; naming the file as the home of a vocabulary is not enough. Files here never link to a skill or load a skill's file: skills point here, never the other way round. A file may name the standards skill that holds a related rule (for example "`pp-canvas-components`, *Consuming a component*"), so the reader knows where that rule lives.
 
 ## How a skill links here
 
@@ -25,3 +25,4 @@ Skills write the path as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, and nam
 | `README.md` | This index and the rule above |
 | `limits/canvas.md` | Canvas limits we've hit that Microsoft's skills don't state: what only the user can do, and what to design around. Each entry has its source |
 | `icons.md` | Which icon set to use, how to find an icon by meaning, what to ask when the icon is only a picture, what to do when none fits |
+| `asking.md` | Saying your assumptions, and asking when what the data means decides what gets built |

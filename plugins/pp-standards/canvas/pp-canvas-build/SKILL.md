@@ -26,7 +26,7 @@ Go through this with the user. You cannot do these yourself through the canvas t
 - [ ] For a component in a component library: the library app exists and is open in Studio with co-authoring on.
 
 - [ ] For a change to an app with team-library instances: a sandbox copy of the app to validate in (`references/studio-driver.md`).
-- [ ] State your assumptions explicitly; where you are uncertain, ask before building. This matters most where a request depends on what the data means (which column holds a value, whether a code is per row or per group). Test data follows the user's answer, or real data; never data shaped to fit your own guess, because such data will pass a wrong build.
+- [ ] State your assumptions explicitly; where you are uncertain, ask before building. What the data means decides what you build, and test data follows the user's answer, never your guess: `${CLAUDE_PLUGIN_ROOT}/reference/asking.md`.
 
 Ask only for the items the task needs. Anything still missing is listed in your reply.
 

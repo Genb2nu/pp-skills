@@ -16,7 +16,7 @@ Draw these as separate areas of one board, left to right:
 |---|---|---|
 | Users and roles | Each kind of user, what they do in the app, the role that lets them | The requirements; `AGENTS.md` → *Design* → Security roles |
 | User flow | The main tasks as steps, start to finish, with the decision points (approve or reject, found or not found) | The requirements |
-| Screen map | Every screen as a box with its name and abbreviation, arrows for navigation, the start screen first (`scr_Splash`), then `scr_Home`; `scr_NonAuthorized` only with Security roles and `scr_Maintenance` only with the Maintenance screen | `pp-canvas` (*Every app has*, *When the project has…*); naming from `pp-canvas` → `references/naming.md` |
+| Screen map | Every screen as a box with its name and abbreviation, arrows for navigation, the start screen first. Which screens the app has, and which come only with a pattern, are in `pp-canvas` → `references/screens-and-layout.md` (*The standard screen set*) | That section, read against `AGENTS.md` → *Design*; naming from `pp-canvas` → `references/naming.md` |
 | Data | The tables each screen reads or writes, and how they relate | Existing tables, or the requirements |
 
 Mark anything you assumed with a sticky note in a different colour ("Assumed: one approver per request. Confirm?"), so the user sees what to answer.
