@@ -85,6 +85,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - An edit form is inputs inside a card container, with `fnValidate<Thing>` / `fnSave<Thing>`, not the `Form` control.
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) and the controls inside them, placed as the last screen children, and on the direct children of a gallery template: one auto-layout row shell and the transparent row button, both at `X: 0`, `Y: 0` and sized to the template; everything else in the row goes inside the shell.
 - A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
+- A card with a drop shadow or a border keeps room for it on every side: its direct parent pads all four sides (a zero-padding wrapper clips it too), and a card that is a component's root is inset inside the component. Check by zooming in at Phone size.
 - Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
 - The modal instance is sized from its wrapper by name (`Width: =<Abbr>_con_<Name>Modal.Width`), never `Parent.Width`.
 - Confirmations use an in-app themed modal (the library `cmp_Modal` when the project uses the library, otherwise the project's own modal), never `Confirm()`.

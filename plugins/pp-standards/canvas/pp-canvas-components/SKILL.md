@@ -44,6 +44,7 @@ When editing an existing app, keep its existing names and component versions unl
 - Every component and every custom property has a real Description (units, blank/0 meaning).
 - `AllowCustomization` is set per requirement, on library components only; app components leave it out.
 - `ComponentHeight` output whenever height depends on content; it and any "has data" output come from `CountRows` of the input, never a gallery's `AllItems` (Microsoft's `references/CreateGalleryLayout.md`).
+- A root card with a drop shadow or a border is inset inside the component on all four sides (a spacing token), and `ComponentHeight` adds that room: the component's bounds clip the shadow otherwise (`references/building-a-component.md`).
 - Fixed sizes inside a component (icon size, button width, tap area) derive from `Self.AppTheme` tokens, never literals.
 - Events carry parameters when one event serves many items; actions (`Close`, `Clear`, `Focus`) for what the host triggers.
 - Inputs that re-initialise internal state set `RaiseOnReset`; `OnReset` re-initialises from inputs.

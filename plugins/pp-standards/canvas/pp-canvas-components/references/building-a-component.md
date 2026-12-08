@@ -327,6 +327,31 @@ The consumer then sets `Height: =Self.ComponentHeight` on the instance. A compon
 
 In a horizontal container whose height feeds `ComponentHeight`, children use `AlignInContainer.Start` or `Center`, never `Stretch`. In a vertical container the cross axis is the width, so `Stretch` is fine (`pp-canvas` → `references/screens-and-layout.md`, *Containers, not coordinates*).
 
+### A card component with a shadow or a border insets the card inside its own bounds
+The component's bounds clip what is drawn outside them, so a root card at `X: 0`, `Y: 0`, `Width: =Parent.Width` loses its shadow (and its border's outer pixel) on every side the bounds touch. When the card has a `DropShadow` other than `None`, or a visible border, leave room for it on all four sides, from a spacing token, and count it in `ComponentHeight`. The host then lines the instance up by its bounds as usual (`pp-canvas` → `references/screens-and-layout.md`, *A card with a shadow or a border keeps room for it on every side*).
+
+Good:
+```yaml
+ComponentHeight: =conv_PersonCardContent.Height + 2 * Self.AppTheme.Spacing.S
+- conv_PersonCardContent:
+    Properties:
+      DropShadow: =DropShadow.Regular
+      X: =cmp_PersonCard.AppTheme.Spacing.S
+      Y: =cmp_PersonCard.AppTheme.Spacing.S
+      Width: =Parent.Width - 2 * cmp_PersonCard.AppTheme.Spacing.S
+```
+
+Bad:
+```yaml
+ComponentHeight: =conv_PersonCardContent.Height
+- conv_PersonCardContent:
+    Properties:
+      DropShadow: =DropShadow.Regular   # cut off on every side the component's bounds touch
+      X: =0
+      Y: =0
+      Width: =Parent.Width
+```
+
 ### Compute `ComponentHeight` and "has data" outputs from the input, never from a gallery
 Microsoft's skill forbids driving a height or an empty state from a gallery's `AllItems` / `AllItemsCount` (`references/CreateGalleryLayout.md`, `QACHK-HIDDEN-BOUNDED-LIST`; `references/LayoutGuide.md`). Inside a component, count the input table: `CountRows(Self.Items)` or `CountRows(Filter(Self.Items, …))`.
 
