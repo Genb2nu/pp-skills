@@ -177,7 +177,7 @@ ComponentDefinitions:
             LayoutGap: =Coalesce(cmp_Component.ComponentStyle.Gap, cmp_Component.AppTheme.Spacing.S)
             Fill: =Coalesce(cmp_Component.ComponentStyle.Fill, cmp_Component.AppTheme.Colors.Neutral00)
             BorderColor: =Coalesce(cmp_Component.ComponentStyle.BorderColor, cmp_Component.AppTheme.Colors.Neutral40)
-            BorderThickness: =cmp_Component.AppTheme.Other.BorderWidth   # DESIGN: border width token, or 0 with a shadow when the design's cards use one
+            BorderThickness: =cmp_Component.AppTheme.Other.BorderWidth   # DESIGN: border width token, or 0 with a shadow when the design's cards use one; with a shadow, inset this card (X, Y, Width) and add the room to ComponentHeight (building-a-component.md)
             PaddingTop: =Coalesce(cmp_Component.ComponentStyle.Padding.Top, cmp_Component.AppTheme.Spacing.L)
             PaddingLeft: =Coalesce(cmp_Component.ComponentStyle.Padding.Left, If(cmp_Component.IsMobileLayout, cmp_Component.AppTheme.Spacing.L, cmp_Component.AppTheme.Spacing.'2XL'))
             PaddingBottom: =Coalesce(cmp_Component.ComponentStyle.Padding.Bottom, cmp_Component.AppTheme.Spacing.L)

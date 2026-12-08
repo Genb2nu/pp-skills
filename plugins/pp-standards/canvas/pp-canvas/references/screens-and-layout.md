@@ -4,7 +4,7 @@
 - The standard screen set
 - Persona switching for testing
 - The splash screen bootstrap
-- Containers, not coordinates
+- Containers, not coordinates (room for shadows and borders)
 - Modals
 - Loading state
 - Navigation (unsaved work, tappable gallery rows)
@@ -176,6 +176,45 @@ scr_Thing
 - An edit form is one input per field inside a card container, validated with `fnValidate<Thing>` and saved with `fnSave<Thing>` (`error-handling.md`), not the `Form` control.
 
 Why: absolute coordinates do not reflow, and every responsive rule depends on containers.
+
+### A card with a shadow or a border keeps room for it on every side
+A container (and a component's own bounds) clips whatever its children draw outside it. A drop shadow is drawn outside the card, so a card that touches its parent's edge loses the shadow on that side; a card that fills its parent exactly has no shadow at all. A border at the parent's edge is half cut off and looks faint. Often only the bottom shows (where the parent happens to be taller), and the gap is easy to miss until you zoom in on a phone.
+
+How far a shadow reaches, in the app's own pixels: `DropShadow.Semilight` about 4 to the sides and 6 below; `DropShadow.Regular` about 8 to the sides and 12 below. A room of 8 on every side showed both in full.
+
+So, for every control with a `DropShadow` other than `None`, or a visible border:
+- The direct parent has padding on **all four sides**, at least 8 (from `fxTheme.Spacing`: with the standard scale, `Spacing.S` in a Phone-layout app, `Spacing.L` in a Tablet-layout app). For a heavier shadow, measure it. A zero-padding wrapper (a vertical container that only stacks cards) counts, because it is the parent that clips; padding further up doesn't help.
+- The card is never placed at `X: =0` / `Y: =0` with `Width: =Parent.Width` in a parent with no padding.
+- Inside a component whose root container is the card, inset the card in the component: `X` and `Y` are the room, `Width: =Parent.Width - 2 * <room>`, and the component's height adds `2 * <room>` (`pp-canvas-components` → `references/building-a-component.md`).
+- Check it: open the screen at Phone size and zoom in on each card's corners. The shadow (or border) shows on all four sides.
+
+Good:
+```yaml
+- RD_conv_Details:                     # only stacks cards, but still pads every side for their shadow
+    Properties:
+      PaddingTop: =fxTheme.Spacing.S
+      PaddingBottom: =fxTheme.Spacing.S
+      PaddingLeft: =fxTheme.Spacing.S
+      PaddingRight: =fxTheme.Spacing.S
+    Children:
+      - RD_conv_PersonCard:
+          Properties:
+            DropShadow: =DropShadow.Regular
+```
+
+Bad:
+```yaml
+- RD_conv_Details:                     # no padding: the cards' shadows are cut off on the top, left and right
+    Children:
+      - RD_conv_PersonCard:
+          Properties:
+            DropShadow: =DropShadow.Regular
+            X: =0
+            Y: =0
+            Width: =Parent.Width
+```
+
+The spacing step is the project's (the design's shadow and spacing scale); the rule is that the room exists on every side.
 
 ### Navigation that moves with the breakpoint: one component, two instances, toggled by `fxIsMobileLayout`
 When the design puts navigation in different places per breakpoint (for example a bottom tab bar on phone and a side rail on tablet), build the navigation once as a component and place two instances, each shown on its own breakpoint:
