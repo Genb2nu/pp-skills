@@ -2,7 +2,7 @@
 
 Pattern: only when the project's `AGENTS.md` → *Design* → Security roles is yes. The rule *Every role of the app can write the error log and read the config* (below) applies to every app, roles or not.
 
-The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to assign roles is Microsoft's `dv-security`; how to create a role and set its privileges is on Microsoft Learn (*Create or edit a security role*).
+The canvas app learns the user's roles at start-up: the splash calls the roles flow `{{ORG}}_Util_GetSecurityRolesforUser`, which returns each security role the user has by name, and the app compares those names with `fxAppDefaults.Roles` to set one flag per role (`pp-canvas` → `references/app-formulas.md`, *fxUser and role flags*; `references/screens-and-layout.md`, *The splash screen bootstrap*). How to assign roles is Microsoft's `dv-security`; what a role and its privileges mean is on Microsoft Learn (*Create or edit a security role*); how we create one with the SDK, PAC and the one Web API call they lack is in `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md`, *Creating security roles*.
 
 ### Role names are copied exactly into the app; a rename changes both sides
 The app holds each role's name in `fxAppDefaults.Roles` exactly as in Dataverse, and compares it as text. Renaming a role in Dataverse is a change to every app that reads it, made together.
@@ -19,7 +19,7 @@ The splash sends a user with none of the app's roles to `scr_NonAuthorized`. Eve
 Bad: relying on a general role (for example the environment's basic role) to let people in; the app does not know it and shows them no access.
 
 ### Every role of the app can write the error log and read the config
-Whatever else a role allows, every role the app checks can create and read their own rows in `{{APP}}_Errors` (User-level Read: creating a row you own needs Read too) with Append (a log row sets the User lookup), Append To on `Users`, and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this from whatever role its users hold: say which role grants it, or ask.
+Whatever else a role allows, every role the app checks can create and read their own rows in `{{APP}}_Errors` (User-level Read: creating a row you own needs Read too) with Append (a log row sets the User lookup), Append To on `Users` at Organization level (Dataverse refuses User level for it), and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this from whatever role its users hold: say which role grants it, or ask.
 
 Why: the app writes its log rows, reads its config row and finds the signed-in user with the user's own Dataverse access (Microsoft Learn: [Share a canvas app — Manage table permissions for Dataverse](https://learn.microsoft.com/power-apps/maker/canvas-apps/share-app#manage-table-permissions-for-dataverse)). A role that cannot do so breaks the splash or loses the error record, and the failed log is itself a failure nobody can see.
 

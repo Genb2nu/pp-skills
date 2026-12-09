@@ -36,12 +36,13 @@ When editing an existing flow, keep its existing names and patterns unless asked
 - **MUST** A flow nobody waits on (Dataverse or Recurrence trigger): `Compose - Flow ID` first; on errors, a job flow sets its job row to Failed, then one `{{APP}}_Errors` row per entry (Source Type = the `Cloud Flow` option value, Location = `Compose - Flow ID`), then `Terminate - Failed`.
 
 ### Building and testing with Microsoft's tools — `${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md`
-- **MUST** Create every flow inside the project's solution, the extractor too: a child flow call works only between flows in a solution. The flow MCP's `create_flow` can't choose a solution; create the flow as a Dataverse `workflow` row in the solution instead (*Creating flows in a solution*).
+- **MUST** Create every flow inside the project's solution, the extractor too: a child flow call works only between flows in a solution. The flow MCP's `create_flow` can't choose a solution; create the flow as a Dataverse `workflow` row with Microsoft's Python SDK, add it to the solution with PAC and turn it on (*Creating flows in a solution*). Never through the Dataverse MCP server (`pp-dataverse` → *Building with Microsoft's tools*).
+- A flow started by a Dataverse row can run minutes later: wait up to 15 minutes, checking the run history, before calling a test failed (*Testing a flow a Dataverse row starts*).
 - Test a flow a canvas app calls as a child flow of a manual-trigger test flow: the MCP's `run_flow` can't pass inputs to a Power Apps (V2) trigger (*Testing a flow a canvas app calls*). Then test it once from the app.
 
 ### Calls from a canvas app — [references/canvas-contract.md](references/canvas-contract.md)
 - **MUST** Every flow a canvas app calls returns an `error_message` text output on every path.
-- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out.
+- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out. A query on `systemuserroles` misses roles given through a team: when the project gives roles through teams, read those too (`${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md`, *Reading a user's roles*).
 - Dates arrive from the app as text in the `fxAppDefaults.DateFormat.FlowFormat` format (`yyyy-mm-dd`), never as a locale-formatted date.
 
 ### Slow work — [references/jobs.md](references/jobs.md)

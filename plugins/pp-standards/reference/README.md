@@ -24,6 +24,6 @@ Skills write the path as code, `${CLAUDE_PLUGIN_ROOT}/reference/<file>`, and nam
 |---|---|
 | `README.md` | This index and the rule above |
 | `limits/canvas.md` | Canvas limits we've hit that Microsoft's skills don't state: what only the user can do, and what to design around. Each entry has its source |
-| `limits/flows.md` | Flow limits we've hit that Microsoft's skills and tools don't state: creating flows in a solution, testing a flow a canvas app calls, checking connections, the extractor being off |
-| `limits/dataverse.md` | Dataverse limits we've hit with Microsoft's dataverse tools: never the Dataverse MCP server (Copilot Credits), signing in, creating tables with the Python SDK, adding tables to the solution with PAC |
+| `limits/flows.md` | Flow limits we've hit that Microsoft's skills and tools don't state: creating flows in a solution (SDK and PAC), testing a flow a Dataverse row starts, testing a flow a canvas app calls, checking connections, the extractor being off, reading a user's roles (team roles) |
+| `limits/dataverse.md` | Dataverse limits we've hit with Microsoft's dataverse tools: never the Dataverse MCP server (Copilot Credits), signing in, creating tables with the Python SDK, adding tables to the solution with PAC, creating security roles, exporting the solution |
 | `icons.md` | Which icon set to use, how to find an icon by meaning, what to ask when the icon is only a picture, what to do when none fits |

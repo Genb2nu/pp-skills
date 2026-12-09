@@ -47,7 +47,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 - The no-access wording is never in the config table: `scr_NonAuthorized` (Security roles) reads no data source.
 
 ### Access (every app) — [references/security-roles.md](references/security-roles.md) (*Every role of the app can write the error log and read the config*)
-- **MUST** Whatever roles the app's users hold let them create and read their own rows in `{{APP}}_Errors` (User-level Read: creating a row you own needs Read too) with Append (a log row sets the User lookup), Append To on `Users`, and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this: say which role grants it, or ask.
+- **MUST** Whatever roles the app's users hold let them create and read their own rows in `{{APP}}_Errors` (User-level Read: creating a row you own needs Read too) with Append (a log row sets the User lookup), Append To on `Users` (Organization level: User level isn't allowed), and read `{{APP}}_Configs` and `Users`; Read on `{{APP}}_Configs` reaches the config row (Organization level, or make the table organisation-owned). An app with no roles of its own still needs this: say which role grants it, or ask. Creating a role and its privileges: `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md`, *Creating security roles*.
 
 ### Security roles (pattern: only when *Design* → Security roles is yes) — [references/security-roles.md](references/security-roles.md)
 - Role names are copied exactly into the app's `fxAppDefaults.Roles`; renaming a role means changing every app that reads it, in the same change.
