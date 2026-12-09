@@ -2,7 +2,12 @@
 
 <!-- {{APP}} is the project's real app name; substitute it. -->
 
-Designed: <date>. Approved by <who>, <when> — or "not yet approved", and what is waiting.
+Designed: <date>.
+
+**Approvals** — the screen map is approved before the mock-ups are drawn, so record them separately:
+- Screen map, roles and the step-1 questions: approved by <who>, <when> — or "not yet", and what is waiting.
+- Mock-ups and this handover: approved by <who>, <when> — or "not yet", and what is waiting.
+
 Later additions, one line each with their date:
 
 <!-- Written by the design phase (pp-design); read by the build (pp-canvas-build). Keep every section; write "none" rather than deleting one. -->
@@ -12,9 +17,10 @@ Later additions, one line each with their date:
 - Users and what each does:
 
 ## Roles
-| Role | Can see and do |
-|---|---|
-| | |
+<!-- A row per role. "Rows it may see" is record scope, not screens: who may see somebody else's record is a design decision the build cannot guess. -->
+| Role | Security role or app flag | Splash lands it on | Rows it may see | Can do |
+|---|---|---|---|---|
+| | | | | |
 
 ## Links
 - Whiteboard (flow, screen map, data):
@@ -28,7 +34,8 @@ Later additions, one line each with their date:
      regions top to bottom, the controls in each, the data, the actions. The two are missing independently. -->
 
 ## Theme
-<!-- The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
+<!-- Every size, spacing step and radius below is a Tablet base value times `fxDesignScale` (Patterns). Settle that row first or the whole table is at the wrong scale.
+     The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
      Group and token names: `pp-canvas-components` -> `references/theme.md`. Use the project's own names; its example vocabulary only when the project has no design system.
      Keep every group's row. A colour, size, radius or spacing step the design system doesn't have is a question for the user under Assumptions and open questions, not a new value and not a deleted row.
      A group with more than a handful of tokens gets its own sub-table under this one, not a paragraph crammed into a cell: the build reads token names from here.
@@ -49,9 +56,9 @@ Later additions, one line each with their date:
 
 ## Screen behaviour
 <!-- One row per screen. The same ground Microsoft's CREATE stages cover (`canvas-apps` -> `references/CreateWorkflow.md`, Stage Dispatch; agents `canvas-create-screens`, `canvas-create-layout`), recorded here because our build does not run those stages. -->
-| Screen | In-screen states (empty, error, loading, confirm) | Round trip: what Back restores, what survives, what resets | Fixed vs scrolls | At phone width |
-|---|---|---|---|---|
-| | | | | |
+| Screen | In-screen states (empty, error, loading, confirm) | Round trip: what Back restores, what survives, what resets | Refreshes when, and what a second person acting at the same time sees | Fixed vs scrolls | At phone width |
+|---|---|---|---|---|---|
+| | | | | | |
 
 ## Navigation
 <!-- From the screen map: where each screen goes and on which action.
@@ -83,6 +90,7 @@ Later additions, one line each with their date:
      On an existing app, a row the design did not touch is "unchanged", not a blank. -->
 | `AGENTS.md` row | What this design settled | Agreed? |
 |---|---|---|
+| Layout (Phone or Tablet) and `fxDesignScale` | | |
 | | | |
 
 ## Components
@@ -109,6 +117,7 @@ New components this design needs (none, or one row each with what it does and wh
      Name each flow the design needs and what it must return, so it exists before the build starts. -->
 
 ## Assumptions and open questions
-| Assumed | Confirmed? |
-|---|---|
-| | |
+<!-- A question that changes what gets built goes here even when you assumed nothing: write "nothing - this blocks X". -->
+| Question | What I assumed meanwhile | Confirmed? |
+|---|---|---|
+| | | |

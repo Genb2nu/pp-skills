@@ -14,16 +14,17 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 
 - The screen map is approved (the whiteboard).
 - You have the project's design system: `AGENTS.md` → *Design* → Design system. It arrives in one of three shapes, and you take the tokens from whichever one the project names:
-  - a **claude.ai Design System artifact** — list the ones the account has and build the mock-ups with the one the project names, rather than asking blind;
+  - a **claude.ai Design System artifact** — list the ones the account has and build the mock-ups with the one the project names, rather than asking blind. One published in the client's own account is listed only once it has been shared with you, and an empty listing means only that nothing is listed: ask for the link and for access, and put it under *For the user to do* until it arrives;
   - a **written guidelines document** — a colour page, a radius page, a type scale;
   - **an app the team has already shipped** — then the design system is that app's `fxTheme`, and the app is the authority (*Taking the tokens out of a shipped app*, below).
 
   Where two of them disagree there is a rule, because you cannot both use one and leave the choice open: **when you are designing beside screens that already exist, the live app wins** — the new work has to sit next to the old, and a guidelines document the app never followed would make it look wrong. Designing an app that does not exist yet, nothing is beside it, so the choice is the user's: say so and ask. Either way list every disagreement, in both directions — a step the guidelines name that the app has no token for, **and** a token the app has that the guidelines never mention, which is the one that tells the team what to retire. If there is no design system at all, ask; until then use neutral greys and say the look is not decided.
-- You have the project's `AGENTS.md` → *Design*. On a new project there is none, and the rows it would hold are things this design has to settle: the full list is the *Design* section of `pp-canvas-build` → `templates/project-AGENTS.md`, which is their one home. Decide each one, mark it proposed, and put it in the handover's *Patterns* table for the user to agree — don't treat a missing `AGENTS.md` as a reason to stop. Two of those rows change the screen set, so they are questions, not assumptions: whether the app has security roles, and whether it has a maintenance mode.
+- **If the project uses the team component library, ask for the library's solution export**, whatever shape the design system has. The states artboard is drawn from the components' own per-state records, and `fxTheme` does not contain them — so this is a separate request from the design system, and the one people forget.
+- You have the project's `AGENTS.md` → *Design*. On a new project there is none, and the rows it would hold are things this design has to settle: the full list is the *Design* section of `pp-canvas-build` → `templates/project-AGENTS.md`, which is their one home. Decide each one, mark it proposed, and put it in the handover's *Patterns* table for the user to agree — don't treat a missing `AGENTS.md` as a reason to stop.
 
 ## Taking the tokens out of a shipped app
 
-Ask for **two** exports, not one, and say what each is for:
+This is the third shape. Ask for **two** exports, not one, and say what each is for (the second is needed for any project that uses the library, not only this shape):
 
 - **the app's solution export**, which carries `fxTheme` — the colours, type, radius and spacing;
 - **the component library's solution export**, which carries the per-state style records. `fxTheme` has no states in it, so without this one the states artboard cannot be drawn.
