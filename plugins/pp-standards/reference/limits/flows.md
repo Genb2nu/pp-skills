@@ -8,6 +8,7 @@ What Microsoft's power-automate skills and tools don't state, found while buildi
 - Testing a flow a canvas app calls
 - Checking connections
 - When the extractor is off
+- Reading a user's roles
 
 ## Creating flows in a solution
 
@@ -41,3 +42,9 @@ What Microsoft's power-automate skills and tools don't state, found while buildi
 | What happens | What to do instead | Source |
 |---|---|---|
 | A child flow that is turned off fails every call to it with 400 `WorkflowTriggerIsNotEnabled` ("trigger is not enabled"). The caller's error scope then ends as Failed | Keep the fallback in every error scope (`pp-flows` → `error-handling.md`): it kept the raw scope result each time. After an import, check the extractor is on before testing anything else | Found in our builds (2026-12, 3 of 3) |
+
+## Reading a user's roles
+
+| What happens | What to do instead | Source |
+|---|---|---|
+| The roles flow's `List rows` on `roles` linked through `systemuserroles` returns only roles given to the user directly; a role the user holds through a team is missing, so that user lands on `scr_NonAuthorized` | When the project gives roles through teams, read those too and merge them into `user_roles`: a second `List rows` with FetchXML `role` → `teamroles` (from `roleid`) → `teammembership` (from `teamid`, filtered on `systemuserid`). Ask which way the project gives roles if `AGENTS.md` doesn't say | Found in our builds (2026-12: team role missing 3 of 3; the team query found it 1 of 1) |

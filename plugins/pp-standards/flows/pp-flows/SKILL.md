@@ -42,7 +42,7 @@ When editing an existing flow, keep its existing names and patterns unless asked
 
 ### Calls from a canvas app — [references/canvas-contract.md](references/canvas-contract.md)
 - **MUST** Every flow a canvas app calls returns an `error_message` text output on every path.
-- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out.
+- The roles flow `{{ORG}}_Util_GetSecurityRolesforUser` keeps the contract the splash relies on: the user's `systemuserid` in (text); `error_message` and `user_roles` (JSON text) out. A query on `systemuserroles` misses roles given through a team: when the project gives roles through teams, read those too (`${CLAUDE_PLUGIN_ROOT}/reference/limits/flows.md`, *Reading a user's roles*).
 - Dates arrive from the app as text in the `fxAppDefaults.DateFormat.FlowFormat` format (`yyyy-mm-dd`), never as a locale-formatted date.
 
 ### Slow work — [references/jobs.md](references/jobs.md)

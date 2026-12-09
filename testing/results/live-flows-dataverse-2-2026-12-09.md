@@ -24,6 +24,8 @@ Follows `live-flows-dataverse-2026-12-08.md`, in the same test environment and s
 - Append To on Users can't be User level; the standard now says Organization level (`pp-dataverse`, `security-roles.md`).
 - An export succeeds even when the solution needs components only this environment has; they show as missing dependencies in `Other/Solution.xml` and would fail an import (here: two apps of another project in the test solution) (`reference/limits/dataverse.md`).
 
+- Roles given through a team: with the app role on a test team and the tester as its only extra role source, the roles flow left the role out 3 of 3 (it reads `systemuserroles`, roles given directly). A second FetchXML through `teamroles` and `teammembership` found it (1 of 1). The team was deleted afterwards (`reference/limits/flows.md`; `pp-flows`).
+
 ## Waiting for the owner (asked on the tracker)
 
 - Which environment to import into; a clean solution with only the test items would be needed because of the missing dependencies.
@@ -33,5 +35,4 @@ Follows `live-flows-dataverse-2026-12-08.md`, in the same test environment and s
 
 - Whether the Power Apps (V2) trigger offers a GUID input type: Microsoft Learn doesn't list the input types, and the flow designer needs the owner to sign in.
 - The roles flow called from the canvas splash (the flow itself is checked as a child flow).
-- Roles a user holds only through a team: the roles flow reads `systemuserroles`, which lists roles given to the user directly.
 - Importing the solution.
