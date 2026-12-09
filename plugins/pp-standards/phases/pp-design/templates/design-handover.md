@@ -19,14 +19,15 @@
 ## Theme
 <!-- The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
      Group and token names: `pp-canvas-components` -> `references/theme.md`. Use the project's own names; its example vocabulary only when the project has no design system.
-     Keep every group's row. A colour, size, radius or spacing step the design system doesn't have is a question for the user under Assumptions and open questions, not a new value and not a deleted row. -->
-| `fxTheme` group | From the design system (name -> value) |
-|---|---|
-| Colors | |
-| Typography | |
-| BorderRadius | |
-| Spacing | |
-| Other | |
+     Keep every group's row. A colour, size, radius or spacing step the design system doesn't have is a question for the user under Assumptions and open questions, not a new value and not a deleted row.
+     Where the design system also says which element takes which step (a button's radius, a card's radius, the screen's padding), record it in that group's row: a list of tokens alone does not tell the build which one to use. -->
+| `fxTheme` group | From the design system (name -> value) | Which element takes which |
+|---|---|---|
+| Colors | | |
+| Typography | | |
+| BorderRadius | | |
+| Spacing | | |
+| Other | | |
 
 ## Screens
 | Screen | Abbreviation | Purpose | Mock-up artboard | Data it reads / writes | Actions |

@@ -70,15 +70,17 @@ Process:
 
 Process ([references/claude-design.md](references/claude-design.md)):
 1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
-2. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
-3. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
-4. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
-5. Sample content is clearly marked as sample, and follows what the user told you the data means.
-6. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
+2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing — in the project's own token names, each ending with what you could not settle (*The guidelines artboards*).
+3. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
+4. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
+5. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
+6. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
+7. Sample content is clearly marked as sample, and follows what the user told you the data means.
+8. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
-| The mock-ups | A Claude Design artifact; its link goes in the handover |
+| The guidelines artboards and the mock-ups, in sections | One Claude Design artifact; its link goes in the handover |
 
 ## 3. Check
 
@@ -87,6 +89,7 @@ Before the user approves:
 2. Every step that only the user can do (data sources, the component library, app settings) is listed in the handover for the build.
 3. Every open question is listed, with what you assumed meanwhile.
 4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table.
+5. The canvas has its guidelines artboards, every section names its phase and its role, and a note says which screens are not drawn and what they are waiting on.
 
 ## 4. Hand over
 

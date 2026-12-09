@@ -5,13 +5,20 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 ## Contents
 - Before you start
 - Making the mock-ups
+- The guidelines artboards
+- Sections, phases and roles
 - What a mock-up may show
 - When there is no Claude Design
 
 ## Before you start
 
 - The screen map is approved (the whiteboard).
-- You have the project's design system: `AGENTS.md` → *Design* → Design system. If it is a claude.ai Design System artifact, build the mock-ups with it. If there is none, ask; until then use neutral greys and say the look is not decided.
+- You have the project's design system: `AGENTS.md` → *Design* → Design system. It arrives in one of three shapes, and you take the tokens from whichever one the project names:
+  - a **claude.ai Design System artifact** — list the ones the account has and build the mock-ups with the one the project names, rather than asking blind;
+  - a **written guidelines document** — a colour page, a radius page, a type scale;
+  - **an app the team has already shipped** — then the design system is that app's `fxTheme`, and the app is the authority. Read it out of the export rather than asking for a palette the team doesn't keep separately.
+
+  Where two of them disagree, say which you used, record the disagreement, and don't settle it yourself. If there is none at all, ask; until then use neutral greys and say the look is not decided.
 - You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout (Phone or Tablet).
 
 ## Making the mock-ups
@@ -19,6 +26,32 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 - Start them with the Artifact tool: run its quickstart for a design and use the Design type, with the project's design system when it is listed.
 - One artboard per screen per size the app supports: a phone width below SM, and a wide layout at MD and above (add the middle size only when the design changes there). Name each artboard with the screen name and size ("Requests (RQ), phone").
 - Share the link in your reply and put it in the handover. Ask the user to comment on the artboards; read the comments before you change anything.
+
+## The guidelines artboards
+
+The canvas opens with the design system drawn, before the first screen. One artboard per `fxTheme` group — **colour, border radius, typography, spacing** — so the user can approve the look itself rather than inferring it from screens, and so the build has a picture of the tokens it is about to write.
+
+Each page shows the project's own token names beside their values, and nothing else: these pages are a drawing of the design system, never a place to add to it.
+
+- **Colour**: the brand ramps, the neutrals, the status ramps, the chart hues, and the semantic aliases (screen background, link, caption). Name each swatch with its token name, not its hex alone.
+- **Border radius**: the steps, and *which element takes which step* — a button, a card, a component. A token list alone doesn't tell the build that, and it is the part a design system usually does say.
+- **Typography**: the family, every size, and what each size is for. Say it where heading and body share a size, because then weight is the only thing telling them apart.
+- **Spacing**: the steps, and where each one goes (screen padding, between cards, inside a card, icon to text).
+
+End each page with what you could not settle: a group the design system has no values for, a value two sources disagree on, a step the guidelines name that the app has no token for. That list is the point of the pages — it is what the user can answer and you cannot. Every entry on it is also an open question in the handover.
+
+## Sections, phases and roles
+
+One section per job somebody does, not one canvas of loose screens. A reviewer opens the canvas to check their own part of the app, so the layout answers "where in the process is this, and who sees it" before they read a single screen.
+
+Each section has:
+- a **number and a name** above its row, in the order the work actually happens (`1 · Start-up and routing`, `2 · Check in and out`);
+- a **strip under the name** that says **when in the process** the section happens and **which role** is looking at it ("During the event · Event supporter view"), covering the artboards it applies to;
+- the **artboards** for that section beneath it, each size side by side.
+
+Colour the strips by role, one colour per role across the whole canvas, and say what the colours mean in a note on the canvas. A section whose screens are seen by two roles gets a strip each, over its own artboards, rather than one strip naming both.
+
+Keep a note on the canvas for the screens you have **not** drawn and why — usually an unanswered question that would change them. A reviewer should never have to work out whether a missing screen was forgotten or deliberate.
 
 ## What a mock-up may show
 
