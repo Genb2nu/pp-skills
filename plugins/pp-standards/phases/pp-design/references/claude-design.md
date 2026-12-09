@@ -29,7 +29,7 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 
 ## The guidelines artboards
 
-The canvas opens with the design system drawn, before the first screen. One artboard per `fxTheme` group — **colour, border radius, typography, spacing** — so the user can approve the look itself rather than inferring it from screens, and so the build has a picture of the tokens it is about to write.
+The canvas opens with the design system drawn, before the first screen. One artboard per `fxTheme` group — **colour, border radius, typography, spacing** — and one for **control states**, so the user can approve the look itself rather than inferring it from screens, and so the build has a picture of the tokens it is about to write.
 
 Each page shows the project's own token names beside their values, and nothing else: these pages are a drawing of the design system, never a place to add to it.
 
@@ -37,6 +37,7 @@ Each page shows the project's own token names beside their values, and nothing e
 - **Border radius**: the steps, and *which element takes which step* — a button, a card, a component. A token list alone doesn't tell the build that, and it is the part a design system usually does say.
 - **Typography**: the family, every size, and what each size is for. Say it where heading and body share a size, because then weight is the only thing telling them apart.
 - **Spacing**: the steps, and where each one goes (screen padding, between cards, inside a card, icon to text).
+- **States**: for every control kind the design uses — button, and each of its variants, input, drop down, selected row, menu item — what it looks like **at rest, on hover, pressed, and disabled**, with the token behind each one beside it. Read these off the controls the project already has: a team component library button carries its own per-state style record, and a classic control carries `HoverFill`, `PressedFill` and `DisabledFill`. Never choose a state colour yourself. **A state the controls don't define is the most useful thing on the page** — draw the cell as "not defined" and say so, rather than filling the gap with something plausible. Check each pair for contrast while you are there, and report what fails rather than fixing it.
 
 End each page with what you could not settle: a group the design system has no values for, a value two sources disagree on, a step the guidelines name that the app has no token for. That list is the point of the pages — it is what the user can answer and you cannot. Every entry on it is also an open question in the handover.
 

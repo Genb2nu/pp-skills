@@ -70,7 +70,7 @@ Process:
 
 Process ([references/claude-design.md](references/claude-design.md)):
 1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
-2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing — in the project's own token names, each ending with what you could not settle (*The guidelines artboards*).
+2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing — plus one for **control states** (rest, hover, pressed, disabled, with the token behind each), all in the project's own token names, read off the controls the project already has. Each page ends with what you could not settle, and a state the controls don't define is drawn as "not defined", never filled in (*The guidelines artboards*).
 3. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
 4. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
 5. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
