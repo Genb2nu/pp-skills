@@ -80,6 +80,6 @@ Our team has not decided these. Say so, follow Microsoft's dataverse skills and 
 | Microsoft's dataverse skills say | Our rule |
 |---|---|
 | Take the solution from the project's `.env` (`SOLUTION_NAME`, `dv-metadata`); the prefix from asking or the publisher lookup | Take them from the project `AGENTS.md` → *This project*; if `.env` disagrees, `AGENTS.md` wins and you tell the user |
-| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs`, through `dv-metadata`'s Web API path (`DisplayCollectionName`); the singular display name is not decided |
+| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs`, through `dv-metadata`'s Web API path (`DisplayCollectionName`; checked 2026-12: 3 of 3 tables got the exact plural name, and the `MSCRM.SolutionUniqueName` header put the tables, columns and the User lookup in the solution); the singular display name is not decided |
 
 Otherwise Microsoft's rules in `dv-metadata` and `dv-solution` apply unchanged: create every table and column inside a solution, use the publisher prefix on every custom schema name and never the default `new` prefix, ask before creating a publisher, and report the actual logical names after creating columns. We add only where the prefix and solution are written down: the project `AGENTS.md`.

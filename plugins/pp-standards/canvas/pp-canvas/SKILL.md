@@ -71,7 +71,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Wrap every `Patch`/`Remove` in `IfError`: the error branch logs the `Errors()` rows through `fnPatchErrorFromErrorsObject` and notifies; the success branch notifies success.
 - Saves are `fnSave<Thing>(…): Boolean`, `true` on success; the screen clears input and the dirty flag only on `true`.
 - Log through `fnPatchError` / `fnPatchErrorFromErrorsObject`: `fnPatchError` returns `true` when the log was written, and its caller notifies when it returns `false`; `fnPatchErrorFromErrorsObject` writes every row in one `Collect` and notifies if the write failed.
-- Flow calls: check the returned `error_message`; log on failure.
+- Flow calls: check the returned `error_message`; log on failure. Optional flow inputs go in one record keyed by the input's key (`{text_1: …}`), after the required ones.
 - Sample data (no table yet): seed it in a named formula, load it once into a collection, and save to that collection with the same `IfError` idiom.
 - Submit builds the record from the inputs once, validates it with `fnValidate<Thing>` into `ctxValidationErrors` (Keys are `fxEnum.<Thing>Fields` members), and the save (from the confirmation modal's Confirm, when the design asks for a confirmation) uses that same record; save only when `IsEmpty(Filter(ctxValidationErrors, IsError))`.
 

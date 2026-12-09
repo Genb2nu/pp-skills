@@ -1,0 +1,278 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "When_a_row_is_added,_modified_or_deleted_-_{{EVENT}}": {
+      "type": "OpenApiConnectionWebhook",
+      "inputs": {
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+          "connectionName": "shared_commondataserviceforapps",
+          "operationId": "SubscribeWebhookTrigger"
+        },
+        "parameters": {
+          "subscriptionRequest/message": 1,
+          "subscriptionRequest/entityname": "{{TABLE_LOGICAL_NAME}}",
+          "subscriptionRequest/scope": 4
+        }
+      }
+    }
+  },
+  "actions": {
+    "Compose_-_Flow_ID": {
+      "runAfter": {},
+      "type": "Compose",
+      "inputs": "@{workflow()?['tags/flowDisplayName']}_@{utcNow()}"
+    },
+    "Initialize_variable_-_ErrorMessages": {
+      "runAfter": {
+        "Compose_-_Flow_ID": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vErrorMessages",
+            "type": "array",
+            "value": []
+          }
+        ]
+      }
+    },
+    "Compose_-_Flow_Values": {
+      "runAfter": {
+        "Initialize_variable_-_ErrorMessages": [
+          "Succeeded"
+        ]
+      },
+      "type": "Compose",
+      "inputs": {
+        "RowId": "@triggerOutputs()?['body/{{TABLE_LOGICAL_NAME}}id']",
+        "SourceTypeCloudFlow": "{{SOURCE_TYPE_CLOUD_FLOW_VALUE}}"
+      }
+    },
+    "Scope_-_Get_Information": {
+      "runAfter": {
+        "Compose_-_Flow_Values": [
+          "Succeeded"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Compose_-_TODO_Get_Information": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "TODO: the reads. Keep every action that can fail at this scope's top level."
+        }
+      }
+    },
+    "Scope_-_Error_-_Get_Information": {
+      "runAfter": {
+        "Scope_-_Get_Information": [
+          "Failed",
+          "TimedOut"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Run_a_Child_Flow_-_Error_-_Get_Information": {
+          "runAfter": {},
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "{{EXTRACTOR_WORKFLOW_ID}}"
+            },
+            "body": {
+              "text_1": "@string(result('Scope_-_Get_Information'))"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Append_to_array_variable_-_Get_Information_Errors": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Get_Information": [
+              "Succeeded"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "vErrorMessages",
+            "value": "@{body('Run_a_Child_Flow_-_Error_-_Get_Information')?['errorinformation']}"
+          }
+        },
+        "Append_to_array_variable_-_Get_Information_Error_Fallback": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Get_Information": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "vErrorMessages",
+            "value": "@{string(result('Scope_-_Get_Information'))}"
+          }
+        }
+      }
+    },
+    "Scope_-_Do_Action": {
+      "runAfter": {
+        "Scope_-_Get_Information": [
+          "Succeeded"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Compose_-_TODO_Do_Action": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "TODO: the writes. Keep every action that can fail at this scope's top level."
+        }
+      }
+    },
+    "Scope_-_Error_-_Do_Action": {
+      "runAfter": {
+        "Scope_-_Do_Action": [
+          "Failed",
+          "TimedOut"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Run_a_Child_Flow_-_Error_-_Do_Action": {
+          "runAfter": {},
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "{{EXTRACTOR_WORKFLOW_ID}}"
+            },
+            "body": {
+              "text_1": "@string(result('Scope_-_Do_Action'))"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Append_to_array_variable_-_Do_Action_Errors": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Do_Action": [
+              "Succeeded"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "vErrorMessages",
+            "value": "@{body('Run_a_Child_Flow_-_Error_-_Do_Action')?['errorinformation']}"
+          }
+        },
+        "Append_to_array_variable_-_Do_Action_Error_Fallback": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Do_Action": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "AppendToArrayVariable",
+          "inputs": {
+            "name": "vErrorMessages",
+            "value": "@{string(result('Scope_-_Do_Action'))}"
+          }
+        }
+      }
+    },
+    "Condition_-_If_Error_Terminate_Flow": {
+      "runAfter": {
+        "Scope_-_Do_Action": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ],
+        "Scope_-_Error_-_Get_Information": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ],
+        "Scope_-_Error_-_Do_Action": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ]
+      },
+      "type": "If",
+      "expression": {
+        "greater": [
+          "@length(variables('vErrorMessages'))",
+          0
+        ]
+      },
+      "else": {
+        "actions": {}
+      },
+      "actions": {
+        "Apply_to_each_-_vErrorMessages": {
+          "runAfter": {},
+          "type": "Foreach",
+          "foreach": "@variables('vErrorMessages')",
+          "actions": {
+            "Add_a_new_row_-_Error_Table": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connectionName": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord"
+                },
+                "parameters": {
+                  "entityName": "{{ERRORS_ENTITY_SET}}",
+                  "item/{{COL_ERROR_MESSAGE}}": "@{string(coalesce(json(items('Apply_to_each_-_vErrorMessages'))?[0]?['ErrorMessage'], 'Error extractor failed: see Error Trace'))}",
+                  "item/{{COL_ERROR_TRACE}}": "@{items('Apply_to_each_-_vErrorMessages')}",
+                  "item/{{COL_FUNCTION}}": "@{json(items('Apply_to_each_-_vErrorMessages'))?[0]?['Source']}",
+                  "item/{{COL_LOCATION}}": "@{outputs('Compose_-_Flow_ID')}",
+                  "item/{{COL_SOURCE_TYPE}}": "@outputs('Compose_-_Flow_Values')?['SourceTypeCloudFlow']",
+                  "item/{{COL_TIMESTAMP}}": "@utcNow()"
+                }
+              }
+            }
+          }
+        },
+        "Terminate_-_Failed": {
+          "runAfter": {
+            "Apply_to_each_-_vErrorMessages": [
+              "Succeeded",
+              "Failed",
+              "Skipped",
+              "TimedOut"
+            ]
+          },
+          "type": "Terminate",
+          "inputs": {
+            "runStatus": "Failed",
+            "runError": {
+              "code": "Error",
+              "message": "@{join(variables('vErrorMessages'), ', ')}"
+            }
+          }
+        }
+      }
+    }
+  }
+}

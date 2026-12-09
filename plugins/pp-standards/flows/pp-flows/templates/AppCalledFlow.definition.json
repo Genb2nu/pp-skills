@@ -1,0 +1,280 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "$connections": {
+      "defaultValue": {},
+      "type": "Object"
+    },
+    "$authentication": {
+      "defaultValue": {},
+      "type": "SecureObject"
+    }
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "PowerAppV2",
+      "inputs": {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "title": "{{INPUT_TITLE}}",
+              "type": "string",
+              "x-ms-dynamically-added": true,
+              "x-ms-content-hint": "TEXT",
+              "description": "{{INPUT_TITLE}}"
+            }
+          },
+          "required": [
+            "text"
+          ]
+        }
+      }
+    }
+  },
+  "actions": {
+    "Initialize_variable_-_ErrorMessage": {
+      "runAfter": {},
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vErrorMessage",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      }
+    },
+    "Initialize_variable_-_Result": {
+      "runAfter": {
+        "Initialize_variable_-_ErrorMessage": [
+          "Succeeded"
+        ]
+      },
+      "type": "InitializeVariable",
+      "inputs": {
+        "variables": [
+          {
+            "name": "vResult",
+            "type": "string",
+            "value": ""
+          }
+        ]
+      }
+    },
+    "Compose_-_Flow_Values": {
+      "runAfter": {
+        "Initialize_variable_-_Result": [
+          "Succeeded"
+        ]
+      },
+      "type": "Compose",
+      "inputs": {
+        "Input": "@triggerBody()?['text']"
+      }
+    },
+    "Scope_-_Get_Information": {
+      "runAfter": {
+        "Compose_-_Flow_Values": [
+          "Succeeded"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Compose_-_TODO_Get_Information": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "TODO: the reads. Keep every action that can fail at this scope's top level."
+        }
+      }
+    },
+    "Scope_-_Error_-_Get_Information": {
+      "runAfter": {
+        "Scope_-_Get_Information": [
+          "Failed",
+          "TimedOut"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Run_a_Child_Flow_-_Error_-_Get_Information": {
+          "runAfter": {},
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "{{EXTRACTOR_WORKFLOW_ID}}"
+            },
+            "body": {
+              "text_1": "@string(result('Scope_-_Get_Information'))"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Set_variable_-_Get_Information_Error": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Get_Information": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorMessage",
+            "value": "@{body('Run_a_Child_Flow_-_Error_-_Get_Information')?['errorinformation']}"
+          }
+        },
+        "Set_variable_-_Get_Information_Error_Fallback": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Get_Information": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorMessage",
+            "value": "@{string(result('Scope_-_Get_Information'))}"
+          }
+        }
+      }
+    },
+    "Scope_-_Do_Action": {
+      "runAfter": {
+        "Scope_-_Get_Information": [
+          "Succeeded"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Compose_-_TODO_Do_Action": {
+          "runAfter": {},
+          "type": "Compose",
+          "inputs": "TODO: the writes; delete this stage and its error scope in a read-only flow. Keep every action that can fail at this scope's top level."
+        },
+        "Set_variable_-_Result": {
+          "runAfter": {
+            "Compose_-_TODO_Do_Action": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vResult",
+            "value": "TODO: the value the app reads"
+          }
+        }
+      }
+    },
+    "Scope_-_Error_-_Do_Action": {
+      "runAfter": {
+        "Scope_-_Do_Action": [
+          "Failed",
+          "TimedOut"
+        ]
+      },
+      "type": "Scope",
+      "actions": {
+        "Run_a_Child_Flow_-_Error_-_Do_Action": {
+          "runAfter": {},
+          "type": "Workflow",
+          "inputs": {
+            "host": {
+              "workflowReferenceName": "{{EXTRACTOR_WORKFLOW_ID}}"
+            },
+            "body": {
+              "text_1": "@string(result('Scope_-_Do_Action'))"
+            },
+            "retryPolicy": {
+              "type": "none"
+            }
+          }
+        },
+        "Set_variable_-_Do_Action_Error": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Do_Action": [
+              "Succeeded"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorMessage",
+            "value": "@{body('Run_a_Child_Flow_-_Error_-_Do_Action')?['errorinformation']}"
+          }
+        },
+        "Set_variable_-_Do_Action_Error_Fallback": {
+          "runAfter": {
+            "Run_a_Child_Flow_-_Error_-_Do_Action": [
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+            "name": "vErrorMessage",
+            "value": "@{string(result('Scope_-_Do_Action'))}"
+          }
+        }
+      }
+    },
+    "Compose_-_Placeholder": {
+      "runAfter": {
+        "Scope_-_Do_Action": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ]
+      },
+      "type": "Compose",
+      "inputs": "Both paths meet here"
+    },
+    "Respond_to_a_Power_App_or_flow": {
+      "runAfter": {
+        "Scope_-_Error_-_Get_Information": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ],
+        "Scope_-_Error_-_Do_Action": [
+          "Succeeded",
+          "Failed",
+          "Skipped",
+          "TimedOut"
+        ],
+        "Compose_-_Placeholder": [
+          "Succeeded",
+          "Skipped"
+        ]
+      },
+      "type": "Response",
+      "kind": "PowerApp",
+      "inputs": {
+        "statusCode": 200,
+        "body": {
+          "error_message": "@{variables('vErrorMessage')}",
+          "result": "@{variables('vResult')}"
+        },
+        "schema": {
+          "type": "object",
+          "properties": {
+            "error_message": {
+              "title": "error_message",
+              "x-ms-dynamically-added": true,
+              "type": "string"
+            },
+            "result": {
+              "title": "result",
+              "x-ms-dynamically-added": true,
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
