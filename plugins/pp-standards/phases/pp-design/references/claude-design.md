@@ -16,20 +16,34 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 - You have the project's design system: `AGENTS.md` → *Design* → Design system. It arrives in one of three shapes, and you take the tokens from whichever one the project names:
   - a **claude.ai Design System artifact** — list the ones the account has and build the mock-ups with the one the project names, rather than asking blind;
   - a **written guidelines document** — a colour page, a radius page, a type scale;
-  - **an app the team has already shipped** — then the design system is that app's `fxTheme`, and the app is the authority. Read it out of the export rather than asking for a palette the team doesn't keep separately.
+  - **an app the team has already shipped** — then the design system is that app's `fxTheme`, and the app is the authority (*Taking the tokens out of a shipped app*, below).
 
   Where two of them disagree, say which you used, record the disagreement, and don't settle it yourself. If there is none at all, ask; until then use neutral greys and say the look is not decided.
+- You have the project's `AGENTS.md` → *Design*. On a new project there is none, and the rows it would hold are things this design has to settle: the full list is the *Design* section of `pp-canvas-build` → `templates/project-AGENTS.md`, which is their one home. Decide each one, mark it proposed, and put it in the handover's *Patterns* table for the user to agree — don't treat a missing `AGENTS.md` as a reason to stop. Two of those rows change the screen set, so they are questions, not assumptions: whether the app has security roles, and whether it has a maintenance mode.
+
+## Taking the tokens out of a shipped app
+
+Ask for **two** exports, not one, and say what each is for:
+
+- **the app's solution export**, which carries `fxTheme` — the colours, type, radius and spacing;
+- **the component library's solution export**, which carries the per-state style records. `fxTheme` has no states in it, so without this one the states artboard cannot be drawn.
+
+Where to look in an export (a solution `.zip`): `CanvasApps/<name>_DocumentUri.msapp` is itself a zip, and `Src/App.pa.yaml` inside it holds `Formulas:` as one quoted scalar with the newlines escaped. Expand those and `fxTheme` is there verbatim, beside `fxEnum.ScreenBreakPoints`. A component library export has one file per component under `Src/Components/`, each with its own style record. Read them; never run anything out of the archive.
+
+Two things the breakpoints tell you for free: `ScreenBreakPoints` at the standard 540 / 1124 means `fxDesignScale` 1 and a Tablet-layout app, and double those means 2 and a Phone-layout app. That settles a row nothing else in the brief usually does.
+
+**Until both exports are in your hands, step 2 has not started.** Say exactly which one is missing and what it blocks, put it in the handover under *For the user to do*, and carry on with everything that doesn't depend on it — the screen map, the screen behaviour, the data questions. Don't fill the Theme table with a guess to keep moving.
 - You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout (Phone or Tablet).
 
 ## Making the mock-ups
 
 - Start them with the Artifact tool: run its quickstart for a design and use the Design type, with the project's design system when it is listed.
-- One artboard per screen per size the app supports: a phone width below SM, and a wide layout at MD and above (add the middle size only when the design changes there). Name each artboard with the screen name and size ("Requests (RQ), phone").
+- One artboard per screen per size the app supports: a phone width below SM, and a wide layout at MD and above (add the middle size only when the design changes there). Draw them at **390 wide** and **1280 wide** unless the project's breakpoints make those the wrong side of a boundary — a width nobody wrote down is a width the build cannot check against. Name each artboard with the screen name and size ("Requests (RQ), phone").
 - Share the link in your reply and put it in the handover. Ask the user to comment on the artboards; read the comments before you change anything.
 
 ## The guidelines artboards
 
-The canvas opens with the design system drawn, before the first screen. One artboard per `fxTheme` group — **colour, border radius, typography, spacing** — and one for **control states**, so the user can approve the look itself rather than inferring it from screens, and so the build has a picture of the tokens it is about to write.
+The canvas opens with the design system drawn, before the first screen. One artboard per `fxTheme` group — **colour, border radius, typography, spacing, and `Other`** (border width, the px-to-pt factor; fold it onto the spacing page when it is two values) — and one for **control states**, so the user can approve the look itself rather than inferring it from screens, and so the build has a picture of the tokens it is about to write.
 
 Each page shows the project's own token names beside their values, and nothing else: these pages are a drawing of the design system, never a place to add to it.
 

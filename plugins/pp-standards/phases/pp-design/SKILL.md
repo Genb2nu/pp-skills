@@ -38,7 +38,7 @@ The design follows our standards; read the part you need, never copy it into the
 | Screen sizes and breakpoints | `pp-canvas` → `references/responsive.md`; `AGENTS.md` → *Design* → Breakpoints |
 | Colours, radius, spacing | The project's design system; token names from `pp-canvas-components` → `references/theme.md` |
 | Charts, badges, progress, icons in the app | `pp-canvas-visuals` |
-| A control the project's library already has (button, text input, dropdown, date, search, segmented switch, tabs, accordion, stepper, modal, alert, header) | `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) |
+| Any control the project's library may already have | `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) — read the whole table before drawing a control of your own |
 | A repeated part (cards, buttons, headers) | `pp-canvas-components` → `references/using-a-component.md` (*Deciding to build one*) |
 | Tables, roles, the config and error log tables | `pp-dataverse` |
 
@@ -47,15 +47,17 @@ The design follows our standards; read the part you need, never copy it into the
 | Inputs | Section | Why |
 |---|---|---|
 | The requirements you were given (a document, ticket, notes, a request) | Users, tasks, data, rules | What the app must do |
-| Project `AGENTS.md` | *This project*, *Design* | Layout, patterns, the look's source |
+| Project `AGENTS.md`, or the rows it would hold | *This project*, *Design* | Layout, patterns, the look's source. On a new project there is none: the rows to settle are listed in `pp-canvas-build` → `templates/project-AGENTS.md` (*Design*), which is their one home. Decide each, mark it proposed, and carry on |
 | Existing tables, if any | Columns and what they mean | What the screens can show |
 
 Process:
-1. List the users and roles, and the main tasks of each.
-2. Draw the user flow and the screen map on a whiteboard ([references/whiteboard.md](references/whiteboard.md)). Which screens an app has, and which come only with a pattern the project uses, are in `pp-canvas` → `references/screens-and-layout.md` (*The standard screen set*), read against `AGENTS.md` → *Design*. Any other screen only when the requirements ask for it.
-3. Give each screen its name and abbreviation (`pp-canvas` → `references/naming.md`).
-4. Note where each screen's data comes from and what it means. Ask about every column whose meaning you are guessing.
-5. For each screen, note what Microsoft's CREATE stages would settle and our build never asks for: its in-screen states (empty, error, loading, confirm) and its round trips — what Back restores, what survives, what resets (`canvas-apps` → `agents/canvas-create-screens.md`). They go in the handover's *Screen behaviour* table.
+1. Start the handover now, from [templates/design-handover.md](templates/design-handover.md). Every step below writes into it, and a section you cannot fill yet says so rather than waiting.
+2. List the users and roles, and the main tasks of each.
+3. Draw the user flow and the screen map on a whiteboard ([references/whiteboard.md](references/whiteboard.md)). Which screens an app has, and which come only with a pattern the project uses, are in `pp-canvas` → `references/screens-and-layout.md` (*The standard screen set*), read against `AGENTS.md` → *Design*. Any other screen only when the requirements ask for it.
+4. Give each screen its name and abbreviation (`pp-canvas` → `references/naming.md`).
+5. A process with steps (a request, a wizard) is one screen with a stepper and a panel per step, or a screen per step. Decide which, say why, and record it: it changes the screen names, the navigation, the unsaved-work guard and every *Screen behaviour* row.
+6. Note where each screen's data comes from and what it means. Ask about every column whose meaning you are guessing.
+7. For each screen, note what Microsoft's CREATE stages would settle and our build never asks for: its in-screen states (empty, error, loading, confirm) and its round trips — what Back restores, what survives, what resets (`canvas-apps` → `agents/canvas-create-screens.md`). They go in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
@@ -71,7 +73,7 @@ Process:
 
 Process ([references/claude-design.md](references/claude-design.md)):
 1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
-2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing — plus one for **control states** (rest, hover, pressed, disabled, with the token behind each), all in the project's own token names, read off the controls the project already has. Each page ends with what you could not settle, and a state the controls don't define is drawn as "not defined", never filled in (*The guidelines artboards*).
+2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing and `Other` — plus one for **control states** (rest, hover, pressed, disabled, with the token behind each), all in the project's own token names, read off the controls the project already has. Each page ends with what you could not settle, and a state the controls don't define is drawn as "not defined", never filled in (*The guidelines artboards*).
 3. **Design from the project's component library, not from default controls** (`AGENTS.md` → *Design* → Component library). Every element is one of its components: take it from `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) and name it on the artboard. A default control only where that table has none, and inside a gallery row, where a component cannot go. Draw each library input with the label, mandatory marker, hint and error-message room it always shows, or the screen is designed shorter than it will build.
 4. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
 5. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
@@ -90,16 +92,17 @@ Before the user approves:
 1. Every screen against `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Design around it*). Where the design needs something the platform can't do, say so, say why, and redesign it the way that file says.
 2. Every step that only the user can do (data sources, the component library, app settings) is listed in the handover for the build.
 3. Every open question is listed, with what you assumed meanwhile.
-4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table.
-5. The canvas has its guidelines artboards, every section names its phase and its role, and a note says which screens are not drawn and what they are waiting on.
-6. Every element names the component it is built from, or says which default control and why, in the handover's *Components* table. A control the library hasn't got is a new component for the user to approve, not something you design around silently.
+4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table. A mock-up drawn in neutral greys because no design system has arrived is exempt from the token check and is marked **not approvable** until it is redrawn.
+5. Every long list and every figure counted across rows is a delegation question, not a drawing: which single column the search and the filter run on, and where a total is worked out. Ask it now — Microsoft's `canvas-apps` has the delegable operators. A screen approved without it is approved showing the first page of the data.
+6. The canvas has its guidelines artboards, every section names its phase and its role, and a note says which screens are not drawn and what they are waiting on.
+7. Every element names the component it is built from, or says which default control and why, in the handover's *Components* table. A control the library hasn't got is a new component for the user to approve, not something you design around silently.
 
 ## 4. Hand over
 
 | Outputs | Where |
 |---|---|
 | Design handover | `docs/design-handover.md` in the project (or the path `AGENTS.md` names), from [templates/design-handover.md](templates/design-handover.md) |
-| *Design* rows the design settled (patterns, breakpoints, navigation) | Proposed to the user for `AGENTS.md`; written only when they agree |
+| The *Design* rows this design settled | Proposed to the user for the project's `AGENTS.md`; written only when they agree. The rows, and their one home, are `pp-canvas-build` → `templates/project-AGENTS.md` (*Design*) — don't keep a second list here |
 
 Your reply: the links to the whiteboard and the mock-ups, what the user must approve, the limits you designed around, and the open questions.
 
