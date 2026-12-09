@@ -37,9 +37,9 @@ Built a small test app end to end in the team test environment, inside the test 
 - Both child-flow triggers work; our Power Apps (V2) choice is now checked, not just "found" (`pp-flows` *Where we differ*).
 - New templates: `AppCalledFlow.definition.json`, `BackgroundFlow.definition.json`.
 
-## Open question for the team (not changed)
+## Decided: how the app logs a flow's error
 
-The app logs a flow failure with Error Message = the flow's whole `error_message`, which is the extractor's JSON array. A flow's own log row puts the parsed `ErrorMessage` there. So the same kind of failure reads differently in the log depending on who wrote it. Should the app write `First(ParseJSON(error_message)).ErrorMessage` as the message and keep the whole response in Error Trace?
+The app logs a flow failure with Error Message = the flow's whole `error_message` (the extractor's JSON array) and Error Trace = `JSON(<response>)`; a flow's own log row puts the parsed `ErrorMessage` there. The team's reference app does it the same way (`fnPatchError(<response>.error_message, "<what the call was for>", JSON(<response>), Blank())`), which is what `pp-canvas` → `error-handling.md` already says. Kept as it is; no change.
 
 ## Not tested
 

@@ -55,6 +55,15 @@ Full rules: `CONTRIBUTING.md` and `decisions/0004-skill-granularity.md`. The ess
 - Do not copy structure or files from the old snpp repo (`snpp-legacy`); harvest only verified lessons.
 - **Standards say how we build, never one project's look.** Palette, radius, header, navigation and library yes/no come from each project's design (decision 0007).
 
+## Working beside other sessions
+
+Several sessions may work in this folder at once. A `git checkout` here switches the branch for all of them, so never branch or check out in the shared folder:
+
+- Start each task in its own worktree from `main`: `git worktree add -b task/<id> ../snpp-wt-<id> main`, then edit files there by absolute path.
+- Before any git command in the shared folder, run `git branch --show-current` and `git worktree list`. Merge into `main` only from a checkout that is on `main` and clean.
+- The client-terms hook reads `.githooks/private-terms.txt`, which is never committed, so a new worktree doesn't have it. Copy it in from the shared folder before the first commit.
+- When the branch is merged, remove the worktree: `git worktree remove ../snpp-wt-<id>`.
+
 ## Working from a cloud session
 
 - Always work on a new branch and finish with a pull request. Never merge it and never push to `main`; the owner reviews and merges.
