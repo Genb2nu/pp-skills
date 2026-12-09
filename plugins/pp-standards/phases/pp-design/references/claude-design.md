@@ -57,6 +57,8 @@ Keep a note on the canvas for the screens you have **not** drawn and why — usu
 ## What a mock-up may show
 
 Only what a canvas app can build, so the user doesn't approve something the build can't deliver:
+- **The components the project already has, named on the artboard.** In a project that uses the team component library, every element is one of its components (`pp-canvas-components` → `references/library-catalog.md`, *Choosing a component*): a labelled field, a date, a search box, a segmented switch, tabs, an accordion, a stepper, a dialog, a page-level alert, the header. Write the component's name beside the element you drew. An element with no component named is a default control, and the mock-up says so and says why — usually that the catalog has nothing for it, or that it sits inside a gallery row, where a component cannot go.
+- **A library input is bigger than the box you drew.** Each one shows a label, a mandatory marker, hint text and a line for its error message, whether or not the design asks for them. Draw all four, or the screen is designed shorter than it will build and the first validation message pushes the layout down.
 - Modern controls laid out in auto-layout containers: rows and columns, not free placement (`pp-canvas` → *Screens and layout*).
 - A repeated row (a list or card in a gallery) follows `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Design around it*) and `pp-canvas-components` → `references/using-a-component.md` (*Deciding to build one*): check them before you draw the row.
 - Charts, badges, progress rings and gauges are custom visuals; label them so the build knows (`pp-canvas-visuals`).

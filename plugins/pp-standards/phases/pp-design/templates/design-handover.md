@@ -58,6 +58,17 @@
 | Breakpoints | |
 | Navigation per breakpoint | |
 
+## Components
+<!-- Which component each element is built from, so the build doesn't choose again.
+     Take them from `pp-canvas-components` -> `references/library-catalog.md` (Choosing a component).
+     A default control needs a reason: the catalog has nothing for it, or it sits inside a gallery row, where a component cannot go.
+     A component the design needs and the library hasn't got is a new component, not a redesign: say so here and let the user decide. -->
+| Screen | Element | Component | A default control instead, because |
+|---|---|---|---|
+| | | | |
+
+New components this design needs (none, or one row each with what it does and where it repeats):
+
 ## Icons
 | Where | Icon (set and name) |
 |---|---|

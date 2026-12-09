@@ -38,6 +38,7 @@ The design follows our standards; read the part you need, never copy it into the
 | Screen sizes and breakpoints | `pp-canvas` → `references/responsive.md`; `AGENTS.md` → *Design* → Breakpoints |
 | Colours, radius, spacing | The project's design system; token names from `pp-canvas-components` → `references/theme.md` |
 | Charts, badges, progress, icons in the app | `pp-canvas-visuals` |
+| A control the project's library already has (button, text input, dropdown, date, search, segmented switch, tabs, accordion, stepper, modal, alert, header) | `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) |
 | A repeated part (cards, buttons, headers) | `pp-canvas-components` → `references/using-a-component.md` (*Deciding to build one*) |
 | Tables, roles, the config and error log tables | `pp-dataverse` |
 
@@ -71,12 +72,13 @@ Process:
 Process ([references/claude-design.md](references/claude-design.md)):
 1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
 2. **Draw the design system before the first screen:** one artboard per `fxTheme` group — colour, border radius, typography, spacing — plus one for **control states** (rest, hover, pressed, disabled, with the token behind each), all in the project's own token names, read off the controls the project already has. Each page ends with what you could not settle, and a state the controls don't define is drawn as "not defined", never filled in (*The guidelines artboards*).
-3. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
-4. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
-5. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
-6. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
-7. Sample content is clearly marked as sample, and follows what the user told you the data means.
-8. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
+3. **Design from the project's component library, not from default controls** (`AGENTS.md` → *Design* → Component library). Every element is one of its components: take it from `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) and name it on the artboard. A default control only where that table has none, and inside a gallery row, where a component cannot go. Draw each library input with the label, mandatory marker, hint and error-message room it always shows, or the screen is designed shorter than it will build.
+4. One artboard per screen at each size the project uses (below SM, and MD and wider, from the breakpoints).
+5. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
+6. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
+7. Icons from the project's set, chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md` (ask when the icon is only a picture).
+8. Sample content is clearly marked as sample, and follows what the user told you the data means.
+9. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
@@ -90,6 +92,7 @@ Before the user approves:
 3. Every open question is listed, with what you assumed meanwhile.
 4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table.
 5. The canvas has its guidelines artboards, every section names its phase and its role, and a note says which screens are not drawn and what they are waiting on.
+6. Every element names the component it is built from, or says which default control and why, in the handover's *Components* table. A control the library hasn't got is a new component for the user to approve, not something you design around silently.
 
 ## 4. Hand over
 
