@@ -28,11 +28,14 @@ Follows `live-flows-dataverse-2026-12-08.md`, in the same test environment and s
 
 ## Waiting for the owner (asked on the tracker)
 
-- Which environment to import into; a clean solution with only the test items would be needed because of the missing dependencies.
-- Whether a colleague may hold the test role for a few minutes, so the role's access can be proved by acting as that user. Until then the role is checked on paper only.
+Decided by the owner (9 Dec): no import test (the export check stands); the role's access stays checked on paper, no colleague's access is used.
 
-## Not tested yet
+## Checked after the owner signed in
 
-- Whether the Power Apps (V2) trigger offers a GUID input type: Microsoft Learn doesn't list the input types, and the flow designer needs the owner to sign in.
-- The roles flow called from the canvas splash (the flow itself is checked as a child flow).
-- Importing the solution.
+- The Power Apps (V2) trigger's *Add an input* offers Text, Yes/No, File, Email, Number and Date: no GUID. So the roles flow's input is text and the app sends `Text(fxUser.User)` (`pp-canvas` → `screens-and-layout.md`, `pp-flows` → `canvas-contract.md`).
+- The test app's splash called the real roles flow with `Text(fxUser.User)` in Preview, 3 of 3: the app reached Home, the flag for a role the tester holds was true, the flag for a role the tester doesn't hold was false, and every role came back by name.
+
+## Not tested
+
+- Importing the solution (skipped by decision).
+- The role's access as a user who holds only that role (paper check by decision).

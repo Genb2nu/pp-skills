@@ -126,7 +126,7 @@ The roles flow is the project's own utility flow (flow standards: `pp-flows`). T
 | Output | `error_message` | text | blank on success; the failure message otherwise |
 | Output | `user_roles` | text | JSON array of `{ "name": <role name>, "roleid": <GUID> }`, one per security role the user has |
 
-Pass the user ID as the flow declares its input: `fxUser.User` for a GUID input, `Text(fxUser.User)` for a text input.
+Pass the user ID as text: `Text(fxUser.User)`. The Power Apps (V2) trigger has no GUID input type (it offers Text, Yes/No, File, Email, Number and Date), so the flow's input is always text. (Checked 2026-12 in the flow designer; the splash called the roles flow this way and set the role flags right 3 of 3.)
 
 Why the hidden button:
 - Per Microsoft's canvas-apps skill (`references/PowerFxGuide.md`), never `Navigate` from the start screen's `OnVisible`. `OnVisible` calls `Select`; the `Navigate` lives in the button's `OnSelect`.

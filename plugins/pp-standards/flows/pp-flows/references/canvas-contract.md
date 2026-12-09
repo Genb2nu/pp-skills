@@ -10,7 +10,7 @@ Good: the response has `error_message` and the data outputs, and `error_message`
 Bad: a flow that returns only its data, so a failed lookup reaches the app as empty data; an `error_message` of "Error" that drops the detail the log needs.
 
 ### The roles flow keeps its contract
-The splash screen loads the user's roles from `{{ORG}}_Util_GetSecurityRolesforUser`. The contract is defined once, in `pp-canvas` → `references/screens-and-layout.md` (*The splash screen bootstrap*): the user's `systemuserid` in (a GUID sent as text); `error_message` (text) and `user_roles` (JSON text, an array of `{ "name": <role name>, "roleid": <GUID> }`) out. Build and change the flow to that contract; if the contract has to change, change it in both skills together.
+The splash screen loads the user's roles from `{{ORG}}_Util_GetSecurityRolesforUser`. The contract is defined once, in `pp-canvas` → `references/screens-and-layout.md` (*The splash screen bootstrap*): the user's `systemuserid` in (a GUID sent as text: the Power Apps (V2) trigger has no GUID input type); `error_message` (text) and `user_roles` (JSON text, an array of `{ "name": <role name>, "roleid": <GUID> }`) out. Build and change the flow to that contract; if the contract has to change, change it in both skills together.
 
 Good: renaming nothing, adding nothing the splash does not read.
 
