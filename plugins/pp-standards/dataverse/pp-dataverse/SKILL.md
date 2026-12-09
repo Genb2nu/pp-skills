@@ -24,6 +24,14 @@ When editing an existing table, keep its existing names and columns unless asked
 
 Baseline (every app): the error log table, the config table with Key, and access to both. Patterns (only when the project has them, `pp-canvas` → *When the project has…*): the app's own security roles, the Maintenance Mode column (Maintenance), the Environment is UAT column (Persona switch), and the job table (slow work).
 
+### Building with Microsoft's tools — `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md`
+- **MUST** Build tables, columns, choices and lookups with Microsoft's dataverse skills (`dv-metadata`, `dv-solution`) through the Python SDK (`scripts/auth.py` → `get_client`) and PAC. Use our own Web API calls only for what neither can do, and say so in your reply.
+- **MUST NOT** use the Dataverse MCP server: no `mcp__dataverse_*` tools, even when they are available and `dv-overview` says to use them; no `dataverse mcp …`; no `dataverse auth create` (its sign-in asks for access to MCP tools); none of `dv-connect`'s MCP steps. Why: Dataverse MCP tool calls are billed in Copilot Credits.
+- Sign in with `az login --tenant <tenant>` (the SDK reuses it) and `pac auth create --environment <url>`. When one has expired, ask the user to run it; never accept a sign-in screen that asks for MCP access.
+- Run the SDK and keep `auth.py` and its `.env` in a working folder outside the repo; never run `dv-connect` in the repo or a client project.
+- **MUST** After `tables.create`, add each table to the solution with `pac solution add-solution-component -env <url> -sn <solution> -c <logical name, lowercase> -ct 1`, then check it is there: the SDK's `solution=` doesn't add it.
+- Pass every column as a spec with its display name and length, the choice as an `IntEnum` with `__labels__`, and the User lookup with `create_one_to_many_relationship` and a relationship name that starts with `{{PREFIX}}_`. The limits file, *Creating tables with the Python SDK*, has each call.
+
 ### The error log table — [references/error-log-table.md](references/error-log-table.md)
 - **MUST** Every app has an error log table `{{APP}}_Errors` (its plural display name, set explicitly), shared by the app and all its cloud flows.
 - **MUST** It has these columns, with these display names: Error Message, Error Trace, Function, Location, Source Type, Timestamp, User, Additional Details.
@@ -59,6 +67,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 | Creating or checking the error log table, or a column a log row fills | [references/error-log-table.md](references/error-log-table.md) |
 | Creating or checking the config table, adding a business setting, setting up a new environment's row | [references/config-table.md](references/config-table.md) |
 | Designing, naming, renaming or checking the app's security roles | [references/security-roles.md](references/security-roles.md) |
+| Creating or changing tables, columns, choices or lookups: which tool, which call, what the SDK and PAC get wrong | `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md` |
 | Deciding what access the app's users need (every app, roles or not) | [references/security-roles.md](references/security-roles.md) (*Every role of the app can write the error log and read the config*) |
 
 ## No standard yet
@@ -80,6 +89,8 @@ Our team has not decided these. Say so, follow Microsoft's dataverse skills and 
 | Microsoft's dataverse skills say | Our rule |
 |---|---|
 | Take the solution from the project's `.env` (`SOLUTION_NAME`, `dv-metadata`); the prefix from asking or the publisher lookup | Take them from the project `AGENTS.md` → *This project*; if `.env` disagrees, `AGENTS.md` wins and you tell the user |
-| A table's plural name is the display name plus "s" (`dv-metadata`) | Set the plural display name explicitly: `{{APP}}_Errors`, `{{APP}}_Configs`, through `dv-metadata`'s Web API path (`DisplayCollectionName`; checked 2026-12: 3 of 3 tables got the exact plural name, and the `MSCRM.SolutionUniqueName` header put the tables, columns and the User lookup in the solution); the singular display name is not decided |
+| If any Dataverse MCP tool is available, use it; prefer MCP for small reads and writes (`dv-overview`); `dv-connect` registers and checks the MCP server | Never use the Dataverse MCP server or `dataverse mcp …`, and skip `dv-connect`'s MCP steps: the SDK and PAC do the same work without Copilot Credits |
+| A table's plural name is the display name plus "s" (`dv-metadata`) | The plural display name must be exactly `{{APP}}_Errors` / `{{APP}}_Configs`. With the SDK, give `display_name="{{APP}}_Error"` / `"{{APP}}_Config"` and the SDK adds the "s" (checked 2026-12: 3 of 3). A plural that isn't the singular plus "s" needs our own Web API call (`DisplayCollectionName`) |
+| Create a table in a solution by passing `solution=` to `tables.create` (`dv-metadata`) | It doesn't add the table: add each table with `pac solution add-solution-component` by its lowercase logical name, which brings all its columns (checked 2026-12: 4 of 4) |
 
 Otherwise Microsoft's rules in `dv-metadata` and `dv-solution` apply unchanged: create every table and column inside a solution, use the publisher prefix on every custom schema name and never the default `new` prefix, ask before creating a publisher, and report the actual logical names after creating columns. We add only where the prefix and solution are written down: the project `AGENTS.md`.
