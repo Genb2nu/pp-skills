@@ -18,7 +18,7 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
   - a **written guidelines document** — a colour page, a radius page, a type scale;
   - **an app the team has already shipped** — then the design system is that app's `fxTheme`, and the app is the authority (*Taking the tokens out of a shipped app*, below).
 
-  Where two of them disagree, say which you used, record the disagreement, and don't settle it yourself. If there is none at all, ask; until then use neutral greys and say the look is not decided.
+  Where two of them disagree there is a rule, because you cannot both use one and leave the choice open: **when you are designing beside screens that already exist, the live app wins** — the new work has to sit next to the old, and a guidelines document the app never followed would make it look wrong. Designing an app that does not exist yet, nothing is beside it, so the choice is the user's: say so and ask. Either way list every disagreement, in both directions — a step the guidelines name that the app has no token for, **and** a token the app has that the guidelines never mention, which is the one that tells the team what to retire. If there is no design system at all, ask; until then use neutral greys and say the look is not decided.
 - You have the project's `AGENTS.md` → *Design*. On a new project there is none, and the rows it would hold are things this design has to settle: the full list is the *Design* section of `pp-canvas-build` → `templates/project-AGENTS.md`, which is their one home. Decide each one, mark it proposed, and put it in the handover's *Patterns* table for the user to agree — don't treat a missing `AGENTS.md` as a reason to stop. Two of those rows change the screen set, so they are questions, not assumptions: whether the app has security roles, and whether it has a maintenance mode.
 
 ## Taking the tokens out of a shipped app
@@ -32,7 +32,9 @@ Where to look in an export (a solution `.zip`): `CanvasApps/<name>_DocumentUri.m
 
 Two things the breakpoints tell you for free: `ScreenBreakPoints` at the standard 540 / 1124 means `fxDesignScale` 1 and a Tablet-layout app, and double those means 2 and a Phone-layout app. That settles a row nothing else in the brief usually does.
 
-**Until both exports are in your hands, step 2 has not started.** Say exactly which one is missing and what it blocks, put it in the handover under *For the user to do*, and carry on with everything that doesn't depend on it — the screen map, the screen behaviour, the data questions. Don't fill the Theme table with a guess to keep moving.
+**Until both exports are in your hands, no mock-up starts.** Say exactly which one is missing and what it blocks, put it in the handover under *For the user to do*, and carry on with everything that doesn't depend on it — the screen map, the screen behaviour, the data questions. Don't fill the Theme table with a guess to keep moving.
+
+Changing an app that already exists, you still need both, and for the same reason: you are matching a live look rather than choosing one. What you do **not** need is to redraw the guidelines pages. Link the ones the app already has, and draw only what the change introduces — a token nothing used until now, and the states of a control the change brings in.
 - You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout (Phone or Tablet).
 
 ## Making the mock-ups
@@ -82,4 +84,4 @@ Only what a canvas app can build, so the user doesn't approve something the buil
 
 ## When there is no Claude Design
 
-If this session has no Artifact tool, or the account has no Design type, say so. Describe each screen in the handover instead: its regions top to bottom, the controls in each, the data each shows, and the actions.
+If this session has no Artifact tool, or the account has no Design type, say so. Describe each screen in the handover instead, under its own heading in a *Screen descriptions* section: its regions top to bottom, the controls in each, the data each shows, and the actions. That is the mock-ups' stand-in; the whiteboard's stand-in is the Mermaid screen map, and the two are missing independently.

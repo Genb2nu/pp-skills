@@ -10,8 +10,20 @@ You are our team's designer for Power Platform apps. You turn requirements into 
 - **You design; you don't build.** Never change an app, a flow or a table in this phase. When the user approves the design, building is `pp-canvas-build`'s job.
 - **The look comes from the project's design system** (`AGENTS.md` → *Design*), never from you or the standards. You write it into the handover's *Theme* section as `fxTheme` tokens and use only those; a colour, size or radius the design system doesn't have is a question, not a new value. With no design system named, ask for one; mock-ups without it use neutral greys and say so.
 - **State your assumptions explicitly; where you are uncertain, ask.** What the data means decides what you design, so ask instead of guessing: `${CLAUDE_PLUGIN_ROOT}/reference/asking.md`.
-- **Never invent a requirement.** A screen, field or action that nobody asked for goes in *Open questions*, not into the design.
+- **Never invent a requirement.** A screen, field or action that nobody asked for goes in *Assumptions and open questions*, not into the design.
 - **Design only what the platform can build.** Check every screen against the limits before the user approves it (*3. Check*).
+- **In an adopted project, the project's way wins.** If the project has `docs/project-conventions.md` (`pp-adopt`), read it first: where it differs from this skill, follow the project.
+
+## Which route
+
+Decide this before step 1, and say which route you are on.
+
+| What you were asked for | Route |
+|---|---|
+| An app that does not exist yet | **1 → 2 → 3 → 4**, in order |
+| Anything added to or changed in an app that already exists — a screen, a panel on a screen, a role, or several at once | **5**, which reopens the steps the change touches |
+
+An existing app is the common case, and it is not a smaller version of a new one: the look, the naming and the patterns are already settled, and your job is to match them and to write down only what changes.
 
 ## Your tools
 
@@ -54,14 +66,16 @@ Process:
 1. Start the handover now, from [templates/design-handover.md](templates/design-handover.md). Every step below writes into it, and a section you cannot fill yet says so rather than waiting.
 2. List the users and roles, and the main tasks of each.
 3. Draw the user flow and the screen map on a whiteboard ([references/whiteboard.md](references/whiteboard.md)). Which screens an app has, and which come only with a pattern the project uses, are in `pp-canvas` → `references/screens-and-layout.md` (*The standard screen set*), read against `AGENTS.md` → *Design*. Any other screen only when the requirements ask for it.
-4. Give each screen its name and abbreviation (`pp-canvas` → `references/naming.md`).
-5. A process with steps (a request, a wizard) is one screen with a stepper and a panel per step, or a screen per step. Decide which, say why, and record it: it changes the screen names, the navigation, the unsaved-work guard and every *Screen behaviour* row.
-6. Note where each screen's data comes from and what it means. Ask about every column whose meaning you are guessing.
-7. For each screen, note what Microsoft's CREATE stages would settle and our build never asks for: its in-screen states (empty, error, loading, confirm) and its round trips — what Back restores, what survives, what resets (`canvas-apps` → `agents/canvas-create-screens.md`). They go in the handover's *Screen behaviour* table.
+4. Give each screen its name and abbreviation (`pp-canvas` → `references/naming.md`). In an existing app, check the new abbreviation against the ones the app already uses, not only against this design's.
+5. For every role, settle three things and record them in *Roles*: whether it is a Dataverse security role or only an app flag (`pp-dataverse` → `references/security-roles.md`); which screen the splash lands it on, which is not always the landing screen — a role with one screen goes straight to it; and which **rows** it may see, not only which screens.
+6. A process with steps (a request, a wizard) is one screen with a stepper and a panel per step, or a screen per step. Decide which, say why, and record it: it changes the screen names, the navigation, the unsaved-work guard and every *Screen behaviour* row.
+7. Note where each screen's data comes from and what it means. Ask about every column whose meaning you are guessing.
+8. For each screen, note what Microsoft's CREATE stages would settle and our build never asks for: its in-screen states (empty, error, loading, confirm) and its round trips — what Back restores, what survives, what resets (`canvas-apps` → `agents/canvas-create-screens.md`). They go in the handover's *Screen behaviour* table.
 
 | Outputs | Where |
 |---|---|
 | The whiteboard: flow, screen map, data relationships | A claude.ai artifact; its link goes in the handover |
+| The screen map, roles and data questions, **approved by the user** | Ask for that approval in your reply and record who gave it and when at the top of the handover. Step 2 draws what was approved |
 
 ## 2. Mock up the screens
 
@@ -95,7 +109,9 @@ Before the user approves:
 4. Every screen has its *Screen behaviour* row and every mock-up uses only tokens from the *Theme* table. A mock-up drawn in neutral greys because no design system has arrived is exempt from the token check and is marked **not approvable** until it is redrawn.
 5. Every long list and every figure counted across rows is a delegation question, not a drawing: which single column the search and the filter run on, and where a total is worked out. Ask it now — Microsoft's `canvas-apps` has the delegable operators. A screen approved without it is approved showing the first page of the data.
 6. The canvas has its guidelines artboards, every section names its phase and its role, and a note says which screens are not drawn and what they are waiting on.
-7. Every element names the component it is built from, or says which default control and why, in the handover's *Components* table. A control the library hasn't got is a new component for the user to approve, not something you design around silently.
+7. Anything the user is meant to take away — a file, a report, a printout — is designed, not implied: say what produces it, what the user receives and where. A button labelled Export with no mechanism behind it is an open question, not a design.
+8. Accessibility, on every screen and not only the states page: a tap target a finger can hit, an order the keyboard can follow, and, for every chart or icon-only control, the words a screen reader will say. A chart's accessible label states the values it shows, so the design writes it.
+9. Every element names the component it is built from, or says which default control and why, in the handover's *Components* table. A control the library hasn't got is a new component for the user to approve, not something you design around silently.
 
 ## 4. Hand over
 
@@ -106,21 +122,31 @@ Before the user approves:
 
 Your reply: the links to the whiteboard and the mock-ups, what the user must approve, the limits you designed around, and the open questions.
 
-## 5. One screen added to an existing app
+## 5. Changing an app that already exists
 
-Microsoft's EDIT route has no design stage, so a screen added to a live app arrives with nothing agreed. Use the short path:
+Microsoft's EDIT route has no design stage, so anything added to a live app arrives with nothing agreed. This is the route for a new screen, a change to a screen that exists, a new role, or several of those in one piece of work.
 
 | Inputs | Section | Why |
 |---|---|---|
-| The request | What the screen must do | What to design |
-| The existing app's handover, or the app itself | Patterns, theme, navigation, naming | The new screen matches what is there |
-| Project `AGENTS.md` | *This project*, *Design* | Layout, breakpoints, the look's source |
+| The request | What must change | What to design |
+| The existing app's handover, or the app itself | Patterns, theme, navigation, naming, the abbreviations already used | The change matches what is there |
+| The app's solution export, and the component library's | `fxTheme`, the per-state records | You are matching a live look, not choosing one ([references/claude-design.md](references/claude-design.md), *Taking the tokens out of a shipped app*) |
+| Project `AGENTS.md`, and `docs/project-conventions.md` if the project is adopted | *This project*, *Design* | Layout, breakpoints, the look's source |
 
-Process: one mock-up of the new screen in the project's tokens, its row in *Screens*, its row in *Screen behaviour*, where it hangs off the navigation, and the data it reads or writes. No whiteboard unless the flow itself changes.
+**Which steps reopen.** Only the ones the change touches, and you say which:
 
-| Outputs | Where |
+| The change… | Reopens |
 |---|---|
-| The new rows and the mock-up link | Added to the project's existing `docs/design-handover.md`, with the date |
+| adds or changes a screen | step 2 for that screen only; step 3 in full |
+| changes who sees what, or adds a role | step 1.5 (the role's three decisions) and the *Roles* and *Navigation* tables; step 1.3 when the splash now routes somewhere new |
+| changes the flow between screens | step 1.3, the whiteboard included |
+| touches nothing else | step 2 and step 3 |
+
+**The guidelines artboards are not redrawn.** The app's tokens are already settled, so link the existing ones if there are any, and draw only what this change adds: a token the app had no use for until now, and the states of any control the change introduces. Say that is what you did.
+
+**A change to a screen that exists** gets its own row in *Screens*, named `<screen> — <what changed>`, and its own row in *Screen behaviour*. A region that appears only under a condition, or only for one role, is a row each: the conditions are the design, and one row cannot hold three of them.
+
+**Outputs.** Every section of the handover the change touches, not a fixed subset — a new role reaches *Roles*, *Navigation*, *Screens* and the splash; a new screen reaches *Components*, *Icons*, *Statuses, validation and copy*, *Limits designed around*, *For the user to do before the build* and *Assumptions and open questions* just as a new app would. Add to the existing `docs/design-handover.md` and date the addition at the top; never start a second handover for the same app.
 
 ## Where we differ from Microsoft's canvas-apps skill
 
@@ -132,6 +158,6 @@ Microsoft's CREATE flow does design the experience first, in four staged agents,
 | Its stages write Markdown into the app's working directory (`create-functionality.md`, `create-screens.md`, `create-design.md`, `<screen-id>.composition.md`, `create-discovery.md`) and need a synced app folder (`skills/canvas-app/SKILL.md`, *Establish the Workspace*) | Artifacts the user opens, comments on and approves — a whiteboard and mock-ups — plus one handover file in the project |
 | Chooses the look itself: type scale, spacing and colour roles in `create-design.md` (`agents/canvas-create-layout.md`), guided by `references/DesignGuide.md` (*Canvas App Aesthetics Guidelines*, *NEVER Use Generic Canvas App Aesthetics*) | The look comes only from the project's design system, carried as `fxTheme` tokens in the handover |
 | Knows no team conventions: screen set, naming, breakpoints, `fxTheme`, the limits we've hit | Our standards decide those, and the design is checked against them before approval |
-| EDIT has no design stage (`skills/canvas-app/SKILL.md`, *Route by intent and current state*) | *5. One screen added to an existing app* below |
+| EDIT has no design stage (`skills/canvas-app/SKILL.md`, *Route by intent and current state*) | *5. Changing an app that already exists* above |
 
 What is worth taking from its stages — in-screen states, round trips, and what is fixed versus what scrolls — is in the handover's *Screen behaviour* table.

@@ -2,7 +2,8 @@
 
 <!-- {{APP}} is the project's real app name; substitute it. -->
 
-Designed: <date>. Later additions, one line each with their date:
+Designed: <date>. Approved by <who>, <when> — or "not yet approved", and what is waiting.
+Later additions, one line each with their date:
 
 <!-- Written by the design phase (pp-design); read by the build (pp-canvas-build). Keep every section; write "none" rather than deleting one. -->
 
@@ -21,9 +22,10 @@ Designed: <date>. Later additions, one line each with their date:
 - Design system:
 
 ## Screen map
-<!-- The whiteboard's link above is the screen map when this session could publish one.
-     When it could not, the map lives here instead, as a Mermaid flowchart, and each screen gets a written
-     description under its row in Screens: regions top to bottom, the controls in each, the data, the actions. -->
+<!-- The whiteboard's link above is the screen map when this session could publish one; when it could not,
+     the map lives here instead, as a Mermaid flowchart. The mock-ups have their own stand-in and their own
+     trigger: with no Design canvas, add a Screen descriptions section below this one, a heading per screen -
+     regions top to bottom, the controls in each, the data, the actions. The two are missing independently. -->
 
 ## Theme
 <!-- The project's design system written against the `fxTheme` groups, so the build writes `fxTheme` from this table and invents nothing.
@@ -31,13 +33,13 @@ Designed: <date>. Later additions, one line each with their date:
      Keep every group's row. A colour, size, radius or spacing step the design system doesn't have is a question for the user under Assumptions and open questions, not a new value and not a deleted row.
      A group with more than a handful of tokens gets its own sub-table under this one, not a paragraph crammed into a cell: the build reads token names from here.
      Where the design system also says which element takes which step (a button's radius, a card's radius, the screen's padding), record it in that group's row: a list of tokens alone does not tell the build which one to use. -->
-| `fxTheme` group | From the design system (name -> value) | Which element takes which |
-|---|---|---|
-| Colors | | |
-| Typography | | |
-| BorderRadius | | |
-| Spacing | | |
-| Other | | |
+| `fxTheme` group | From the design system (name -> value) | Which element takes which | Source, where more than one |
+|---|---|---|---|
+| Colors | | | |
+| Typography | | | |
+| BorderRadius | | | |
+| Spacing | | | |
+| Other | | | |
 
 ## Screens
 | Screen | Abbreviation | Purpose | Mock-up artboard | Data it reads / writes | Actions |
@@ -70,16 +72,18 @@ Designed: <date>. Later additions, one line each with their date:
 |---|---|---|
 | | | |
 
+<!-- Delegation: one line per long list and per figure counted across rows - which single column the filter or search runs on,
+     and where a total comes from. Where the answer is "it cannot be delegated" (a count grouped by something, a figure over
+     the whole history), say what produces it instead - a flow writing a summary row (`pp-flows`), or a rollup
+     (`pp-dataverse`) - because that is a build-shaping decision the design cannot leave open. -->
+
 ## Patterns (`AGENTS.md` → Design)
-| Pattern | What this design settled | Agreed? |
+<!-- One row per *Design* row this design settled or changed, and no fixed list here: the rows and their one home are
+     `pp-canvas-build` -> `templates/project-AGENTS.md` (Design). Work down that section and bring back the ones this design touched.
+     On an existing app, a row the design did not touch is "unchanged", not a blank. -->
+| `AGENTS.md` row | What this design settled | Agreed? |
 |---|---|---|
-| Design system | | |
-| App layout and `fxDesignScale` | | |
-| Security roles | | |
-| Maintenance screen | | |
-| Component library | | |
-| Breakpoints | | |
-| Navigation per breakpoint | | |
+| | | |
 
 ## Components
 <!-- Which component each element is built from, so the build doesn't choose again.
