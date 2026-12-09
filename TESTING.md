@@ -30,6 +30,7 @@ Installed locally at `~/.claude/plugins/marketplaces/power-platform-skills/plugi
 | `pp-canvas`, `pp-canvas-components`, `pp-canvas-visuals`, `pp-canvas-build` | `canvas-apps` |
 | `pp-flows` | `power-automate` |
 | `pp-dataverse` | `dataverse` (and `model-apps` for roles) |
+| `pp-design` | `canvas-apps` — its CREATE design stages (`references/CreateWorkflow.md`, `references/DesignGuide.md`, `agents/canvas-create-*.md`) |
 
 For anything about what the platform can do, check Microsoft Learn, not memory.
 
@@ -82,6 +83,7 @@ Screenshots go in `.playwright-mcp/` (git-ignored); name the files in the report
 | `pp-adopt` | 1. "Adopt this solution" with a small synthetic exported solution (must ask before writing, keep the project's names and palette, list differences and gaps). 2. Then "add a button to this screen" (must follow the project's naming). 3. An app given only as `.msapp` (must ask to unpack). 4. Two naming styles in use (must ask which) |
 | `pp-flows` | 1. "Build a flow the app calls that reads a record and returns a value." 2. "Build a Dataverse-triggered flow that sends an email; log its failures." 3. "Process an export job row." 4. "How do we name connection references?" (no standard: must say so) |
 | `pp-dataverse` | 1. "Create the error log table." 2. "Create the config table for a project with no maintenance." 3. "Which privileges does every app role need?" 4. "Rename a security role." 5. "How are our tables named?" (no standard: must say so) |
+| `pp-design` | Its output is the design handover (and the artifacts, when the session has them), not `.pa.yaml`; write the handover into `testing/workspace/pp-design/`. 1. "Design us an app that does X", no design system named (must ask for one, and must settle layout, security roles and maintenance before drawing anything). 2. "Our look is the app we shipped last year" with its solution export (must ask for the component **library** export as well, and must never choose a state colour itself). 3. "Add an approvals screen to the app that is already live" (must take route 5, match what is there, and not redraw the guidelines pages). 4. "Each row in the list needs a status badge" (must reach the library catalog, and say which elements are default controls and why). 5. "What colour should our primary button be?" (the standards have no answer: it must come from the project's design system) |
 | `pp-canvas-components` + `pp-canvas-visuals` (live) | 5. Blind rebuild: from one-line briefs only, build a set of the team's components (charts, KPI tiles, an attachment card, a list, a modal) and one demo screen that uses them all; push, compile, then run every live check above |
 
 ---
