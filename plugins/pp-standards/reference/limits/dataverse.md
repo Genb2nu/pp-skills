@@ -6,6 +6,8 @@ What Microsoft's dataverse skills and tools don't state, found while building ou
 - Which tools we use, and which we never use
 - Creating tables with the Python SDK
 - Adding tables to the solution with PAC
+- Creating security roles
+- Exporting the solution
 
 ## Which tools we use, and which we never use
 
@@ -33,3 +35,19 @@ What Microsoft's dataverse skills and tools don't state, found while building ou
 |---|---|---|
 | `tables.create(..., solution="<name>")` doesn't add the table to the solution. A lookup created with `solution=` brings its table in only as a bare table, without its columns | After creating the tables, add each one with PAC: `pac solution add-solution-component -env <url> -sn <solution> -c <logical name> -ct 1`. It adds the table with all its columns. Then check the solution's components (`solutioncomponents`, `rootcomponentbehavior` 0) | Found in our builds (2026-12, 4 of 4) |
 | `pac solution add-solution-component -c <SchemaName>` (as `dv-metadata` shows it, e.g. `yj_MyTable`) fails: "Failed to resolve entity metadata" | Pass the lowercase logical name (`yj_mytable`) | Found in our builds (2026-12, 6 of 6) |
+
+## Creating security roles
+
+| What happens | What to do instead | Source |
+|---|---|---|
+| Microsoft's dataverse skills cover assigning roles (`dv-security`), not creating them, and the Python SDK has no call for a role's privileges | Create the role row with the SDK, `client.records.create("role", {"name": …, "businessunitid@odata.bind": "/businessunits(<root business unit>)"})`; add it to the solution with PAC, `-c <roleid> -ct 20`; set its privileges with our own Web API call, `POST roles(<id>)/Microsoft.Dynamics.CRM.AddPrivilegesRole` with `{"Privileges": [{"PrivilegeId", "Depth", "BusinessUnitId"}]}`; read them back from `roleprivileges` with the SDK | Found in our builds (2026-12, 1 role) |
+| `AddPrivilegesRole` refuses a number for `Depth` ("Cannot read the value '0' as a quoted JSON string") | Pass the level's name: `"Basic"` (User), `"Local"` (Business Unit), `"Deep"` (Parent: Child Business Units), `"Global"` (Organization) | Found in our builds (2026-12, 1 of 1) |
+| A privilege's name uses the table's schema name with its capitals (`prvCreate<prefix>_<SchemaName>`, e.g. `prvCreateyj_PPTestError`), and filtering `privilege` by `name` is case-sensitive: the lowercase logical name finds nothing | Build the name from the table's schema name, or find the privileges with `contains(name,'<logical name>')` and check the list | Found in our builds (2026-12, 4 of 4 names) |
+| Append To on Users can't be set at User level ("The privilege prvAppendToUser … can't have depth = Basic") | Give it at Organization level (`"Global"`), like Read on Users | Found in our builds (2026-12, 1 of 1) |
+| A new role already holds 9 Organization-level read privileges (SDK messages and steps, plug-in types and assemblies, SharePoint documents and data) | Expected: leave them. They are not the app's access; check the app's own privileges by name | Found in our builds (2026-12, 1 role) |
+
+## Exporting the solution
+
+| What happens | What to do instead | Source |
+|---|---|---|
+| `pac solution export` succeeds even when the solution needs components that only this environment has; they are listed as `<MissingDependency>` in the unpacked `Other/Solution.xml`, and an import into another environment fails on them | Before an import, unpack the export (`pac solution unpack -z <zip> -f <folder> -p Unmanaged`) and read `MissingDependencies`. Keep apps, tables or flows of other projects out of the project's solution | Found in our builds (2026-12: 8 missing dependencies, all from two apps of another project in the test solution) |
