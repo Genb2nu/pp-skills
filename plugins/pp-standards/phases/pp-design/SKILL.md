@@ -63,10 +63,10 @@ The design follows our standards; read the part you need, never copy it into the
 | Existing tables, if any | Columns and what they mean | What the screens can show |
 
 Process:
-1. Start the handover now, at `docs/design-handover.md` (or the path `AGENTS.md` names), from [templates/design-handover.md](templates/design-handover.md). Every step below writes into it, and a section you cannot fill yet says so rather than waiting.
+1. Start the handover now, at `docs/design-handover.md`, from [templates/design-handover.md](templates/design-handover.md). Every step below writes into it, and a section you cannot fill yet says so rather than waiting.
 2. List the users and roles, and the main tasks of each.
 3. Settle the ground before you draw. Each of these is a **question, not an assumption**, because each one changes either the screen set or every number in the theme:
-   - **Layout, Phone or Tablet**, which sets `fxDesignScale` to 2 or 1. Every size, spacing step, radius and breakpoint is a Tablet base value times it, so the whole *Theme* table is wrong at the wrong scale. On an existing app, read it off `fxEnum.ScreenBreakPoints` instead of asking.
+   - **Layout, Phone or Tablet**, which sets `fxDesignScale` to 2 or 1. Every size, spacing step, radius and breakpoint is a Tablet base value times it, so the whole *Theme* table is wrong at the wrong scale. On an existing app, read `fxDesignScale` from its `App.Formulas`, or from `AGENTS.md` → *This project* → Layout, instead of asking. `fxEnum.ScreenBreakPoints` at the standard 540 / 1124 confirms it, but a project may use the design's own breakpoints, and then the breakpoints tell you nothing.
    - **Security roles**, and **a maintenance mode** — they decide whether `scr_NonAuthorized` and `scr_Maintenance` are on the map.
    - **Where the app runs, on what, and who is holding it:** a shared device means the signed-in account is the handset and not the person, so "who did this" is a design problem with screens attached. Ask what happens when the network is not there — the team has no offline standard, so say that plainly and follow Microsoft's `canvas-apps`, rather than designing as if the network is always up (`pp-canvas`).
    - **Who has never seen this app before.** Staff who rotate, or an app replacing paper, make first use a design decision, not a training problem.
@@ -92,7 +92,7 @@ Process:
 |---|---|---|
 | The approved screen map | Screens and their tasks | What to mock up |
 | The project's design system | Palette, radius, header, navigation, cards | The look |
-| `AGENTS.md` → *Design* | Layout, breakpoints, navigation per breakpoint | Which sizes to show |
+| `AGENTS.md` → *This project* (Layout) and *Design* (breakpoints, navigation per breakpoint) | Layout, breakpoints, navigation per breakpoint | Which sizes to show |
 
 Process ([references/claude-design.md](references/claude-design.md)):
 1. Fill the handover's *Theme* table from the design system, against the `fxTheme` groups (`pp-canvas-components` → `references/theme.md`), before you draw anything: those tokens are the only colours, type, radius and spacing a mock-up may use, and the build writes `fxTheme` from them. Every group gets its row. A group or value the design system doesn't give is an open question in the handover, never a value you choose and never a row you leave out.
@@ -100,7 +100,7 @@ Process ([references/claude-design.md](references/claude-design.md)):
 3. **Design from the project's component library, not from default controls** (`AGENTS.md` → *Design* → Component library). Every element is one of its components: take it from `pp-canvas-components` → `references/library-catalog.md` (*Choosing a component*) and name it on the artboard. A default control only where that table has none, and inside a gallery row, where a component cannot go.
 4. One artboard per screen at each size the project uses: one width below SM and one above MD, taking the breakpoints and dividing by `fxDesignScale` so the artboard is in the same units as the screen it stands for.
 5. **Lay the canvas out in sections, one per job somebody does**, each numbered and named, with a strip under the name saying when in the process it happens and which role is looking at it, coloured by role (*Sections, phases and roles*).
-6. Use only what a canvas app builds: modern controls in auto-layout containers. Mark anything else (a chart, a badge, a ring) as a custom visual (`pp-canvas-visuals`).
+6. Use only what a canvas app builds: modern controls in auto-layout containers. Mark a chart, a progress bar, a gauge or a ring as a custom visual (`pp-canvas-visuals`). A badge, card or tile is containers and labels, not a custom visual — say which it is, because native is what reflows inside a gallery row.
 7. Sample content is clearly marked as sample, and follows what the user told you the data means.
 8. Per screen, decide what stays fixed and what scrolls, and what changes at phone width (`canvas-apps` → `agents/canvas-create-layout.md`, *Concrete Composition*): one arrangement, not alternatives. It goes in the handover's *Screen behaviour* table.
 
@@ -124,7 +124,7 @@ Before the user approves the mock-ups. Step 1.10 already asked the questions tha
 
 | Outputs | Where |
 |---|---|
-| Design handover | `docs/design-handover.md` in the project (or the path `AGENTS.md` names), from [templates/design-handover.md](templates/design-handover.md) |
+| Design handover | `docs/design-handover.md` in the project, from [templates/design-handover.md](templates/design-handover.md) |
 | The *Design* rows this design settled | Proposed to the user for the project's `AGENTS.md`; written only when they agree. The rows, and their one home, are `pp-canvas-build` → `templates/project-AGENTS.md` (*Design*) — don't keep a second list here |
 
 Your reply: the links to the whiteboard and the mock-ups, what the user must approve, the limits you designed around, and the open questions.

@@ -4,6 +4,7 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
 
 ## Contents
 - Before you start
+- Taking the tokens out of a shipped app
 - Making the mock-ups
 - The guidelines artboards
 - Sections, phases and roles
@@ -21,6 +22,7 @@ Claude Design is a claude.ai design canvas of live artboards. Use it to show the
   Where two of them disagree there is a rule, because you cannot both use one and leave the choice open: **when you are designing beside screens that already exist, the live app wins** — the new work has to sit next to the old, and a guidelines document the app never followed would make it look wrong. Designing an app that does not exist yet, nothing is beside it, so the choice is the user's: say so and ask. Either way list every disagreement, in both directions — a step the guidelines name that the app has no token for, **and** a token the app has that the guidelines never mention, which is the one that tells the team what to retire. If there is no design system at all, ask; until then use neutral greys and say the look is not decided.
 - **If the project uses the team component library, ask for the library's solution export**, whatever shape the design system has. The states artboard is drawn from the components' own per-state records, and `fxTheme` does not contain them — so this is a separate request from the design system, and the one people forget.
 - You have the project's `AGENTS.md` → *Design*. On a new project there is none, and the rows it would hold are things this design has to settle: the full list is the *Design* section of `pp-canvas-build` → `templates/project-AGENTS.md`, which is their one home. Decide each one, mark it proposed, and put it in the handover's *Patterns* table for the user to agree — don't treat a missing `AGENTS.md` as a reason to stop.
+- You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout, Phone or Tablet (`AGENTS.md` → *This project*).
 
 ## Taking the tokens out of a shipped app
 
@@ -36,7 +38,6 @@ Two things the breakpoints tell you for free: `ScreenBreakPoints` at the standar
 **Until both exports are in your hands, no mock-up starts.** Say exactly which one is missing and what it blocks, put it in the handover under *For the user to do*, and carry on with everything that doesn't depend on it — the screen map, the screen behaviour, the data questions. Don't fill the Theme table with a guess to keep moving.
 
 Changing an app that already exists, you still need both, and for the same reason: you are matching a live look rather than choosing one. What you do **not** need is to redraw the guidelines pages. Link the ones the app already has, and draw only what the change introduces — a token nothing used until now, and the states of a control the change brings in.
-- You know the sizes: the project's breakpoints (`AGENTS.md` → *Design*; the defaults and how they are used are in `pp-canvas` → `references/responsive.md`) and its layout (Phone or Tablet).
 
 ## Making the mock-ups
 
@@ -78,7 +79,7 @@ Only what a canvas app can build, so the user doesn't approve something the buil
 - **A library input is bigger than the box you drew.** Each one shows a label, a mandatory marker, hint text and a line for its error message, whether or not the design asks for them. Draw all four, or the screen is designed shorter than it will build and the first validation message pushes the layout down.
 - Modern controls laid out in auto-layout containers: rows and columns, not free placement (`pp-canvas` → *Screens and layout*).
 - A repeated row (a list or card in a gallery) follows `${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md` (*Design around it*) and `pp-canvas-components` → `references/using-a-component.md` (*Deciding to build one*): check them before you draw the row.
-- Charts, badges, progress rings and gauges are custom visuals; label them so the build knows (`pp-canvas-visuals`).
+- Charts, progress bars, rings and gauges are custom visuals; a badge, card or tile is containers and labels. Label which it is, so the build knows (`pp-canvas-visuals`).
 - Icons chosen with `${CLAUDE_PLUGIN_ROOT}/reference/icons.md`. Each icon is labelled with its icon name.
 - Colours, radius and spacing from the design system's tokens. A colour the design system doesn't have is a question, not a new colour.
 - Sample content that matches what the user said the data means, marked as sample (`${CLAUDE_PLUGIN_ROOT}/reference/asking.md`).
