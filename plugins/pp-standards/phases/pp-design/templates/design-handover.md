@@ -97,7 +97,9 @@ Later additions, one line each with their date:
 <!-- Which component each element is built from, so the build doesn't choose again.
      Take them from `pp-canvas-components` -> `references/library-catalog.md` (Choosing a component).
      A default control needs a reason: the catalog has nothing for it, or it sits inside a gallery row, where a component cannot go.
-     A component the design needs and the library hasn't got is a new component, not a redesign: say so here and let the user decide. -->
+     A component the design needs and the library hasn't got is a new component, not a redesign: say so here and let the user decide.
+     The exception is an element inside a gallery or form row, where no component can go whatever the catalog holds:
+     that one is built from the controls in the row template, and the reason column says so. -->
 | Screen | Element | Component | A default control instead, because |
 |---|---|---|---|
 | | | | |

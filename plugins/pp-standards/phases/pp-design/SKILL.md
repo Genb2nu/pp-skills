@@ -79,7 +79,7 @@ Process:
 10. **Ask the three questions that move boxes, before you ask for approval**, because each can change the map you are about to have approved:
    - every long list and every figure counted across rows is a delegation question — which single column the filter or search runs on, and where a total comes from. A screen approved without it is approved showing the first page of the data;
    - anything the user is meant to take away — a file, a report, a printout — needs a mechanism. A button labelled Export with nothing behind it is an open question, not a design;
-   - any control the library hasn't got is a new component for the user to approve (`pp-canvas-components` → `references/library-catalog.md`), not something you design around silently.
+   - any control the library hasn't got is a new component for the user to approve (`pp-canvas-components` → `references/library-catalog.md`), not something you design around silently — unless it sits in a gallery or form row, where a component cannot go (`${CLAUDE_PLUGIN_ROOT}/reference/limits/canvas.md`, *Design around it*). That one is built from the controls in the row template, and says so in *Components*.
 
 | Outputs | Where |
 |---|---|
@@ -144,16 +144,16 @@ Microsoft's EDIT route has no design stage, so anything added to a live app arri
 
 | The change… | Reopens |
 |---|---|
-| adds or changes a screen | step 2 for that screen only; step 3 in full |
-| changes who sees what, or adds a role | step 1.5 (the role's three decisions) and the *Roles* and *Navigation* tables; step 1.3 when the splash now routes somewhere new |
-| changes the flow between screens | step 1.3, the whiteboard included |
+| adds or changes a screen | step 1.9 for that screen (its *Screen behaviour* row), step 2 for that screen only; step 3 in full |
+| changes who sees what, or adds a role | step 1.6 (the role's three decisions, the splash landing included) and the *Roles* and *Navigation* tables; step 1.4 when the route through the screens changes |
+| changes the flow between screens | step 1.4, the whiteboard included |
 | touches nothing else | step 2 and step 3 |
 
 **The guidelines artboards are not redrawn.** The app's tokens are already settled, so link the existing ones if there are any, and draw only what this change adds: a token the app had no use for until now, and the states of any control the change introduces. Say that is what you did.
 
 **A change to a screen that exists** gets its own row in *Screens* and in *Screen behaviour*, keeping the screen's real name — the build reads names from that column — with what changed in the Purpose cell. A region that appears only under a condition, or only for one role, is a row each: the conditions are the design, and one row cannot hold three of them.
 
-**Outputs.** Every section of the handover the change touches, not a fixed subset — a new role reaches *Roles*, *Navigation*, *Screens* and the splash; a new screen reaches *Components*, *Icons*, *Statuses, validation and copy*, *Limits designed around*, *For the user to do before the build* and *Assumptions and open questions* just as a new app would. Add to the existing `docs/design-handover.md` and date the addition at the top; never start a second handover for the same app.
+**Outputs.** Every section of the handover the change touches, not a fixed subset — a new role reaches *Roles*, *Navigation*, *Screens* and the splash; a new screen reaches *Screen behaviour*, *Components*, *Icons*, *Statuses, validation and copy*, *Limits designed around*, *For the user to do before the build* and *Assumptions and open questions* just as a new app would. Add to the existing `docs/design-handover.md` and date the addition at the top; never start a second handover for the same app.
 
 ## Where we differ from Microsoft's canvas-apps skill
 
