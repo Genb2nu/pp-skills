@@ -103,6 +103,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - No bare numbers in size and position formulas: write the value they depend on (`Parent.Width - cmp_DataTile.Width`, `fxAppDefaults.Layout.<Name>`), never `Parent.Width - 312`.
 
 ### Dashboards and long lists — [references/dashboards-and-lists.md](references/dashboards-and-lists.md)
+- **MUST** Never count or de-duplicate rows loaded into the app (`ForAll` over a table, `ClearCollect` from a table, a non-delegable query) when the table can pass the data row limit (2,000 at most): the extra rows are dropped silently. Count on the server (a flow, an aggregate query, summary columns), or load in parts under the limit and warn when a part hits it.
 - **MUST** Tiles, charts and tables on one dashboard count the same records under the same filters; a chart that counts only part of them says so, or adds a bar for the rest.
 - **MUST** Compute each percentage once in the data with the total its label names, and bind the label to that field.
 - Free text is compared after `Upper(Trim())` (Power Fx `=` and `Distinct` on text are case-sensitive), with one shared function deciding what blank means.

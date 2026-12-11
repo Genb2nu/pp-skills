@@ -8,6 +8,7 @@ How our team loads test data into an app's tables for a volume or end-to-end tes
 - Insert in batches, parents first
 - Make the data visible to the app
 - Know the expected numbers before you look at the screen
+- Load more rows than the app's row limit
 
 ### Check what fires before you insert
 Before the first insert, list every cloud flow, business rule and plug-in that triggers on create or update of each table you will fill (the solution's `Workflows/` and the trigger's `filterexpression`). Wherever a column's **default** value starts one (an AI prompt per row, an email, a job), send that column explicitly with a value that doesn't. Never insert rows into job, notification or error tables for a test; they exist to start flows. Ask before changing a parent's status when a flow listens to that status.
@@ -41,3 +42,8 @@ Why: data the app filters out tests nothing; in our build, test data under a par
 Compute every number a dashboard should show straight from the tables with a script, once with the app's own formula logic and once by what the label says. Then read the screen. A screen number that matches the app's logic but not the label is a formula bug; one that matches neither is a loading or delegation problem.
 
 Why: without an independent count, a wrong tile looks plausible; with both counts, the cause is clear.
+
+### Load more rows than the app's row limit
+For a volume test, give at least one table the app loads more rows than the app's data row limit (2,000 at most; check the app's setting), within one filter the app uses (one cycle, one category), and compare that view with a smaller one (a single category).
+
+Why: below the limit, a screen that loads rows into the app counts correctly and its truncation bug stays hidden. In our build the first run (561 child rows) showed every number right; with 2,156 rows the same screen kept exactly 2,000 and undercounted, while the single-category view stayed exact.

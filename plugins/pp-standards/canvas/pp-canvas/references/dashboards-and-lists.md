@@ -3,11 +3,21 @@
 How our team builds the numbers on a dashboard and the lists that can grow long. Microsoft's `canvas-app` skill covers the controls and delegation; this file is what we add. Charts themselves: `pp-canvas-visuals`.
 
 ## Contents
+- A number never comes from a table loaded into the app when the table can pass the row limit
 - Every number counts from the same set, or says what it counts
 - A percentage divides by what its label names
 - Compare free text after normalising it
 - A refresh reloads every source the numbers use
 - A long list shows its scrollbar and its size
+
+### A number never comes from a table loaded into the app when the table can pass the row limit
+`ForAll(<Dataverse table or Filter>)`, `ClearCollect`/`Collect` from a table, and any non-delegable query bring back at most the app's data row limit (500 by default, 2,000 at most), silently, however many rows match. A dashboard number that counts or de-duplicates rows loaded this way is wrong as soon as the rows pass the limit. Count on the server instead: a flow or an aggregate query returns the numbers, or summary columns on the parent rows keep the app down to one row per parent. If a load can't avoid it, load in parts that each stay under the limit (per category) and show a warning when any part returns exactly the limit.
+
+Why: in our build the dashboard loaded child rows with `ForAll(Filter(<child table>, …))`. With 2,156 matching rows it kept exactly 2,000: unique people 1,657 instead of 1,790, winners 260 instead of 284, while one category (616 rows) was exact. In a larger environment the whole showed fewer winners than one of its categories (40 against 61). Nothing on screen warned.
+
+Good: `fnGetDashboardStats.Run(<cycle>, <category>)` (a flow returning the counts as JSON), or `CountRows` on a delegable filter for a plain count.
+
+Bad: `ClearCollect(colMembers, ForAll(Filter(Members, Parent.Cycle = x) As m, {…}))` and `CountRows(Distinct(colMembers, Email))` on a table that grows with the data.
 
 ### Every number counts from the same set, or says what it counts
 Tiles, charts and tables on one dashboard count the same records under the same filters. When a chart or table can only count part of them (for example only records that have child rows), its title or a note says so, or it adds a bar for the rest, so the parts add up to the tile.

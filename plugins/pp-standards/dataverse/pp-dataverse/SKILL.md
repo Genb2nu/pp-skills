@@ -35,7 +35,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 ### Test data — [references/test-data.md](references/test-data.md)
 - **MUST** Before inserting test data, list the flows that trigger on each table and send explicitly every column whose default would start one (AI prompts, emails, jobs). Never insert rows into job, notification or error tables for a test, not even "optional" ones a dashboard might count.
 - **MUST** Mark every test row (`ZZTEST…`) and write every created id to a file outside the repo; remove test data later by those ids, children first, never by a name filter.
-- Insert in batches with `records.create` lists (CreateMultiple), parents first; recalculate rollups; check the app's own filters show the data; compute the expected numbers before reading the screen.
+- Insert in batches with `records.create` lists (CreateMultiple), parents first; recalculate rollups; check the app's own filters show the data; compute the expected numbers before reading the screen; for a volume test, put more rows than the app's row limit (2,000) into one view the app loads.
 
 ### The error log table — [references/error-log-table.md](references/error-log-table.md)
 - **MUST** Every app has an error log table `{{APP}}_Errors` (its plural display name, set explicitly), shared by the app and all its cloud flows.
