@@ -1,0 +1,81 @@
+# Loading skeleton: gray cards in the shape of the screen's content while it loads (screens-and-layout.md, Loading state).
+#   - Paste as a screen-level overlay after the root (with the other overlays), and rename XX to the screen's abbreviation.
+#   - X/Y/Width/Height: cover the content area only, so the header and the filters stay visible.
+#     XX_conv_Content stands for the container that holds the cards.
+#   - tmpCards: one row per card the user will see, read from the real control (never typed numbers), so the
+#     skeleton follows the layout at every width. x/y are relative to XX_conv_Content: add the X/Y of every
+#     container between the card and XX_conv_Content (here XX_conv_Section). Kind picks the shape:
+#       "Tile"  a number tile: icon circle, label line, number line
+#       "Chart" a chart card: title, subtitle, ring
+#       "Bars"  a chart card: title, bars
+#       "Rows"  a list or table card: title, one line per row that fits
+#   - Colours come from fxTheme (Mid(JSON(<colour>), 2, 7) is "#rrggbb"); the band sweeping across is an SVG
+#     animateTransform, so no timer is needed.
+#   - Each card is drawn 1 px larger than the card it covers, or a coloured card edge shows through.
+#   - Visible: the screen's loading flag. Show every card until the whole load is done.
+#   - If XX_conv_Content scrolls, the skeleton assumes it is at the top (true when a filter at the top changes).
+- XX_img_Skeleton:
+    Control: Image
+    Properties:
+      AccessibleLabel: =fxAppDefaults.Strings.Loading
+      Height: =XX_conv_Content.Height
+      Image: |-
+        =With(
+            {
+                tmpW: Self.Width,
+                tmpH: Self.Height,
+                tmpR: fxTheme.BorderRadius.Card,
+                tmpCard: Mid(JSON(fxTheme.Colors.Neutral00), 2, 7),
+                tmpLine: Mid(JSON(fxTheme.Colors.Neutral20), 2, 7),
+                tmpBase: Mid(JSON(fxTheme.Colors.Neutral20), 2, 7),
+                tmpGlow: Mid(JSON(fxTheme.Colors.Neutral10), 2, 7),
+                tmpCards: Table(
+                    {Kind: "Tile", x: XX_conv_Section.X + XX_cmp_TileTotal.X, y: XX_conv_Section.Y + XX_cmp_TileTotal.Y, w: XX_cmp_TileTotal.Width, h: XX_cmp_TileTotal.Height},
+                    {Kind: "Chart", x: XX_conv_ChartByStatus.X, y: XX_conv_ChartByStatus.Y, w: XX_conv_ChartByStatus.Width, h: XX_conv_ChartByStatus.Height},
+                    {Kind: "Bars", x: XX_conv_ChartByMonth.X, y: XX_conv_ChartByMonth.Y, w: XX_conv_ChartByMonth.Width, h: XX_conv_ChartByMonth.Height},
+                    {Kind: "Rows", x: XX_conv_RequestsCard.X, y: XX_conv_RequestsCard.Y, w: XX_conv_RequestsCard.Width, h: XX_conv_RequestsCard.Height}
+                )
+            },
+            "data:image/svg+xml;utf8," & EncodeUrl(
+                "<svg xmlns='http://www.w3.org/2000/svg' width='" & Round(tmpW, 0) & "' height='" & Round(tmpH, 0) & "' viewBox='0 0 " & Round(tmpW, 0) & " " & Round(tmpH, 0) & "'>" &
+                "<defs><linearGradient id='sk' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='" & Round(tmpW, 0) & "' y2='0'>" &
+                "<stop offset='0.3' stop-color='" & tmpBase & "'/><stop offset='0.5' stop-color='" & tmpGlow & "'/><stop offset='0.7' stop-color='" & tmpBase & "'/>" &
+                "<animateTransform attributeName='gradientTransform' type='translate' from='-" & Round(tmpW, 0) & " 0' to='" & Round(tmpW, 0) & " 0' dur='1.5s' repeatCount='indefinite'/>" &
+                "</linearGradient></defs>" &
+                Concat(
+                    tmpCards,
+                    // the card
+                    "<rect x='" & Round(x - 1, 0) & "' y='" & Round(y - 1, 0) & "' width='" & Round(w + 2, 0) & "' height='" & Round(h + 2, 0) & "' rx='" & tmpR & "' fill='" & tmpCard & "' stroke='" & tmpLine & "'/>" &
+                    Switch(
+                        Kind,
+                        "Tile",
+                        "<circle cx='" & Round(x + 0.4 * h, 0) & "' cy='" & Round(y + h / 2, 0) & "' r='" & Round(0.22 * h, 0) & "' fill='url(#sk)'/>" &
+                        "<rect x='" & Round(x + 0.8 * h, 0) & "' y='" & Round(y + 0.3 * h, 0) & "' width='" & Round(0.45 * (w - 0.8 * h), 0) & "' height='12' rx='6' fill='url(#sk)'/>" &
+                        "<rect x='" & Round(x + 0.8 * h, 0) & "' y='" & Round(y + 0.55 * h, 0) & "' width='" & Round(0.2 * (w - 0.8 * h), 0) & "' height='18' rx='6' fill='url(#sk)'/>",
+                        "Chart",
+                        "<rect x='" & Round(x + 20, 0) & "' y='" & Round(y + 22, 0) & "' width='" & Round(0.6 * w, 0) & "' height='14' rx='7' fill='url(#sk)'/>" &
+                        "<rect x='" & Round(x + 20, 0) & "' y='" & Round(y + 46, 0) & "' width='" & Round(0.4 * w, 0) & "' height='10' rx='5' fill='url(#sk)'/>" &
+                        "<circle cx='" & Round(x + w / 2, 0) & "' cy='" & Round(y + 70 + (h - 70) / 2, 0) & "' r='" & Round(0.3 * Min(w, h - 70), 0) & "' fill='none' stroke='url(#sk)' stroke-width='" & Round(0.14 * Min(w, h - 70), 0) & "'/>",
+                        "Bars",
+                        "<rect x='" & Round(x + 20, 0) & "' y='" & Round(y + 22, 0) & "' width='" & Round(0.35 * w, 0) & "' height='14' rx='7' fill='url(#sk)'/>" &
+                        Concat(
+                            Sequence(8) As tmpBar,
+                            "<rect x='" & Round(x + 30 + (tmpBar.Value - 1) * (w - 60) / 8, 0) & "' y='" & Round(y + h - 30 - (0.25 + Mod(tmpBar.Value * 37, 10) / 16) * (h - 90), 0) & "' width='" & Round((w - 60) / 8 * 0.6, 0) & "' height='" & Round((0.25 + Mod(tmpBar.Value * 37, 10) / 16) * (h - 90), 0) & "' rx='4' fill='url(#sk)'/>"
+                        ),
+                        "Rows",
+                        "<rect x='" & Round(x + 20, 0) & "' y='" & Round(y + 22, 0) & "' width='" & Round(0.3 * w, 0) & "' height='14' rx='7' fill='url(#sk)'/>" &
+                        Concat(
+                            Filter(Sequence(30) As tmpRow, 80 + tmpRow.Value * 44 < h) As tmpRow,
+                            "<rect x='" & Round(x + 20, 0) & "' y='" & Round(y + 40 + tmpRow.Value * 44, 0) & "' width='" & Round(w - 40, 0) & "' height='14' rx='7' fill='url(#sk)'/>"
+                        ),
+                        ""
+                    )
+                ) &
+                "</svg>"
+            )
+        )
+      ImagePosition: =ImagePosition.Fill
+      Visible: =ctxShowLoading
+      Width: =XX_conv_Content.Width
+      X: =XX_conv_Screen.X + XX_conv_Content.X
+      Y: =XX_conv_Screen.Y + XX_conv_Content.Y
