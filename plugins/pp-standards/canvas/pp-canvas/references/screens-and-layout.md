@@ -376,6 +376,17 @@ The loading spinner (the library `cmp_LoadingSpinner` or the project's own overl
 
 Why: a spinner that never clears on the error path traps the user. Make sure `false` is set on every path.
 
+### Choose a spinner or a skeleton
+Two loading states, both driven by `ctxShowLoading`:
+- **Spinner** (default): saves, deletes, flow calls, and loads that usually finish within about a second. The overlay covers the screen and blocks input.
+- **Skeleton** (option): screen content that takes longer to load, such as a dashboard, a long list or a detail page reloading after a filter change. Gray cards in the shape of the content appear where the tiles, charts, lists and tables will be, with a light band sweeping across. Every card stays skeleton until the whole load is done, then the content appears together. The controls that start a load (filters, search) are disabled while it runs, so a second load can't start mid-way.
+
+Build the skeleton from [../templates/loading-skeleton.pa.yaml](../templates/loading-skeleton.pa.yaml): **one** `Image` overlay over the content area (not over the header and the filters), `Visible: =ctxShowLoading`, whose SVG reads each real card's `X`, `Y`, `Width` and `Height` and picks a shape per card (`Tile`, `Chart`, `Bars`, `Rows`). It is placed with the other overlays as a screen-level sibling after the root.
+
+Why: users judge a wait by what they see. On a dashboard that took about 11 seconds, the skeleton showed the page's outline in 0.3 seconds instead of a spinner over old numbers. Drawn from the real cards, it stays in place at every width; a dozen placeholder rectangles with their own positions drift away from the cards they stand for.
+
+Bad: a skeleton that leaves some numbers showing early while others are still loading, unless the design asks for it; a skeleton over the filters, which hides what the user just changed.
+
 ---
 
 ## Navigation

@@ -66,26 +66,6 @@ A gallery or table that can hold more than a screenful keeps its scrollbar visib
 Why: in our build a 150-row team table with a hidden scrollbar, nested inside a scrolling page, took about 8 seconds of wheel scrolling to reach the last row, with no sign of how many rows there were.
 
 ### A dashboard that loads for more than a second shows a skeleton
-While its data loads, a dashboard shows the shape of what is coming instead of a spinner over the old numbers: a gray card in place of each tile, chart and table, with a light band sweeping across. Every part stays skeleton until the whole load is done, then all the numbers appear together. The filters are disabled while it loads (`DisplayMode: =If(ctxShowLoading, DisplayMode.Disabled, DisplayMode.Edit)`), so a second change can't start a second load.
-
-Build it as **one** `Image` overlay over the content area (not over the header and filters), `Visible: =ctxShowLoading`, whose `Image` is an SVG drawn from the real cards' `X`, `Y`, `Width` and `Height`. The silhouette then follows the layout at every width and after every layout change, and no placeholder controls are added. Colours come from `fxTheme`: `Mid(JSON(<colour>), 2, 7)` turns a colour into `#rrggbb`. The sweep is an SVG `animateTransform` on a gradient, so no timer is needed. Draw each card 1 pixel larger than the card it covers, or a coloured card edge shows through.
+While its data loads, a dashboard uses the skeleton loading state, not a spinner over the old numbers: every tile, chart and table shows as a gray card until the whole load is done, then all the numbers appear together, and the filters are disabled meanwhile. Build it from [../templates/loading-skeleton.pa.yaml](../templates/loading-skeleton.pa.yaml) (one `Image` overlay drawn from the real cards' positions).
 
 Why: in our build a 2,000-row dashboard took about 11 seconds. With the skeleton, the page's outline appeared in 0.3 seconds and stayed until every number was ready; the owner chose all numbers appearing together over the fast ones appearing first.
-
-Good (the shape; positions add the containers between the card and the overlay):
-```powerfx
-"data:image/svg+xml;utf8," & EncodeUrl(
-    "<svg xmlns='http://www.w3.org/2000/svg' width='" & Round(Self.Width, 0) & "' height='" & Round(Self.Height, 0) & "'>" &
-    "<defs><linearGradient id='sk' gradientUnits='userSpaceOnUse' x1='0' x2='" & Round(Self.Width, 0) & "'>" &
-    "<stop offset='0.3' stop-color='" & Mid(JSON(fxTheme.Colors.Neutral30), 2, 7) & "'/>" &
-    "<stop offset='0.5' stop-color='" & Mid(JSON(fxTheme.Colors.Neutral10), 2, 7) & "'/>" &
-    "<stop offset='0.7' stop-color='" & Mid(JSON(fxTheme.Colors.Neutral30), 2, 7) & "'/>" &
-    "<animateTransform attributeName='gradientTransform' type='translate' from='-" & Round(Self.Width, 0) & " 0' to='" & Round(Self.Width, 0) & " 0' dur='1.5s' repeatCount='indefinite'/>" &
-    "</linearGradient></defs>" &
-    Concat(Table({x: <Abbr>_cmp_TileTotal.X, y: <Abbr>_cmp_TileTotal.Y, w: <Abbr>_cmp_TileTotal.Width, h: <Abbr>_cmp_TileTotal.Height}, …),
-        "<rect x='" & Round(x - 1, 0) & "' y='" & Round(y - 1, 0) & "' width='" & Round(w + 2, 0) & "' height='" & Round(h + 2, 0) & "' rx='" & fxTheme.BorderRadius.L & "' fill='" & Mid(JSON(fxTheme.Colors.Neutral00), 2, 7) & "'/>" &
-        "<rect x='" & Round(x + 0.8 * h, 0) & "' y='" & Round(y + 0.3 * h, 0) & "' width='" & Round(0.4 * w, 0) & "' height='12' rx='6' fill='url(#sk)'/>") &
-    "</svg>")
-```
-
-Bad: a spinner over the old numbers for 11 seconds; or a skeleton built from a dozen gray rectangle controls with their own positions, which drift away from the cards they stand for.

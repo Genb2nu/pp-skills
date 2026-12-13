@@ -86,7 +86,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Auto-layout containers only; `X`/`Y` only on full-screen overlays (a `con_` manual container or the loading spinner) and the controls inside them, placed as the last screen children, and on the direct children of a gallery template: one auto-layout row shell and the transparent row button, both at `X: 0`, `Y: 0` and sized to the template; everything else in the row goes inside the shell.
 - A container whose `Height` is computed from its children never stretches them on the cross axis; it uses `Start` or `Center`.
 - A card with a drop shadow or a border keeps room for it on every side: its direct parent pads all four sides by at least 8 (a zero-padding wrapper clips it too; padding further up doesn't help), and a card that is a component's root is inset inside the component. Check by zooming in at Phone size.
-- Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path.
+- Modals: `ctxShow<Name>Modal` + `ctx<Name>ModalDetails`; the confirmation modal is `ctxShowConfirmationModal` + `ctxConfirmationModalDetails = {ModalTitle, ModalBody, Buttons}`; loading: `ctxShowLoading` on every path; a spinner by default, or a skeleton (`templates/loading-skeleton.pa.yaml`) for screen content that takes longer than about a second.
 - The modal instance is sized from its wrapper by name (`Width: =<Abbr>_con_<Name>Modal.Width`), never `Parent.Width`.
 - Confirmations use an in-app themed modal (the library `cmp_Modal` when the project uses the library, otherwise the project's own modal), never `Confirm()`.
 - Unsaved work: every input that edits the record sets `ctxIsDirty: true` in its `OnChange` (not search or filter inputs); Back, Cancel and the app navigation set `ctxLeaveTarget`, then run `If(ctxIsDirty, Select(<Abbr>_btn_NavigateDirty), Select(<Abbr>_btn_Leave))`; `<Abbr>_btn_Leave` navigates to `ctxLeaveTarget` (Initialize sets its default); the modal offers Stay / Leave.
@@ -109,7 +109,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Free text is compared after `Upper(Trim())` (Power Fx `=` and `Distinct` on text are case-sensitive), with one shared function deciding what blank means.
 - A dashboard refresh reloads every table its numbers read.
 - A list that can outgrow the screen shows its scrollbar and its row count, and doesn't scroll inside another scroll.
-- A dashboard that loads for more than a second shows a skeleton (one SVG `Image` overlay drawn from the real cards' positions, `Visible: =ctxShowLoading`) until every number is ready, then shows them together; the filters are disabled while it loads.
+- A dashboard that loads for more than a second shows the skeleton loading state (`templates/loading-skeleton.pa.yaml`) until every number is ready, then shows them together; the filters are disabled while it loads.
 
 ## When you are… read…
 
@@ -134,6 +134,7 @@ Copy these when creating something new, then fill the `// TODO:` lines and repla
 | The no-access screen (Security roles; no data reads) | [templates/scr_NonAuthorized.pa.yaml](templates/scr_NonAuthorized.pa.yaml) |
 | The maintenance screen (Maintenance; no data reads) | [templates/scr_Maintenance.pa.yaml](templates/scr_Maintenance.pa.yaml) |
 | A feature screen (hidden init buttons, content container, loading and modal overlays; header and navigation per the project's design) | [templates/screen-skeleton.pa.yaml](templates/screen-skeleton.pa.yaml) |
+| A skeleton loading state (gray cards in the shape of the content while it loads) | [templates/loading-skeleton.pa.yaml](templates/loading-skeleton.pa.yaml) |
 | A component | `pp-canvas-components` → `templates/cmp_Component.pa.yaml` |
 
 ## Where we differ from Microsoft's canvas-app skill
