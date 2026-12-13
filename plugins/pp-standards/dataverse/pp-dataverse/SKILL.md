@@ -1,6 +1,6 @@
 ---
 name: pp-dataverse
-description: "Dataverse tables, columns, choices and security roles for our apps - our team standards: the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, and the publisher prefix and solution from the project AGENTS.md. Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-security, dv-solution)."
+description: "Dataverse tables, columns, choices, security roles and test data for our apps - our team standards: the error log table {{APP}}_Errors, the config table {{APP}}_Configs, security roles the canvas app reads by name, the job row for slow work, the publisher prefix and solution from the project AGENTS.md, and loading test or seed data safely (flows that fire, markers, ids). Use whenever designing, creating, editing or reviewing Dataverse tables, columns, choices or security roles, or inserting test data into them, for one of our apps, alongside Microsoft's dataverse skills (dv-metadata, dv-data, dv-security, dv-solution)."
 ---
 
 # Dataverse standards (our team)
@@ -27,10 +27,15 @@ Baseline (every app): the error log table, the config table with Key, and access
 ### Building with Microsoft's tools — `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md`
 - **MUST** Build tables, columns, choices and lookups with Microsoft's dataverse skills (`dv-metadata`, `dv-solution`) through the Python SDK (`scripts/auth.py` → `get_client`) and PAC. Use our own Web API calls only for what neither can do, and say so in your reply.
 - **MUST NOT** use the Dataverse MCP server: no `mcp__dataverse_*` tools, even when they are available and `dv-overview` says to use them; no `dataverse mcp …`; no `dataverse auth create` (its sign-in asks for access to MCP tools); none of `dv-connect`'s MCP steps. Why: Dataverse MCP tool calls are billed in Copilot Credits.
-- Sign in with `az login --tenant <tenant>` (the SDK reuses it) and `pac auth create --environment <url>`. When one has expired, ask the user to run it; never accept a sign-in screen that asks for MCP access.
+- Sign in with `az login --tenant <tenant>` (the SDK reuses it) and `pac auth create --environment <url>`. When one has expired, ask the user to run it; never accept a sign-in screen that asks for MCP access. Build the SDK client on the Azure CLI credential only, so an expired sign-in stops instead of opening `auth.py`'s browser fallback (limits file, *Which tools we use*).
 - Run the SDK and keep `auth.py` and its `.env` in a working folder outside the repo; never run `dv-connect` in the repo or a client project.
 - **MUST** After `tables.create`, add each table to the solution with `pac solution add-solution-component -env <url> -sn <solution> -c <logical name, lowercase> -ct 1`, then check it is there: the SDK's `solution=` doesn't add it.
 - Pass every column as a spec with its display name and length, the choice as an `IntEnum` with `__labels__`, and the User lookup with `create_one_to_many_relationship` and a relationship name that starts with `{{PREFIX}}_`. The limits file, *Creating tables with the Python SDK*, has each call.
+
+### Test data — [references/test-data.md](references/test-data.md)
+- **MUST** Before inserting test data, list the flows that trigger on each table and send explicitly every column whose default would start one (AI prompts, emails, jobs). Never insert rows into job, notification or error tables for a test, not even "optional" ones a dashboard might count.
+- **MUST** Mark every test row (`ZZTEST…`) and write every created id to a file outside the repo; remove test data later by those ids, children first, never by a name filter.
+- Insert in batches with `records.create` lists (CreateMultiple), parents first; recalculate rollups; check the app's own filters show the data; compute the expected numbers before reading the screen; for a volume test, put more rows than the app's row limit (2,000) into one view the app loads.
 
 ### The error log table — [references/error-log-table.md](references/error-log-table.md)
 - **MUST** Every app has an error log table `{{APP}}_Errors` (its plural display name, set explicitly), shared by the app and all its cloud flows.
@@ -68,6 +73,7 @@ Baseline (every app): the error log table, the config table with Key, and access
 | Creating or checking the config table, adding a business setting, setting up a new environment's row | [references/config-table.md](references/config-table.md) |
 | Designing, naming, renaming or checking the app's security roles | [references/security-roles.md](references/security-roles.md) |
 | Creating or changing tables, columns, choices or lookups: which tool, which call, what the SDK and PAC get wrong | `${CLAUDE_PLUGIN_ROOT}/reference/limits/dataverse.md` |
+| Loading test data for a volume or end-to-end test | [references/test-data.md](references/test-data.md) |
 | Deciding what access the app's users need (every app, roles or not) | [references/security-roles.md](references/security-roles.md) (*Every role of the app can write the error log and read the config*) |
 
 ## No standard yet

@@ -102,6 +102,15 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 - Branch at the property that differs (`If(fxIsMobileLayout, …)`), as high in the tree as possible.
 - No bare numbers in size and position formulas: write the value they depend on (`Parent.Width - cmp_DataTile.Width`, `fxAppDefaults.Layout.<Name>`), never `Parent.Width - 312`.
 
+### Dashboards and long lists — [references/dashboards-and-lists.md](references/dashboards-and-lists.md)
+- **MUST** Never count or de-duplicate rows loaded into the app (`ForAll` over a table, `ClearCollect` from a table, a non-delegable query) when the table can pass the data row limit (2,000 at most): the extra rows are dropped silently, even when the `Filter` is delegated. Plain counts use `CountIf` on the server; rows that must be de-duplicated load one group at a time (batches of 20 parents with `in` when a group can pass the limit) into one `ClearCollect`; a flow only when that can't hold.
+- **MUST** Tiles, charts and tables on one dashboard count the same records under the same filters; a chart that counts only part of them says so, or adds a bar for the rest.
+- **MUST** Compute each percentage once in the data with the total its label names, and bind the label to that field.
+- Free text is compared after `Upper(Trim())` (Power Fx `=` and `Distinct` on text are case-sensitive), with one shared function deciding what blank means.
+- A dashboard refresh reloads every table its numbers read.
+- A list that can outgrow the screen shows its scrollbar and its row count, and doesn't scroll inside another scroll.
+- A dashboard that loads for more than a second shows a skeleton (one SVG `Image` overlay drawn from the real cards' positions, `Visible: =ctxShowLoading`) until every number is ready, then shows them together; the filters are disabled while it loads.
+
 ## When you are… read…
 
 | When you are… | Read |
@@ -111,6 +120,7 @@ Where a rule needs a value the design doesn't give: use the stated **default**, 
 | Writing a save, delete, flow call, `Notify`, validation or `OnError` | [references/error-handling.md](references/error-handling.md) |
 | Adding a screen, the splash, a modal, a loading state or navigation | [references/screens-and-layout.md](references/screens-and-layout.md) |
 | Making anything work on phone or tablet | [references/responsive.md](references/responsive.md) |
+| Building a dashboard (tiles, charts, percentages, filters, its loading skeleton) or a list that can grow long | [references/dashboards-and-lists.md](references/dashboards-and-lists.md) |
 
 ## Starter templates
 
