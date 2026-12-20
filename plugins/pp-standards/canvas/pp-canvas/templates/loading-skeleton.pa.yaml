@@ -13,7 +13,9 @@
 #     animateTransform, so no timer is needed.
 #   - Each card is drawn 1 px larger than the card it covers, or a coloured card edge shows through.
 #   - Visible: the screen's loading flag. Show every card until the whole load is done.
-#   - If XX_conv_Content scrolls, the skeleton assumes it is at the top (true when a filter at the top changes).
+#   - The overlay is painted with the screen background first. Cards are drawn where they sit unscrolled (a formula
+#     can't read or reset a container's scroll), so when the content was scrolled the skeleton shows the top of the
+#     page, and nothing scrolled under it shows through the gaps.
 - XX_img_Skeleton:
     Control: Image
     Properties:
@@ -29,6 +31,7 @@
                 tmpLine: Mid(JSON(fxTheme.Colors.Neutral20), 2, 7),
                 tmpBase: Mid(JSON(fxTheme.Colors.Neutral20), 2, 7),
                 tmpGlow: Mid(JSON(fxTheme.Colors.Neutral10), 2, 7),
+                tmpBg: Mid(JSON(fxTheme.Colors.ScreenBG), 2, 7),
                 tmpCards: Table(
                     {Kind: "Tile", x: XX_conv_Section.X + XX_cmp_TileTotal.X, y: XX_conv_Section.Y + XX_cmp_TileTotal.Y, w: XX_cmp_TileTotal.Width, h: XX_cmp_TileTotal.Height},
                     {Kind: "Chart", x: XX_conv_ChartByStatus.X, y: XX_conv_ChartByStatus.Y, w: XX_conv_ChartByStatus.Width, h: XX_conv_ChartByStatus.Height},
@@ -42,6 +45,8 @@
                 "<stop offset='0.3' stop-color='" & tmpBase & "'/><stop offset='0.5' stop-color='" & tmpGlow & "'/><stop offset='0.7' stop-color='" & tmpBase & "'/>" &
                 "<animateTransform attributeName='gradientTransform' type='translate' from='-" & Round(tmpW, 0) & " 0' to='" & Round(tmpW, 0) & " 0' dur='1.5s' repeatCount='indefinite'/>" &
                 "</linearGradient></defs>" &
+                // solid screen background: content scrolled under the overlay never shows through
+                "<rect width='100%' height='100%' fill='" & tmpBg & "'/>" &
                 Concat(
                     tmpCards,
                     // the card
